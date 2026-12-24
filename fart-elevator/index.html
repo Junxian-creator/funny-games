@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<!--
+  憋屁電梯｜單檔網頁小遊戲
+  使用者：朋友群組，手機為主、電腦也能玩；可一支手機輪流玩。主要動作：有聲音時按住（放），安靜時放開（憋）。
+  不蒐集任何個資；紀錄只存在自己的裝置（localStorage）。角色全為虛構。
+-->
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>憋屁電梯</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F9D9B8">
+<meta property="og:type" content="website">
+<meta property="og:title" content="憋屁電梯">
+<meta property="og:description" content="有人咳嗽就按住偷放，一安靜就放開憋住。">
+<meta property="og:url" content="https://junxian-creator.github.io/funny-games/fart-elevator/">
+<meta property="og:image" content="https://junxian-creator.github.io/funny-games/fart-elevator/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+:root{--ink:#2F2A28;--ink2:#6E5E58;--paper:#FFFBF2;--soft:#F5ECDC;--red:#C93A26;--font:"Huninn","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#EADFC8;color:var(--ink);font:16px/1.55 var(--font)}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;background:var(--soft);cursor:pointer;white-space:nowrap;transition:transform .15s}
+button:active{transform:scale(.97)}button:focus-visible{outline:3px solid #3E7FA6;outline-offset:2px}
+@media(hover:hover){button:hover{filter:brightness(.96)}}
+.go{background:var(--red);color:#fff;font-size:20px;min-height:58px;border-radius:18px;padding:0 28px}
+[hidden]{display:none!important}
+#top{position:fixed;inset:calc(10px + env(safe-area-inset-top)) 12px auto;display:flex;align-items:flex-start;gap:6px;pointer-events:none;z-index:3}
+#top button{pointer-events:auto;font-size:14px;padding:0 11px;background:#FFFBF2E8;border-radius:12px}
+#top .l{flex:1;min-width:0}#line{font-size:15px;background:#FFFBF2E8;border-radius:12px;padding:0 11px;line-height:26px;display:inline-block}#count{font-size:13px;line-height:18px;margin:2px 0 0;padding:0 11px;background:#FFFBF2C8;border-radius:99px;display:table}
+.home #line,.home #count{visibility:hidden}
+#home,#sheet,#cap{visibility:hidden;opacity:0;transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1)}
+#home.on,#sheet.on,#cap.on{visibility:visible;opacity:1;transform:none}
+#home{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(72px + env(safe-area-inset-top)) 24px calc(18px + env(safe-area-inset-bottom));pointer-events:none;z-index:2}
+#home>*{pointer-events:auto}
+h1{font-size:clamp(46px,14.5vw,64px);line-height:1.05;margin:0 0 8px;font-weight:400;color:var(--red);letter-spacing:.01em}
+#home p{margin:0;font-size:19px;line-height:1.5}
+.act{display:grid;gap:8px}.act small{font-size:13px;line-height:1.5;color:var(--ink2);text-align:center}
+#stops{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-size:14px}#stops button{font-size:14px;padding:0 10px;background:#FFFBF2D9}
+#best{text-align:center;font-size:15px}#best:empty,#stops:empty{display:none}
+#again{background:#FFFBF2D9}#perf{background:none;font-size:13px;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;padding:0;justify-self:center}#rep{white-space:pre-wrap;font-size:15px;line-height:1.7;margin:10px 0}#dev{font-size:13px;color:var(--ink2)}
+#cap{position:fixed;left:14px;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;z-index:2;text-wrap:balance}#cap div{display:inline-block;background:#FFFBF2F2;border-radius:18px;padding:10px 20px}
+#cap b{display:block;font-size:22px;line-height:1.3;font-weight:400}#cap span{font-size:16px;color:var(--ink2)}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:54%;overflow-y:auto;background:var(--paper);border-radius:24px 24px 0 0;padding:14px 20px calc(14px + env(safe-area-inset-bottom));transform:translateY(40px);z-index:4;box-shadow:0 -8px 32px #2f2a2818}
+#num{color:var(--red);font-size:50px;line-height:1;font-variant-numeric:tabular-nums}#num small{font-size:21px;margin-left:6px}
+#off{color:var(--ink2);font-size:15px;margin-top:3px}#who{font-size:15px;margin-top:7px}#who:empty{display:none}
+#who em{font-style:normal;background:#F2C14E;border-radius:99px;padding:1px 9px;margin-left:7px;font-size:13px}
+h2{font-size:27px;line-height:1.25;font-weight:400;margin:1px 0 9px;text-wrap:balance}
+.chat{display:flex;gap:8px;align-items:flex-end}.chat canvas{width:38px;height:38px;flex:none}
+.chat p{margin:0;background:#D9EDC9;border-radius:16px 16px 16px 4px;padding:7px 13px}
+.pa{margin:8px 0 12px;color:var(--ink2);font-size:15px}.pa b{font-weight:400;color:var(--ink)}
+.btns{display:flex;gap:8px;position:sticky;bottom:0;background:var(--paper)}.btns .go{flex:1;min-height:52px;padding:0 12px}.btns button{min-height:52px}
+dialog{border:0;border-radius:24px;padding:18px;width:min(560px,calc(100vw - 24px));max-height:88dvh;background:var(--paper);color:var(--ink);font:inherit;overflow-y:auto}
+dialog::backdrop{background:#2f2a2877}dialog header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+dialog h2{margin:0}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:16px 8px;text-align:center;margin-top:12px}
+#grid canvas{width:76px;height:76px;display:block;margin:0 auto 4px}#grid b{display:block;font-weight:400;font-size:15px;line-height:1.3}#grid span{font-size:13px;color:var(--ink2);line-height:1.35;display:block}
+#pic{width:100%;max-height:58dvh;object-fit:contain;display:block;border-radius:12px}#dshare p{margin:8px 0;text-align:center;font-size:14px;color:var(--ink2)}#dshare .row{display:flex;gap:8px}#dshare .row button{flex:1}
+@media(max-height:620px) and (max-width:899px){#home{padding-top:62px}h1{font-size:42px}#home p{font-size:16px}#num{font-size:36px}#num small{font-size:17px}#off,#who{font-size:14px;margin-top:2px}h2{font-size:21px;margin-bottom:5px}.chat p{font-size:14px;padding:5px 11px}.pa{font-size:14px;margin:5px 0 7px}#sheet{max-height:57%;padding-top:10px}.btns button,.btns .go{min-height:46px}#cap b{font-size:19px}}
+@media(min-width:900px){
+ #top{inset:20px 28px auto}#top button,#line{font-size:16px}#stops{justify-content:flex-start;max-width:58vw}
+ #home{padding:0 0 0 max(5vw,40px);padding-block:11vh 5vh;width:62vw}h1{font-size:clamp(60px,7vw,100px);white-space:nowrap}#home p{font-size:24px}.act{justify-items:start}#perf{justify-self:start}#home .act{width:max-content}.act small{text-align:left}.go{min-width:260px}#again{min-width:260px}
+ #cap{bottom:26px}#cap b{font-size:28px}#cap span{font-size:18px}
+ #sheet{left:auto;right:24px;bottom:auto;top:50%;width:406px;max-height:calc(100% - 160px);border-radius:24px;padding:28px;transform:translate(40px,-50%)}#sheet.on{transform:translate(0,-50%)}
+ #num{font-size:72px}h2{font-size:34px;margin-bottom:16px}#who{margin-top:18px}.pa{margin:16px 0 22px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#grid h3{grid-column:1/-1;margin:6px 0 -6px;font-weight:400;font-size:18px;text-align:left}
+#home{background:linear-gradient(#FFFBF2F5 0,#FFFBF2E8 22%,#FFFBF200 32%,#FFFBF200 66%,#FFFBF2E8 75%)}#party{background:#F2C14E;font-size:17px;min-height:50px}
+.long{font-size:40px!important}
+.num{display:flex;align-items:center;justify-content:center;gap:20px;margin:14px 0}.num b{font-weight:400;font-size:44px;min-width:64px;text-align:center}.num button{font-size:26px;width:56px;min-height:56px;padding:0}#dparty p{margin:0 0 8px}#dparty .go{width:100%}
+@media(min-width:900px){#home{background:linear-gradient(90deg,#FFFBF2F2 0,#FFFBF2E0 58%,#FFFBF200)}#party{min-width:260px}h1{font-size:clamp(60px,6.4vw,92px)}}
+#lobby{display:none;position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:4;font-size:14px;line-height:44px;padding:0 13px;background:#FFFBF2E8;border-radius:12px;color:inherit;text-decoration:none}
+.home #lobby{display:block}.home #homeb{display:none}#lobby:focus-visible{outline:3px solid #3E7FA6;outline-offset:2px}
+@media(min-width:900px){#lobby{top:20px;left:28px;font-size:16px}}
+</style>
+</head>
+<body class="home">
+<canvas id="cv" aria-label="遊戲畫面。有聲音掩護時按住畫面或空白鍵，安靜時放開"></canvas>
+<div id="top"><div class="l"><div id="line"></div><div id="count"></div></div><button id="book">檔案</button><button id="snd" aria-pressed="true">聲音開</button><button id="homeb">首頁</button></div>
+<a id="lobby" href="../" onkeydown="event.stopPropagation()">回大廳</a>
+<main id="home">
+  <div><h1>憋屁電梯</h1><p>廁所在頂樓。<br>電梯裡，還有五個人。</p></div>
+  <div class="act"><div id="best"></div><button class="go" id="start">走進電梯</button><button id="party">一支手機輪流玩</button><button id="again" hidden>從頭來過</button><div id="stops"></div><small>建議開聲音，並先確認身邊的人是朋友。</small><button id="perf">v2.1　會卡？看順暢度紀錄</button></div>
+</main>
+<div id="cap" role="status"></div>
+<section id="sheet" aria-live="polite">
+  <div id="num"></div><div id="off"></div><div id="who"></div><h2 id="ttl"></h2>
+  <div class="chat"><canvas id="ava" width="76" height="76" aria-hidden="true"></canvas><p id="msg"></p></div>
+  <p class="pa"><b id="paw"></b>：<span id="pa"></span></p>
+  <div class="btns"><button class="go" id="next"></button><button id="share">分享</button></div>
+</section>
+<dialog id="dbook"><header><h2>社死檔案</h2><button data-x>關閉</button></header><div id="bookn"></div><div id="grid"></div></dialog>
+<dialog id="dparty"><header><h2>一支手機輪流玩</h2><button data-x>關閉</button></header><p>每人撐 7 秒就傳給下一位。沒放完的壓力，會直接交接給他。誰先社死，誰接受處分。</p><div class="num"><button id="less" aria-label="減少一人">－</button><b id="pn">6</b><button id="more" aria-label="增加一人">＋</button></div><button class="go" id="pgo">開始，第 1 位拿好手機</button></dialog>
+<dialog id="dshare"><header><h2>戰績圖</h2><button data-x>關閉</button></header><img id="pic" alt="這一趟的戰績圖"><p>手機長按圖片可以儲存</p><div class="row"><button id="copy">複製戰績文字</button><button id="send" class="go" hidden>傳給朋友</button></div></dialog>
+<dialog id="dperf"><header><h2>順暢度紀錄</h2><button data-x>關閉</button></header><div>覺得卡的時候，截圖這一頁給我就好。</div><div id="rep"></div><div id="dev"></div></dialog>
+<script>
+{
+/* ===== 可以自己改的設定 ===== */
+const CONFIG = {
+  // 同一座電梯連續社死幾次後偷偷放寬：[次數, 反應寬限倍數, 壓力上升倍數]
+  mercy: [[7, 2.2, .75], [4, 1.7, .85], [2, 1.3, .93]],
+  edge: .32,       // 聲音停止前幾秒內放開，算「極限收手」
+  bonus: .07,      // 極限收手時，額外多洩掉的壓力
+  partyMax: .6,   // 輪流玩時，最多把多少壓力丟給下一位
+  partySec: 7,     // 輪流玩時，每一棒幾秒
+  partyRise: .8,   // 輪流玩時壓力上升的倍數（越小越慢，每一棒會再快一點點）
+  partyGrace: 1.8, // 輪流玩時的反應寬限倍數（每人只有一次機會，放寬一點）
+};
+/* 新增電梯：在 STAGES 加一筆即可（人物、台詞、機關都在同一筆裡）。
+   sec＝要撐幾秒；rise＝壓力每秒上升；rel＝放的時候每秒下降；len＝掩護長度；gap＝安靜長度；tele＝預告長度
+   機關：fake＝假動作機率、kid＝小孩會盯著你、cry＝哭聲中間會換氣、beat＝跟節拍、gulp＝掩護突然中斷、float＝放太久會飛起來
+   win 的最後一個數字＝背黑鍋的人。who＝誰在製造掩護；cast 的 x,y,s＝站的位置（0,0 是地板中央） */
+const STAGES = [
+  { id: 'home', name: '社區大樓', from: 1, to: 12, sec: 11, rise: 0.085, rel: .62, len: [1.3, 1.9], gap: [0.88, 1.30], tele: [.7, .7], wall: ['#EADFC8', '#D9C9AB'], trim: '#A98F6C',
+    intro: ['早上 7:40，社區電梯', '阿伯咳嗽的時候，才能放。'], tip: '咳嗽時按住，停了就放開', who: 0, snd: 'cough', say: ['咳⋯', '咳咳咳！', ''],
+    cast: [
+      { name: '咳嗽的阿伯', hair: 'bald', hc: '#CFCAC4', shirt: '#7FA7B8', acc: ['stache'], x: -112, y: -345 },
+      { name: '買菜的阿姨', hair: 'perm', hc: '#6B4A3A', shirt: '#C86F86', acc: ['pearls'], x: 10, y: -376 },
+      { name: '樓上的鄰居', hair: 'messy', hc: '#2E2A2A', shirt: '#8FA98F', acc: ['headset'], x: 118, y: -340 },
+      { name: '倒垃圾的大哥', hair: 'side', hc: '#33251F', shirt: '#D98A4E', x: 142, y: -205, front: 1 },
+      { name: '柴犬', k: 'dog', x: -142, y: -118, s: .85, front: 1 }],
+    lo: ['只有狗聽見了', 4, '（牠往後退了兩步。）', '本大樓寵物規約，將新增人類條款。'],
+    mid: ['阿姨把蔥拿到鼻子前', 1, '沒關係，年輕人腸胃好。', '各位住戶，請勿在電梯內施肥。'],
+    hi: ['管委會召開臨時會', 2, '我住 12 樓，我以為是地震。', '第一案：是誰。第二案：真的是你。'],
+    sp: ['阿伯還沒開始咳', 0, '我才剛吸一口氣。', '阿伯表示，這口氣他會記一輩子。'],
+    boom: [62.4, '降落在頂樓曬衣場', 2, '那是我的棉被。', '本電梯已超過頂樓，請旅客自行走下來。'],
+    win: ['大家一致認為是柴犬', 4, '（牠看著你。牠什麼都知道。）', '12 樓到了。清白的人請先出電梯。', 4] },
+
+  { id: 'office', name: '辦公大樓', from: 1, to: 28, sec: 12, rise: 0.085, rel: .7, len: [1.15, 1.6], gap: [0.68, 1.05], tele: [.6, 1.1], fake: .3, wall: ['#D5DEE2', '#B9C6CC'], trim: '#7C8E97',
+    intro: ['8:59，辦公大樓電梯', '小美要打噴嚏了。也可能不會。'], tip: '聽到「啾」才放', who: 1, snd: 'sneeze', say: ['哈⋯哈⋯', '哈啾——！', '沒事。'],
+    cast: [
+      { name: '主管', hair: 'side', hc: '#5B544E', shirt: '#48607A', acc: ['tie', 'glasses'], x: -114, y: -350 },
+      { name: '同事小美', hair: 'long', hc: '#4A342A', shirt: '#E8A9A0', x: 8, y: -372 },
+      { name: '業務', hair: 'short', hc: '#2B2A33', shirt: '#F4F1E8', acc: ['headset', 'tie'], x: 116, y: -345 },
+      { name: '實習生', hair: 'bowl', hc: '#3A2E2B', shirt: '#A9C6A0', acc: ['sweat', 'glasses'], x: -142, y: -200, front: 1 },
+      { name: '外送員', hair: 'cap', hc: '#3E7D54', shirt: '#3E7D54', acc: ['bag'], x: 142, y: -205, front: 1 }],
+    lo: ['主管停止滑手機', 0, '你最近，壓力很大？', '今日會議新增一項議程。'],
+    mid: ['實習生當場提離職', 3, '我以為大公司會不一樣。', '人事公告：到職 12 分鐘，創下紀錄。'],
+    hi: ['全公司收到一封信', 2, '客戶在線上，他說他有聽到。', '主旨：關於剛才那一聲。'],
+    sp: ['小美沒有打噴嚏', 1, '我忍住了。你怎麼沒有？', '噴嚏已取消，但您的訂單已送出。'],
+    boom: [508.2, '卡在 101 的塔尖', 0, '你的位子，我先請人收了。', '您已升遷 508 公尺，薪資不變。'],
+    win: ['大家都認為是主管', 1, '主管的事，我們什麼都沒聞到。', '本層為會議室，請把空氣留在電梯內。', 0] },
+
+  { id: 'mall', name: '百貨公司', from: 1, to: 9, sec: 13, rise: 0.080, rel: .62, len: [2.8, 3.4], gap: [0.61, 0.93], tele: [.5, .5], kid: 1, wall: ['#F4E3BE', '#E2C88F'], trim: '#B98F45',
+    intro: ['週年慶，百貨公司電梯', '小孩回頭看你的時候，廣播再大聲也不能放。'], tip: '小孩回頭就要憋住', who: 0, snd: 'talk', say: ['叮咚', '週年慶，全面八折！', ''],
+    cast: [
+      { name: '電梯小姐', hair: 'bun', hc: '#3A2A26', shirt: '#C8505E', acc: ['scarf'], x: -112, y: -350 },
+      { name: '提袋貴婦', hair: 'perm', hc: '#7A4A34', shirt: '#6D5A8C', acc: ['pearls', 'ear'], x: 10, y: -376 },
+      { name: '等太太的先生', hair: 'side', hc: '#33251F', shirt: '#8AA0A8', acc: ['stache'], x: 118, y: -345 },
+      { name: '試吃的阿嬤', hair: 'perm', hc: '#C9BCD3', shirt: '#A24D74', acc: ['glasses'], x: 142, y: -200, front: 1 },
+      { name: '小孩', hair: 'bowl', hc: '#4A342A', shirt: '#7FC1C8', x: -140, y: -140, s: .78, front: 1, look: 1 }],
+    lo: ['櫃姐遞來試香紙', 0, '這款的前調比較重。', '四樓香氛區，今日新品：不建議。'],
+    mid: ['貴婦退掉整組香水', 1, '我還以為是我買的那瓶。', '顧客服務中心：氣味恕不退換。'],
+    hi: ['全館折扣提早結束', 2, '太好了，終於可以回家。', '各位貴賓，請由最近的出口憋氣離開。'],
+    sp: ['小孩用手指著你', 4, '媽媽，那個人的屁股在講話。', '協尋：一位屁股會講話的顧客。'],
+    boom: [1203.5, '撞上週年慶熱氣球', 3, '上面有試吃嗎？', '一千兩百公尺到了。女裝、男裝、積雲。'],
+    win: ['大家看向等太太的先生', 1, '難怪他太太叫他在外面等。', '九樓到了。本次嫁禍，滿三千送三百。', 2] },
+
+  { id: 'baby', name: '月子中心', from: 1, to: 6, sec: 12, rise: 0.090, rel: .62, len: [.9, 1.4], gap: [0.75, 1.05], tele: [.6, .6], cry: [.5, .62], wall: ['#F6DDDC', '#E9C3C4'], trim: '#C98F94',
+    intro: ['月子中心電梯', '寶寶哭的時候可以放，但他會換氣。'], tip: '寶寶換氣時要停一下', who: 4, snd: 'cry', say: ['嗚⋯', '哇——！', '（吸氣）'],
+    cast: [
+      { name: '新手爸爸', hair: 'messy', hc: '#33251F', shirt: '#8FA6C9', acc: ['sweat'], x: -108, y: -345 },
+      { name: '護理師', hair: 'bun', hc: '#3A2A26', shirt: '#FFFFFF', x: 12, y: -376 },
+      { name: '來探病的阿公', hair: 'bald', hc: '#DAD5CE', shirt: '#8C8468', acc: ['glasses'], x: 118, y: -345 },
+      { name: '送花的朋友', hair: 'short', hc: '#5B3A2E', shirt: '#7FA98A', acc: ['flower'], x: 142, y: -205, front: 1 },
+      { name: '寶寶', hair: 'baby', hc: '#4A342A', shirt: '#F9EBC8', acc: ['bib'], x: -138, y: -205, s: .8, front: 1 }],
+    lo: ['寶寶笑了', 0, '他第一次笑，是因為你。', '出生第 6 天，學會辨認壞人。'],
+    mid: ['大家開始檢查尿布', 1, '尿布是乾的。那就是你了。', '經查，本棟唯一漏氣的是成人。'],
+    hi: ['全棟寶寶一起醒來', 2, '我耳朵不好，但這個我聽到了。', '三樓到六樓，開始同步哭泣。'],
+    sp: ['寶寶只是在換氣', 4, '（他非常失望。）', '寶寶吸氣 0.4 秒，吸到了不該吸的。'],
+    boom: [3952, '降落在玉山主峰', 3, '花凍到了，你也冷靜一下。', '海拔 3,952 公尺，空氣清新，直到剛才。'],
+    win: ['大家說：寶寶便便了', 1, '沒有耶，奇怪。', '寶寶出生第 6 天，背上第一條罪名。', 4] },
+
+  { id: 'wed', name: '喜宴會館', from: 1, to: 10, sec: 13, rise: 0.090, rel: .85, len: [.54, .54], gap: [0.00, 0.00], tele: [0, 0], beat: [.62, .47], wall: ['#D9685F', '#BF4C48'], trim: '#F2C14E',
+    intro: ['喜宴電梯，樂隊也擠進來了', '咚、咚、咚、鏘。只有「鏘」可以放。'], tip: '數拍子，第四下「鏘」才放', who: 0, snd: 'crash', say: ['', '鏘！', ''],
+    cast: [
+      { name: '打鑼的師傅', hair: 'cap', hc: '#8E2F2B', shirt: '#F2C14E', acc: ['gong'], x: -112, y: -345 },
+      { name: '新娘', hair: 'bun', hc: '#4A2F22', shirt: '#FFFFFF', acc: ['pearls', 'ear', 'cheek'], x: 8, y: -374 },
+      { name: '新郎', hair: 'side', hc: '#2B2A33', shirt: '#4A5570', acc: ['bow'], x: 116, y: -350 },
+      { name: '大舅公', hair: 'none', hc: '#CFCAC4', shirt: '#6E8B74', acc: ['stache', 'cheek'], x: 142, y: -205, front: 1 },
+      { name: '你的前任', hair: 'long', hc: '#2E2523', shirt: '#7D6A9C', acc: ['shades'], x: -142, y: -205, front: 1 }],
+    lo: ['前任轉過頭來', 4, '你一點都沒變。', '當年的分手原因，現場重新公布。'],
+    mid: ['新娘把捧花送給你', 1, '這個你比較需要。', '禮成之前，請先通風。'],
+    hi: ['大舅公站起來乾杯', 3, '好！這一聲有誠意！', '來賓獻上獨奏一曲，請掌聲鼓勵。'],
+    sp: ['你搶拍了', 0, '節奏感不錯，要不要來吹低音號？', '低音部提早進場，樂團決定假裝沒事。'],
+    boom: [11277, '和飛機並肩飛行', 2, '禮金你就不用包了。', '高度 11 公里。空服員問，您要雞肉還是通風。'],
+    win: ['大家轉頭安慰新郎', 3, '緊張難免，我當年也是。', '新人送入洞房，氣味另行寄送。', 2] },
+
+  { id: 'tower', name: '觀景台', from: 5, to: 89, sec: 13, rise: 0.130, rel: .6, len: [1, 2.6], gap: [0.82, 1.24], tele: [.5, .5], gulp: .42, wall: ['#BFDCE8', '#93BFCF'], trim: '#5E8CA2',
+    intro: ['觀景台高速電梯，壓力升得更快', '大家耳朵塞住時聽不見。有人吞口水，就聽見了。'], tip: '聽到「咕嚕」馬上憋住', who: 3, snd: 'ear', say: ['嗡⋯', '（全員耳塞中）', '咕嚕'],
+    cast: [
+      { name: '導覽員', hair: 'cap', hc: '#3E6F92', shirt: '#F4F1E8', acc: ['tie'], x: -114, y: -350 },
+      { name: '外國觀光客', hair: 'hat', hc: '#D9B56E', shirt: '#E0745F', acc: ['shades', 'camera'], x: 10, y: -372 },
+      { name: '準備求婚的人', hair: 'side', hc: '#33251F', shirt: '#48607A', acc: ['ring', 'sweat'], x: 116, y: -345 },
+      { name: '戴頸枕的阿姨', hair: 'perm', hc: '#6B4A3A', shirt: '#8CB08F', acc: ['pillow'], x: -142, y: -205, front: 1 },
+      { name: '準備答應的人', hair: 'long', hc: '#5A3A2E', shirt: '#F3C1C9', acc: ['ear'], x: 142, y: -205, front: 1 }],
+    lo: ['導覽員補充說明', 0, '各位右手邊，是剛才的聲音來源。', '此景點不在原訂行程內。'],
+    mid: ['觀光客錄下來了', 1, '請問，這是在地特色嗎？', '影片已獲 2.3 萬個讚，定位：電梯。'],
+    hi: ['大家的耳朵都通了', 3, '謝謝你，我塞了三天。', '耳鼻喉科希望與您洽談合作。'],
+    sp: ['咕嚕，有人吞口水了', 2, '我剛要開口求婚。', '戒指已收回，理由：氣氛。'],
+    boom: [408e3, '抵達國際太空站', 1, '這層的風景真的比較好。', '觀景台已過站 408 公里，請往回走。'],
+    win: ['大家認為是異國風味', 0, '應該是觀光客帶的起司。', '89 樓到了。請先呼吸，再拍照。', 1] },
+
+  { id: 'quiet', name: '靜音大賽', from: 1, to: 2, sec: 14, rise: .070, rel: 1.15, len: [.8, 1.05], gap: [0.61, 0.99], tele: [.55, .8], fake: .4, wall: ['#DADDD2', '#C0C6B8'], trim: '#87907C',
+    intro: ['全國靜音大賽，決賽電梯', '肚子叫有聲音。打哈欠沒聲音，別上當。'], tip: '聽到「咕嚕嚕」才放', who: 0, fakeWho: 3, snd: 'growl', say: ['唔⋯', '咕嚕嚕嚕！', '（打哈欠）'],
+    cast: [
+      { name: '沒吃早餐的選手', hair: 'short', hc: '#2E2A2A', shirt: '#E08A5A', acc: ['band'], x: -112, y: -345 },
+      { name: '裁判', hair: 'side', hc: '#2B2A33', shirt: '#F4F1E8', acc: ['bow', 'stache'], x: 10, y: -376 },
+      { name: '衛冕冠軍', hair: 'bald', hc: '#8A8078', shirt: '#4F6B8C', acc: ['medal'], x: 118, y: -345 },
+      { name: '想睡的選手', hair: 'messy', hc: '#6B4A3A', shirt: '#9FB7A0', x: -142, y: -205, front: 1 },
+      { name: '圖書館員', hair: 'bun', hc: '#4A342A', shirt: '#8C6A82', acc: ['glasses'], x: 142, y: -205, front: 1 }],
+    lo: ['裁判舉起黃牌', 1, '放得輕，不等於沒放。', '選手排放 0.3 秒，列入大會紀錄。'],
+    mid: ['衛冕冠軍笑場了', 2, '我練了二十年，輸給你這一聲。', '冠軍失格。您也失格。大家都失格。'],
+    hi: ['大會更名為音樂祭', 4, '噓。你的屁股也要噓。', '現場觀眾起立，並往門口移動。'],
+    sp: ['哈欠是沒有聲音的', 3, '（他醒了。）', '重播顯示：全場只有一個聲音。'],
+    boom: [384400e3, '降落在月球表面', 2, '這裡才是真正的安靜。', '這是你的一小聲，人類的一大步。'],
+    win: ['裁判判自己出局', 1, '我沒有。可是證據都指向我。', '冠軍誕生：全場最安靜的屁。', 1] },
+
+  { id: 'space', name: '太空電梯', from: 100, to: 36000, sec: 14, rise: 0.090, rel: .55, len: [1.9, 2.7], gap: [0.61, 0.93], tele: [.5, .5], float: [.65, .8], wall: ['#4E527E', '#3B3F68'], trim: '#A9B0D6', dark: 1,
+    intro: ['太空電梯，沒有重力', '無線電有雜訊才能放。放太久，你會飛起來。'], tip: '別撞到天花板，一段一段放', who: 0, snd: 'radio', say: ['滋⋯', '滋滋滋滋——', ''],
+    cast: [
+      { name: '太空機長', hair: 'short', hc: '#5B544E', shirt: '#E6E8EE', acc: ['helmet', 'stache'], x: -112, y: -345 },
+      { name: '太空人', hair: 'bun', hc: '#3A2A26', shirt: '#F2C9A0', acc: ['helmet'], x: 116, y: -350 },
+      { name: '太空遊客', hair: 'hat', hc: '#D9B56E', shirt: '#E0745F', acc: ['camera', 'shades'], x: 142, y: -205, front: 1 },
+      { name: '外星人', k: 'alien', x: 4, y: -385, s: .8 },
+      { name: '實驗鼠', k: 'mouse', x: -142, y: -125, s: .8, front: 1 }],
+    lo: ['地球也聽到了', 0, '控制中心問，那是什麼訊號。', '訊號解碼完成。內容：噗。'],
+    mid: ['外星人做了筆記', 3, '（牠畫了你，和一朵雲。）', '人類首次接觸，對方選擇後退。'],
+    hi: ['航道偏了 4 公里', 1, '我們現在要去火星了，謝謝。', '推進器故障排除，已找到備用推進器。'],
+    sp: ['頭撞到天花板，咚', 4, '（牠在紀錄表上打了勾。）', '牛頓第三定律：每一個屁，都會把你推向反方向。'],
+    boom: [225e9, '降落在火星', 2, '這有含在團費裡嗎？', '火星發現甲烷。來源：您。'],
+    win: ['大家認為是外星人', 0, '宇宙這麼大，總不會是我們。', '頂樓到了。廁所在您的右手邊。', 3] },
+];
+const ME = { name: '你', hair: 'bowl', hc: '#35291F', shirt: '#F2C14E' };
+const LIKE = [[46, '冰箱運轉'], [54, '有人翻報紙'], [62, '兩個人聊天'], [70, '洗衣機脫水'], [78, '吸塵器'], [86, '果汁機打冰塊'], [94, '割草機'], [102, '捷運進站'], [999, '廟會的第一排']];
+const RANKS = [[0, '無聲的傳說', '沒有人知道你來過，也沒有人查得出來'], [4, '嫁禍大師', '全程有八位無辜的人替你背黑鍋'], [10, '電梯裡的熟面孔', '大家看到你，會改走樓梯'], [20, '移動式警報器', '大樓考慮請你去測試偵煙器'], [1e9, '電梯公司黑名單', '你的照片已經貼在保養紀錄旁邊']];
+const FORFEIT = ['下一趟電梯，請負責幫大家按樓層', '請對在場每個人說：「剛才是我」', '今天吃飯，你坐在離門口最近的位子', '請用最真誠的語氣，向左邊的人道歉', '請替自己剛才的聲音取一個名字', '請負責大家的下一輪飲料，不是請客，是去拿'];
+/* 被氣團打中時的損失報告。hair 對應髮型；AGAIN＝第二次打中同一個人 */
+const LOSS = { long: '留了八年的長髮，再見', perm: '昨天剛燙，兩千八', bun: '包子頭，外帶', short: '原來是假髮', side: '旁分，分到隔壁去了', messy: '髮型沒亂，只是不在了', bowl: '碗掉了', cap: '帽子先下班了', hat: '草帽先去度假了', bald: '僅存的也走了', none: '沒有什麼可以失去的', baby: '他唯一的一根', dog: '嗅覺是人類的一萬倍', mouse: '已列入實驗數據', alien: '以為是地球的打招呼' };
+const AGAIN = ['第二次，有心理準備也沒用', '同一張臉，同一個地方', '他開始懷疑人生'];
+
+/* ===== 規則：和畫面無關，電腦可以單獨拿來模擬難度 ===== */
+const rnd = (R, a) => a[0] + R.rng() * (a[1] - a[0]);
+const WARN = .3;   // 聲音快停前，泡泡會提早多久開始縮小（秒）
+const GRACE = .27; // 沒有掩護時，偷放多久才會被聽見（秒）
+function newRun(S, o = {}) {
+  const m = CONFIG.mercy.find(m => (o.fails || 0) >= m[0]) || [0, 1, 1];
+  const R = { S, t: 0, p: o.p ?? .32, sec: o.sec || S.sec, k: o.k || 1, grace: GRACE * m[1] * (o.grace || 1), rise: S.rise * m[2] * (o.k || 1), rng: o.rng || Math.random, ev: [], next: o.first ?? .5, looks: [], beatN: 0, h: 0, exposed: 0, out: 0, best: 0, charge: 0, cEnd: 0, shot: null, perfect: 0 };
+  plan(R); return R;
+}
+/* 先排好接下來幾秒會發生的事。ev：t0 預告、a 開始、b 結束 */
+function plan(R) {
+  const S = R.S;
+  while (R.next < R.t + 6) {
+    if (S.beat) { // 咚咚咚鏘，越來越快；後半段偶爾會多一下鏘
+      const d = S.beat[0] + (S.beat[1] - S.beat[0]) * Math.min(1, R.next / R.sec), dbl = R.next > R.sec * .45 && R.rng() < .4;
+      const n = [0, 1, 2, 3].map(i => ({ t: R.next + i * d, hit: i === 3 || (dbl && i === 2) }));
+      R.ev.push({ beats: n, t0: R.next, a: R.next + d * (dbl ? 2 : 3), b: R.next + d * 3 + S.len[0], who: S.who, d }); R.next += d * 4; continue;
+    }
+    const T = rnd(R, S.tele), a = R.next + T, fake = S.fake && R.ev.length > 0 && !R.lastFake && R.rng() < S.fake; R.lastFake = fake;
+    if (fake) { R.ev.push({ fake: 1, t0: R.next, a, b: a + .9, who: S.fakeWho ?? S.who }); R.next = a + .9 + rnd(R, S.gap) * .5; continue; }
+    if (S.cry) { let x = a; const n = 2 + (R.rng() * 2 | 0); for (let i = 0; i < n; i++) { const b = x + rnd(R, S.len); R.ev.push({ t0: i ? x : R.next, a: x, b, who: S.who, breath: i < n - 1 }); x = b + rnd(R, S.cry); } R.next = x + rnd(R, S.gap) - .4; continue; }
+    const b = a + rnd(R, S.len); R.ev.push({ t0: R.next, a, b, who: S.who }); R.next = b + rnd(R, S.gap);
+    // 小孩：每兩次廣播才回頭一次，而且固定在廣播後半段，前面一定有一段可以安心放
+    if (S.kid && R.ev.length % 2 === 0) { const l = a + (b - a) * .5; R.looks.push({ t0: l, a: l + .65, b: b + .2 }); }
+  }
+}
+/* 現在的狀況：cover＝有掩護、look＝小孩在看、cur＝正在發生的事 */
+function scan(R) {
+  const t = R.t; let cur = null, cover = false, look = 0;
+  for (const e of R.ev) if (t >= e.t0 && t < e.b + (e.breath ? .55 : 0)) cur = e;
+  if (cur && !cur.fake) cover = cur.beats ? cur.beats.some(b => b.hit && t >= b.t && t < b.t + R.S.len[0]) : t >= cur.a && t < cur.b;
+  for (const l of R.looks) if (t >= l.t0 && t < l.b) look = t >= l.a ? 2 : 1;
+  return { cur, cover, look, safe: cover && look < 2, end: cover ? (cur.beats ? Math.max(...cur.beats.filter(b => b.hit && t >= b.t).map(b => b.t)) + R.S.len[0] : cur.b) - t : 0 };
+}
+/* 輪流玩：這座電梯最多能接手多少壓力（保證撐得到第一次掩護） */
+const partySpeed = k => CONFIG.partyRise * (1 + k * .025);
+const partyRun = k => ({ sec: CONFIG.partySec, first: .3, k: partySpeed(k), grace: CONFIG.partyGrace });
+const partyCap = (S, k) => Math.min(CONFIG.partyMax, .93 - (.3 + (S.beat ? S.beat[0] * 3 : S.tele[1]) + .4) * S.rise * partySpeed(k));
+/* 前進一格。回傳 null、'caught'、'boom'、'win' */
+function step(R, dt, down) {
+  R.t += dt; plan(R); const S = R.S, q = R.q = scan(R);
+  R.p += R.rise * dt; R.rel = false; R.shot = null; if (q.cover) R.cEnd = R.t + q.end;
+  if (down) {
+    if (q.safe) { const d = Math.min(R.p, S.rel * dt); R.p -= d; R.out += d; R.rel = true; R.charge += d; R.exposed = Math.max(0, R.exposed - dt * .6); }
+    else { R.exposed += dt; if (R.exposed > R.grace) { R.db = Math.min(118, 36 + R.p * 66 + R.rng() * 7); R.why = cause(R, q); return 'caught'; } }
+  } else { R.exposed = Math.max(0, R.exposed - dt * 1.5);
+    // 放開的瞬間：把蓄好的氣團射出去。離聲音結束越近越準，再多洩一點壓力
+    if (R.charge > .03) { const rem = R.cEnd - R.t, perfect = rem < CONFIG.edge; if (perfect) { R.p = Math.max(0, R.p - CONFIG.bonus); R.perfect++; } R.shot = { c: R.charge, perfect, rem, mid: !!(q.cur && (q.cur.breath || q.cur.beats) && R.t < q.cur.b - .1) }; }
+    R.charge = 0;
+  }
+  if (S.float) { R.h = Math.max(0, R.h + (down && q.safe ? S.float[0] : -S.float[1]) * dt); if (R.h >= 1) { R.db = Math.min(118, 36 + R.p * 66 + 6); R.why = 'sp'; return 'caught'; } }
+  if (R.p >= 1) { R.p = 1; return 'boom'; }
+  if (R.t >= R.sec) return 'win';
+  return null;
+}
+function cause(R, q) {
+  const S = R.S, e = q.cur, tier = R.p < .38 ? 'lo' : R.p < .72 ? 'mid' : 'hi';
+  if (S.kid) return q.look === 2 ? 'sp' : tier;
+  if (S.beat) { const n = e && e.beats.find(b => b.hit && b.t > R.t); return n && n.t - R.t < e.d ? 'sp' : tier; }
+  if (S.fake) return e && e.fake ? 'sp' : tier;
+  if (S.cry) return e && e.breath && R.t >= e.b ? 'sp' : tier;
+  if (S.gulp) { const l = R.ev.filter(x => x.b <= R.t).pop(); return l && R.t - l.b < .6 ? 'sp' : tier; }
+  if (S.float) return tier;
+  return e && R.t < e.a ? 'sp' : tier;
+}
+
+/* ===== 畫圖：全部用 canvas 畫，沒有外部圖檔 ===== */
+const TAU = Math.PI * 2, INK = '#2F2A28';
+const el = (c, x, y, rx, ry, f, rot = 0) => { c.beginPath(); c.ellipse(x, y, Math.abs(rx), Math.abs(ry), rot, 0, TAU); c.fillStyle = f; c.fill(); };
+const rr = (c, x, y, w, h, r, f) => { c.beginPath(); c.roundRect(x, y, w, h, r); if (f) { c.fillStyle = f; c.fill(); } };
+const ln = (c, pts, w, s) => { c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.lineWidth = w; c.strokeStyle = s; c.lineCap = c.lineJoin = 'round'; c.stroke(); };
+const arc = (c, x, y, r, a, b, w, s) => { c.beginPath(); c.arc(x, y, r, a, b); c.lineWidth = w; c.strokeStyle = s; c.lineCap = 'round'; c.stroke(); };
+const FONT = '"Huninn","PingFang TC","Microsoft JhengHei",sans-serif';
+const tx = (c, s, x, y, size, f, al = 'center', w = 400) => { c.font = `${w} ${size}px ${FONT}`; c.textAlign = al; c.textBaseline = 'middle'; c.fillStyle = f; c.fillText(s, x, y); };
+/* 人臉。單位：頭半徑約 50 */
+function person(c, o, t, m = {}) {
+  const mood = m.mood || (o.sleep ? 'sleep' : o.cry ? 'cry' : 'calm'), has = a => !m.hairOnly && (o.acc || []).includes(a);
+  const sk = m.hairOnly ? 'transparent' : m.sk || o.sk || '#F3C9A5', hc = o.hc, hair = o.hair;
+  if (hair === 'long') { rr(c, -52, -40, 104, 118, 44, hc); }
+  if (hair === 'perm') for (const [x, y] of [[-46, -8], [46, -8], [-44, 14], [44, 14]]) el(c, x, y, 17, 17, hc);
+  if (hair === 'bun') el(c, 0, -60, 19, 17, hc);
+  if (hair === 'nezha') { el(c, -36, -48, 17, 17, hc); el(c, 36, -48, 17, 17, hc); ln(c, [-46, -38, -26, -38], 6, '#D8432F'); ln(c, [46, -38, 26, -38], 6, '#D8432F'); }
+  // 身體
+  if (!m.head) rr(c, -56, 48, 112, m.len || 90, 34, o.shirt || '#89A');
+  if (!m.hairOnly) rr(c, -13, 36, 26, 24, 10, '#E3B28C');
+  if (has('tie')) { c.fillStyle = '#B5402F'; c.beginPath(); c.moveTo(-6, 58); c.lineTo(6, 58); c.lineTo(10, 100); c.lineTo(-10, 100); c.fill(); }
+  if (has('scarf')) { rr(c, -24, 50, 48, 13, 6, '#F6E3A8'); el(c, 20, 66, 8, 13, '#F6E3A8', -.4); }
+  if (has('beads')) for (let i = 0; i < 9; i++) { const a = Math.PI * (.08 + i * .105); el(c, Math.cos(a) * 34, 54 + Math.sin(a) * 34, 5.5, 5.5, '#7A4526'); }
+  if (has('pearls')) for (let i = 0; i < 8; i++) { const a = Math.PI * (.12 + i * .108); el(c, Math.cos(a) * 28, 50 + Math.sin(a) * 18, 5, 5, '#FFF9EE'); }
+  if (has('bow')) { c.fillStyle = INK; c.beginPath(); c.moveTo(0, 62); c.lineTo(-17, 53); c.lineTo(-17, 72); c.lineTo(17, 53); c.lineTo(17, 72); c.fill(); }
+  if (has('bib')) { el(c, 0, 66, 30, 22, '#FFF'); el(c, 0, 70, 6, 6, '#EE7A3B'); }
+  if (has('tag')) { rr(c, 8, 68, 42, 20, 4, '#FFF'); tx(c, '阿明', 29, 78, 14, INK); }
+  if (has('bag')) { ln(c, [-34, 52, 30, 110], 7, '#4B8A5E'); }
+  // 頭
+  const puff = mood === 'chew' ? 3 + Math.sin(t * 9) * 3 : 0;
+  el(c, -44, 4, 9, 12, sk); el(c, 44, 4, 9, 12, sk);
+  el(c, 0, 0, 44 + puff, 48 - puff * .6, sk);
+  if (hair === 'baby') { arc(c, 2, -50, 8, 1.5, 6, 4, hc); }
+  const cap = (h) => { c.beginPath(); c.ellipse(0, -6, 47, 46, 0, Math.PI, 0); c.quadraticCurveTo(30, h, 0, h); c.quadraticCurveTo(-30, h, -47, -6); c.fillStyle = hc; c.fill(); };
+  if (hair === 'short') { cap(-26); el(c, -45, -4, 5, 12, hc); el(c, 45, -4, 5, 12, hc); }
+  if (hair === 'bowl') { c.beginPath(); c.ellipse(0, -8, 50, 47, 0, Math.PI, 0); c.lineTo(47, -8); c.lineTo(-47, -8); c.fillStyle = hc; c.fill(); }
+  if (hair === 'long' || hair === 'bun') cap(-22);
+  if (hair === 'side') { cap(-30); el(c, 14, -38, 34, 15, hc, .25); }
+  if (hair === 'messy') { cap(-26); for (let i = 0; i < 7; i++) { const a = Math.PI * (1.1 + i * .13); ln(c, [Math.cos(a) * 36, -8 + Math.sin(a) * 36, Math.cos(a + .1) * 60, -8 + Math.sin(a + .1) * 58], 8, hc); } }
+  if (hair === 'perm') for (let i = 0; i < 8; i++) { const a = Math.PI * (1 + i / 7); el(c, Math.cos(a) * 43, -12 + Math.sin(a) * 38, 17, 17, hc); }
+  if (hair === 'perm') el(c, 0, -40, 34, 14, hc);
+  if (hair === 'nezha') { cap(-28); c.fillStyle = '#F2C14E'; c.beginPath(); c.moveTo(-24, -40); c.lineTo(-16, -62); c.lineTo(-6, -48); c.lineTo(0, -70); c.lineTo(6, -48); c.lineTo(16, -62); c.lineTo(24, -40); c.fill(); }
+  if (hair === 'bald') { el(c, -45, -6, 7, 15, hc); el(c, 45, -6, 7, 15, hc); arc(c, -14, -30, 12, 3.4, 4.6, 5, '#FFF8'); }
+  if (hair === 'none') { arc(c, -14, -30, 12, 3.4, 4.6, 5, '#FFF9'); for (const x of [-9, 0, 9]) el(c, x, -36, 2, 2, '#B98A66'); }
+  if (hair === 'sprout') { for (let i = 0; i < 9; i++) { const x = -32 + i * 8; const y = -Math.sqrt(48 * 48 - x * x * 1.1); ln(c, [x, y + 4, x + Math.sin(t * 3 + i) * 2, y - 8], 2, hc); } }
+  if (hair === 'cap') { c.beginPath(); c.ellipse(0, -22, 48, 36, 0, Math.PI, 0); c.fillStyle = hc; c.fill(); rr(c, -50, -28, 100, 12, 6, '#F2C14E'); el(c, 0, -14, 40, 7, INK); el(c, 0, -40, 7, 7, '#F2C14E'); }
+  if (hair === 'hat') { el(c, 0, -26, 62, 12, hc); c.beginPath(); c.ellipse(0, -28, 38, 32, 0, Math.PI, 0); c.fill(); }
+  if (has('band')) rr(c, -45, -32, 90, 11, 5, '#E05A47');
+  if (has('headset')) { arc(c, 0, -4, 51, Math.PI * 1.05, Math.PI * 1.95, 6, INK); el(c, -49, 4, 8, 13, INK); ln(c, [-49, 12, -36, 30, -20, 31], 4, INK); }
+  if (m.hairOnly) return;
+  if (mood === 'back') { el(c, 0, -2, 45, 45, hc); rr(c, -45, -6, 90, 32, 16, hc); return; } // 只看得到後腦勺
+  // 眼睛
+  const blink = mood === 'calm' && (t * .7 + (o.shirt || '').charCodeAt(2) * .37) % 3 < .12;
+  const ey = 0, ex = 17;
+  if (mood === 'blown') { // 臉被吹歪：臉頰亂抖、牙齒外露
+    const f = Math.sin(t * 46) * 7, g = Math.cos(t * 39) * 5; el(c, 40 + f, 18 + g, 24, 17, sk); el(c, 46 - f * .6, 32 - g, 17, 12, sk); for (const s of [-1, 1]) { ln(c, [s * 15 - 4, ey - 8, s * 15 + 12, ey], 5, INK); ln(c, [s * 15 - 4, ey + 8, s * 15 + 12, ey], 5, INK); }
+    c.beginPath(); c.moveTo(-10, 16); c.quadraticCurveTo(22, 4 + g, 46 + f, 16 + g); c.quadraticCurveTo(38 + f, 42, 2, 38); c.closePath(); c.fillStyle = '#7D2A24'; c.fill(); rr(c, 0, 13, 32, 8, 3, '#FFF'); el(c, 20 + f * .5, 32, 14, 6, '#E9766A'); for (let i = 0; i < 3; i++) el(c, 58 + i * 13 + f, 30 + i * 5 - g, 5 - i, 3.5 - i * .6, '#8FD0EA'); return;
+  }
+  if (mood === 'shock') for (const s of [-1, 1]) { el(c, s * ex, ey - 3, 13, 15, '#FFF'); el(c, s * ex + (m.gx || 0) * 7, ey - 3 + (m.gy || 0) * 8, 4.4, 4.4, INK); }
+  else if (mood === 'act' || mood === 'gross' || mood === 'strain') for (const s of [-1, 1]) { ln(c, [s * 9, ey, s * 25, ey - 7], 4.5, INK); ln(c, [s * 9, ey, s * 25, ey + 6], 4.5, INK); if (mood === 'strain') ln(c, [s * 8, ey - 14, s * 27, ey - 19], 4, INK); }
+  else if (mood === 'joy') for (const s of [-1, 1]) arc(c, s * ex, ey + 3, 8, Math.PI * 1.1, Math.PI * 1.9, 4.5, INK);
+  else if (mood === 'sleep' || blink) for (const s of [-1, 1]) arc(c, s * ex, ey - 3, 8, .3, Math.PI - .3, 4, INK);
+  else if (mood === 'cry' || mood === 'sad') for (const s of [-1, 1]) {
+    ln(c, [s * 9, ey + (mood === 'cry' ? 3 : -2), s * 26, ey + 3], 4.5, INK);
+    ln(c, [s * 9, ey - 14, s * 25, ey - 9], 3.5, INK);
+    const q = (t * 1.6) % 1; rr(c, s * 19 - 5, ey + 6, 10, 26 + q * 14, 5, '#8FD0EA');
+  }
+  else { for (const s of [-1, 1]) { el(c, s * ex, ey, mood === 'hungry' ? 6.5 : 4.6, mood === 'hungry' ? 7.5 : 5.4, INK); el(c, s * ex + 2, ey - 2, 1.8, 1.8, '#FFF'); } }
+  if (mood === 'sad0') for (const s of [-1, 1]) ln(c, [s * 9, ey - 15, s * 25, ey - 10], 3.5, INK);
+  if (mood === 'hungry') for (const s of [-1, 1]) ln(c, [s * 10, ey - 15, s * 26, ey - 11], 3.5, INK);
+  if (has('cheek') || mood === 'joy') for (const s of [-1, 1]) el(c, s * 29, 15, 9, 6, '#EE8F7E99');
+  if (has('glasses')) { for (const s of [-1, 1]) arc(c, s * 17, 0, 13, 0, TAU, 3.4, '#6A4A3A'); ln(c, [-4, 0, 4, 0], 3, '#6A4A3A'); }
+  if (has('shades')) { rr(c, -32, -9, 28, 18, 8, INK); rr(c, 4, -9, 28, 18, 8, INK); ln(c, [-6, -4, 6, -4], 4, INK); }
+  if (has('ear')) for (const s of [-1, 1]) el(c, s * 45, 22, 5, 7, '#F2C14E');
+  if (has('sweat')) for (const [x, y] of [[36, -20], [-37, -10], [40, 12]]) el(c, x, y + (t * 12) % 8, 4, 6.5, '#8FD0EA');
+  // 嘴
+  if (mood === 'hungry') { const g = 1 + Math.sin(t * 6) * .08; el(c, 0, 25, 17 * g, 18 * g, '#7D2A24'); el(c, 0, 34, 10, 7, '#E9766A'); rr(c, -9, 9, 18, 6, 3, '#FFF'); }
+  else if (mood === 'chew') { el(c, 0, 24, 9 + Math.sin(t * 9) * 4, 5 + Math.cos(t * 9) * 2.5, '#7D2A24'); }
+  else if (mood === 'shock') el(c, 0, 27, 8, 11, '#7D2A24');
+  else if (mood === 'act') { el(c, 0, 28, 14, 13, '#7D2A24'); el(c, 0, 34, 8, 6, '#E9766A'); }
+  else if (mood === 'gross') { c.beginPath(); c.moveTo(-16, 27); for (let i = 0; i <= 8; i++) c.lineTo(-16 + i * 4, 27 + (i % 2 ? -5 : 4)); c.lineWidth = 4; c.strokeStyle = INK; c.stroke(); }
+  else if (mood === 'strain') { rr(c, -15, 19, 30, 14, 5, '#FFF'); ln(c, [-15, 26, 15, 26], 2, INK); for (const x of [-7, 0, 7]) ln(c, [x, 20, x, 32], 2, INK); arc(c, 0, 26, 0.1, 0, 1, 1, INK); }
+  else if (mood === 'cry') { el(c, 0, 28, 15, 13, '#7D2A24'); el(c, 0, 34, 9, 6, '#E9766A'); }
+  else if (mood === 'sad0') ln(c, [-9, 25, 9, 25], 4, INK);
+  else if (mood === 'sad') arc(c, 0, 33, 10, Math.PI * 1.15, Math.PI * 1.85, 4, INK);
+  else if (mood === 'joy') { c.beginPath(); c.arc(0, 19, 15, 0, Math.PI); c.fillStyle = '#7D2A24'; c.fill(); }
+  else if (mood === 'sleep') { el(c, 3, 23, 5, 4, '#7D2A24'); rr(c, 6, 24, 5, 16 + Math.sin(t * 2) * 5, 3, '#8FD0EA'); }
+  else arc(c, 0, 16, 9, .5, Math.PI - .5, 3.6, INK);
+  if (has('stache')) { el(c, -10, 13, 12, 5.5, hair === 'cap' ? '#4A3A32' : hc, -.15); el(c, 10, 13, 12, 5.5, hair === 'cap' ? '#4A3A32' : hc, .15); }
+  if (has('pillow')) { arc(c, 0, 34, 42, .1, Math.PI - .1, 22, '#E4899A'); }
+  if (has('erhu')) { ln(c, [50, -40, 40, 110], 6, '#5A3322'); rr(c, 26, 92, 30, 24, 8, '#8A4B24'); ln(c, [10 + Math.sin(t * 4) * 10, 84, 74 + Math.sin(t * 4) * 10, 66], 4, '#EADCC2'); }
+  if (has('camera')) { rr(c, -24, 74, 48, 30, 7, INK); el(c, 0, 89, 11, 11, '#8FB9CC'); }
+  if (has('noodle')) { c.fillStyle = '#FFF'; c.beginPath(); c.moveTo(20, 70); c.lineTo(66, 70); c.lineTo(60, 112); c.lineTo(26, 112); c.fill(); rr(c, 20, 82, 45, 12, 0, '#D6402F'); for (const i of [0, 1, 2]) arc(c, 32 + i * 11, 58 - (t * 10 + i * 5) % 14, 5, 1.2, 4, 3, '#FFFFFFAA'); }
+  if (has('ring')) { rr(c, 30, 74, 34, 22, 5, '#B5402F'); arc(c, 47, 70, 8, 0, TAU, 3.5, '#F2C14E'); el(c, 47, 60, 5, 5, '#BFEAF5'); }
+  if (has('wc')) { rr(c, -78, -76, 34, 26, 5, '#D6402F'); tx(c, '有人', -61, -63, 13, '#FFF'); rr(c, -76, 78, 26, 30, 6, '#FFF'); el(c, -63, 80, 13, 5, '#EEE'); }
+  if (has('helmet')) { arc(c, 0, 0, 62, 0, TAU, 9, '#F7F7F7'); arc(c, 0, 0, 57, 0, TAU, 2, '#A9B0BF'); el(c, 0, 0, 56, 56, '#BFE3F022'); arc(c, -20, -20, 30, 3.3, 4.4, 5, '#FFFFFFAA'); }
+  if (has('bikeh')) { c.beginPath(); c.ellipse(0, -18, 50, 40, 0, Math.PI, 0); c.fillStyle = '#F2C14E'; c.fill(); for (const x of [-20, 0, 20]) ln(c, [x, -48 + Math.abs(x) * .3, x, -26], 5, '#D79A2B'); ln(c, [-40, -14, -26, 36], 3, '#6E5E58'); ln(c, [40, -14, 26, 36], 3, '#6E5E58'); }
+  if (has('teeth')) { rr(c, -11, 14, 10, 14, 3, '#FFF'); rr(c, 1, 14, 10, 14, 3, '#FFF'); }
+  if (has('phone')) { rr(c, -26, -6, 52, 78, 9, INK); rr(c, -21, 0, 42, 62, 4, '#9ED0E6'); }
+  if (has('pane')) { rr(c, -70, -66, 140, 150, 14, '#BFE3F066'); ln(c, [-46, -20, -14, -52], 6, '#FFFFFFAA'); ln(c, [-46, 4, -2, -42], 4, '#FFFFFFAA'); }
+  if (has('flower')) { for (const [x, y, f] of [[-30, 84, '#F3A6B4'], [-12, 72, '#F2C14E'], [6, 84, '#E8776A'], [-12, 96, '#FFF']]) for (let i = 0; i < 5; i++) el(c, x + Math.cos(i * 1.26) * 8, y + Math.sin(i * 1.26) * 8, 6, 6, f); c.fillStyle = '#F6E3A8'; c.beginPath(); c.moveTo(-38, 100); c.lineTo(14, 100); c.lineTo(-12, 140); c.fill(); }
+  if (has('gong')) { el(c, 26, 92, 34, 34, '#C98A2E'); el(c, 26, 92, 27, 27, '#E8B04A'); el(c, 26, 92, 11, 11, '#D79A2B'); }
+  if (has('medal')) { ln(c, [-20, 52, 0, 88, 20, 52], 6, '#C8505E'); el(c, 0, 94, 14, 14, '#F2C14E'); tx(c, '1', 0, 95, 16, INK); }
+}
+/* 非人類乘客 */
+const CR = {
+  dog(c, t, m) {
+    rr(c, -40, 40, 80, 80, 30, '#C98B55'); for (const s of [-1, 1]) { c.fillStyle = '#C98B55'; c.beginPath(); c.moveTo(s * 14, -30); c.lineTo(s * 64, -66); c.lineTo(s * 42, 0); c.fill(); c.fillStyle = '#F0B9A5'; c.beginPath(); c.moveTo(s * 26, -28); c.lineTo(s * 56, -54); c.lineTo(s * 40, -10); c.fill(); }
+    el(c, 0, 0, 42, 38, '#D99B63'); el(c, 0, 18, 22, 17, '#F6E2C8');
+    for (const s of [-1, 1]) { el(c, s * 20, -4, 12, 13, INK); el(c, s * 20 + 4, -9, 4, 4, '#FFF'); }
+    el(c, 0, 10, 6, 4.5, INK); if (m.mood === 'act' || m.mood === 'shock') el(c, 0, 24, 8 + Math.sin(t * 9) * 4, 5, '#7D2A24'); else arc(c, 0, 17, 7, .4, Math.PI - .4, 3, INK);
+    rr(c, -24, 40, 48, 9, 4, '#D6402F');
+  },
+  mouse(c, t, m) {
+    rr(c, -36, 38, 72, 80, 32, '#F4F1EE'); for (const s of [-1, 1]) { el(c, s * 38, -34, 25, 25, '#F4F1EE'); el(c, s * 38, -34, 15, 15, '#F0B4B4'); }
+    el(c, 0, 4, 42, 38, '#FBF9F7'); for (const s of [-1, 1]) { el(c, s * 17, -2, 6, 7, '#B5302B'); ln(c, [s * 12, 18, s * 46, 12], 2, '#B9B2AC'); ln(c, [s * 12, 21, s * 46, 24], 2, '#B9B2AC'); }
+    el(c, 0, 13, 6, 4.5, '#F08F8F'); el(c, 0, 25, 6, m.mood === 'shock' ? 5 + Math.sin(t * 11) * 3 : 3, '#7D2A24');
+  },
+  alien(c, t, m) {
+    c.save(); c.translate(0, Math.sin(t * 2) * 4); el(c, 0, 62, 88, 24, '#8C97B5'); el(c, 0, 56, 88, 20, '#C3CBE0'); for (let i = 0; i < 6; i++) el(c, -65 + i * 26, 62, 6, 6, (i + (t * 4 | 0)) % 2 ? '#F2C14E' : '#EE7A6A');
+    rr(c, -18, 26, 36, 32, 12, '#8FCB78'); el(c, 0, -10, 44, 48, '#A3DB8B'); el(c, -19, -6, 12, 17, INK, -.4); el(c, 19, -6, 12, 17, INK, .4); el(c, -15, -12, 4, 5, '#FFF'); el(c, 23, -12, 4, 5, '#FFF');
+    if (m.mood === 'act' || m.mood === 'shock') el(c, 0, 24, 8 + Math.sin(t * 9) * 4, 5, '#7D2A24'); else arc(c, 0, 20, 7, .4, 2.7, 3, INK);
+    ln(c, [0, -56, 0, -74], 3, '#8FCB78'); el(c, 0, -76, 6, 6, '#F2C14E'); arc(c, 0, -2, 66, Math.PI * 1.02, Math.PI * 1.98, 5, '#FFFFFF88'); c.restore();
+  },
+};
+function being(c, o, x, y, s, t, m = {}) { c.save(); c.translate(x, y); c.scale(s, s); o.k ? CR[o.k](c, t, m) : person(c, o, t, m); c.restore(); }
+/* 頭像：圓形底 */
+function face(x, o, S, d) { el(x, d / 2, d / 2, d / 2, d / 2, S ? S.wall[0] : '#EDE7DC'); x.save(); x.beginPath(); x.arc(d / 2, d / 2, d / 2, 0, TAU); x.clip(); being(x, o, d / 2, d * (o.k ? .5 : .54), d / 118, 1, { mood: 'calm' }); x.restore(); }
+
+/* ===== 衝擊演出：有表情的氣團、撞臉特寫、飛走的髮型 ===== */
+/* 氣團。r＝半徑；mood＝grin 蓄力中、yell 飛行中、flat 撞上了 */
+function ball(c, x, y, r, t, mood = 'grin', rot = 0, sx = 1, sy = 1) {
+  c.save(); c.translate(x, y); c.rotate(rot); c.scale(r / 50 * sx, r / 50 * sy); const w = i => Math.sin(t * 9 + i * 1.7) * 3;
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; el(c, Math.cos(a) * (33 + w(i)), Math.sin(a) * (31 + w(i + 3)), 23, 22, '#A9B23C'); }
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + .3; el(c, Math.cos(a) * (28 + w(i)) - 2, Math.sin(a) * (26 + w(i + 3)) - 3, 21, 20, '#C6CE58'); }
+  el(c, 0, 0, 38, 36, '#C6CE58'); el(c, -17, -21, 13, 8, '#E4E996', -.5);
+  if (mood === 'flat') { for (const s of [-1, 1]) { ln(c, [s * 9, -10, s * 23, 2], 5, INK); ln(c, [s * 23, -10, s * 9, 2], 5, INK); } el(c, 0, 18, 9, 6, '#6A4A1E'); }
+  else { for (const s of [-1, 1]) { el(c, s * 14, -5, 9, 11, '#FFF'); el(c, s * 14 + 2.5, -4, 4.5, 6, INK); ln(c, [s * 5, -21, s * 22, -18 - (mood === 'yell' ? 6 : 0)], 4.5, INK); }
+    if (mood === 'yell') { el(c, 0, 19, 15, 13, '#6A4A1E'); el(c, 0, 25, 8, 5, '#E9766A'); } else { c.beginPath(); c.arc(0, 11, 14, .1, Math.PI - .1); c.closePath(); c.fillStyle = '#6A4A1E'; c.fill(); rr(c, -9, 12, 18, 5, 2, '#FFF'); }
+    for (const s of [-1, 1]) el(c, s * 27, 9, 6, 4, '#E9A25A99'); }
+  c.restore();
+}
+/* 飛走的東西：髮型，加上眼鏡 */
+const GEAR = ['glasses', 'shades', 'headset', 'band', 'ear'];
+function wig(c, o, t) { if (o.k) return; person(c, o, t, { hairOnly: 1, head: 1 }); if ((o.acc || []).some(a => a === 'glasses' || a === 'shades')) { const d = o.acc.includes('shades'); for (const s of [-1, 1]) { if (d) rr(c, s * 17 - 13, 26, 26, 17, 8, INK); else arc(c, s * 17, 34, 12, 0, TAU, 4, '#6A4A3A'); } ln(c, [-5, 33, 5, 33], 4, '#6A4A3A'); } }
+const bald = o => o.k ? o : { ...o, hair: 'none', acc: (o.acc || []).filter(a => !GEAR.includes(a)) };
+const starry = (c, x, y, R, r, n, f, rot = 0) => { c.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i / n / 2 * TAU + rot, q = i % 2 ? r : R; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fillStyle = f; c.fill(); };
+const shout = (c, s, x, y, size, rot, f = '#C93A26') => { c.save(); c.translate(x, y); c.rotate(rot); c.font = `400 ${size}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = size * .2; c.strokeStyle = '#FFF'; c.strokeText(s, 0, 0); c.fillStyle = f; c.fillText(s, 0, 0); c.restore(); };
+
+/* 撞臉特寫。q：age 秒、hit 撞上的時刻、dur 總長、o 苦主、was 之前已被打中、r 氣團大小 0～1、loud 被抓到的那一發 */
+function drawCut(c, W, H, S, q) {
+  const { age, hit, o, r } = q, t = q.t, a = age - hit, wide = W >= 900, P = Math.min(W * (wide ? .15 : .3), H * .15), cx = W / 2, cy = H * (wide ? .5 : .46), L = Math.max(W, H);
+  const dark = S.dark, bg0 = a < 0 ? S.wall[0] : dark ? '#6E74A6' : '#F9EBC8', bg1 = a < 0 ? S.wall[1] : q.loud ? '#E8776A' : '#F2C14E';
+  c.save(); if (a >= 0 && !q.calm) { const s = 26 * Math.exp(-a * 6); c.translate(Math.sin(age * 97) * s, Math.cos(age * 83) * s); }
+  c.fillStyle = bg0; c.fillRect(-40, -40, W + 80, H + 80); c.fillStyle = bg1; c.beginPath(); const turn = a < 0 ? age * .25 : .3 + a * .08; for (let i = 0; i < 16; i++) { const u = i / 16 * TAU + turn; c.moveTo(cx, cy); c.lineTo(cx + Math.cos(u) * L, cy + Math.sin(u) * L); c.lineTo(cx + Math.cos(u + .19) * L, cy + Math.sin(u + .19) * L); } c.fill();
+  const k = cl(age / hit), br = P * (.75 + r * .75), near = 1 - (1 - k) ** 2.4; // 一開始很快，快碰到臉時變慢動作
+  const bx = lerp(-br * 1.4, cx - P * .92 - br * .72, near), by = cy + P * .25 + Math.sin(near * Math.PI) * -P * .9 + (1 - near) * P * 1.6;
+  // 臉：被撞後往右壓扁、再彈回來
+  const d = a < 0 ? 0 : Math.exp(-a * 3.6) * Math.cos(a * 17), push = a < 0 ? 0 : Math.exp(-a * 2.6) * P * .62;
+  if (a >= 0) starry(c, cx - P * .35, cy, P * (2.1 + r) * ez(a / .09), P * 1.35 * ez(a / .09), 13, '#FFFBF2', a * .3);
+  c.save(); c.translate(cx + push, cy + P * 1.5); c.transform(1 - d * .3, 0, -d * .55, 1 + d * .13, 0, 0); c.translate(0, -P * 1.5); c.scale(P / 50, P / 50);
+  const gone = a >= 0 || q.was, look = { mood: a >= 0 ? a < 1 ? 'blown' : 'gross' : k > .42 ? 'shock' : 'calm', gx: -1, gy: .4, len: 400, sk: a >= .3 || q.was ? '#D3D6A0' : undefined }; being(c, gone ? bald(o) : o, 0, 0, 1, t, look);
+  if (o.k && a >= 0) for (const s of [-1, 1]) { ln(c, [s * 20 - 9, -13, s * 20 + 9, 5], 6, '#FFF'); ln(c, [s * 20 + 9, -13, s * 20 - 9, 5], 6, '#FFF'); }
+  c.restore();
+  if (a >= 0 && !q.was && !o.k) { const v = a * (1.15 - a * .15); c.save(); c.translate(cx + push + v * W * (wide ? .34 : .4), cy - P * .1 - v * P * 5.4 + a * a * P * 3.4); c.rotate(a * 6.5); c.scale(P / 50, P / 50); wig(c, o, t); c.restore(); }
+  // 氣團
+  if (a < 0) { for (let i = 1; i < 6; i++) { const u = Math.max(0, near - i * .07); c.globalAlpha = .5 - i * .08; el(c, lerp(-br * 1.4, cx - P * .92 - br * .72, u), cy + P * .25 - Math.sin(u * Math.PI) * P * .9 + (1 - u) * P * 1.6, br * (1 - i * .1), br * (1 - i * .1), '#C6CE58'); } c.globalAlpha = 1; ball(c, bx, by, br, t, 'yell', (1 - near) * -.5, 1 + (1 - near) * .25, 1 - (1 - near) * .15); }
+  else { const fl = Math.exp(-a * 2); ball(c, cx - P * .75 + push * .8 - a * P * .5, cy + P * .12 + Math.max(0, a - .12) ** 2 * P * 7, br * cl(1.5 - a, .01), t, 'flat', 0, .5 + (1 - fl) * .35, 1.35 - (1 - fl) * .3);
+    for (let i = 0; i < 14; i++) { const u = i * 2.4, sp = P * (2 + i % 4) * a * (1.6 - a * .4); el(c, cx - P * .5 + Math.cos(u) * sp, cy + Math.sin(u) * sp + a * a * P * 2, P * .13 * (1 + i % 3 * .5), P * .1 * (1 + i % 3 * .5), i % 2 ? '#C6CE58' : '#A9B23C', u); } c.globalAlpha = 1; }
+  c.restore();
+  if (a >= 0) { const z = ez(a / .1); const sz = Math.min(P * 1.2, W * .8 / q.word.length); shout(c, q.word, Math.max(W * .06 + sz * q.word.length / 2, cx - P * .7), cy - P * 2.1, sz * z, -.13);
+    if (a < .05) { c.globalAlpha = .4; c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
+    const y = Math.min(H - 118, cy + P * 2.75), n = ez((a - .12) / .15); if (n > 0) { c.save(); c.translate(cx, y + (1 - n) * 40); c.globalAlpha = n; c.font = `400 19px ${FONT}`; const w = Math.min(W - 24, Math.max(c.measureText(q.sub).width, (o.name.length + 3) * 25) + 48); rr(c, -w / 2, -44, w, 92, 20, '#FFFBF2'); tx(c, `命中：${o.name}`, 0, -18, 25, '#C93A26'); tx(c, q.sub, 0, 20, 19, INK); c.restore(); } }
+}
+
+/* ===== 電梯場景。會重複用的圖都在開門前先畫好（SPR、BG），每格只負責貼圖 ===== */
+let DPR = Math.min(2, Math.max(1, devicePixelRatio || 1)), fontV = 0;
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const lerp = (a, b, k) => a + (b - a) * k, cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ez = k => 1 - (1 - cl(k)) ** 3;
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, k) => { a = hex(a); b = hex(b); return `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], k)))})`; };
+/* 尺寸：U＝一單位幾像素，cx＝電梯中線，F＝地板高度，half＝電梯半寬（單位），sx＝人物左右拉開的倍數 */
+function geo(W, H) { const wide = W >= 900, U = wide ? H / 720 : Math.min(W / 390, H / 720), half = wide ? Math.min(W / U / 2 - 40, 345) : W / U / 2; return { W, H, wide, U, cx: W / 2, F: H - (wide ? 62 : 74) * U, half, sx: cl(half / 195, .9, 1.62) }; }
+
+/* 人物貼圖 */
+const SPR = new Map(); let sprKey = '';
+function sprite(S, i, mood, U) {
+  const key = S.id + U.toFixed(3) + DPR + fontV; if (key !== sprKey) { SPR.clear(); sprKey = key; }
+  const k = i + mood; let c = SPR.get(k); if (c) return c;
+  const hitd = mood.endsWith('!'), o = hitd ? bald(S.cast[i]) : S.cast[i], z = (o.s || .95) * U * DPR; if (hitd) mood = mood.slice(0, -1); c = mk(210 * z, 236 * z); const x = c.getContext('2d'); x.scale(z, z);
+  const ang = Math.atan2(-215 - o.y, -o.x), m = { mood: mood === 'stare' ? 'shock' : mood === 'blink' ? 'sleep0' : mood, len: 240, gx: Math.cos(ang), gy: Math.sin(ang) };
+  if (hitd && mood === 'back') { being(x, { ...o, hc: '#F3C9A5' }, 105, 104, 1, 1, m); SPR.set(k, c); return c; } if (mood === 'gross') m.sk = '#D3D6A0';
+  being(x, o, 105, 104, 1, mood === 'blink' ? 0 : 1, m); SPR.set(k, c); return c;
+}
+function warm(S, W, H) { const g = geo(W, H); background(S, g); S.cast.forEach((o, i) => { for (const m of ['calm', 'act', 'stare', 'gross', ...(o.look ? ['back'] : [])]) { sprite(S, i, m, g.U); sprite(S, i, m + '!', g.U); } }); puff(); }
+function rider(c, g, S, i, mood, t, a = {}) {
+  const o = S.cast[i], s = (o.s || .95), z = s * (a.z || 1), sw = Math.sin(t * 1.6 + i * 1.9) * 1.6, x = o.x * g.sx + (a.dx || 0), y = o.y + sw + (a.dy || 0);
+  c.save(); c.translate(x, y); if (a.blow) c.transform(1 - Math.abs(a.blow) * .22, 0, -a.blow * .5, 1, a.blow * 46, 0); c.scale(z, z);
+  if (!o.k) { const foot = -y / z - (o.front ? 0 : 40 / z); rr(c, -34, foot - 60, 26, 60, 8, '#4C4A55'); rr(c, 8, foot - 60, 26, 60, 8, '#4C4A55'); rr(c, -56, 80, 112, Math.max(20, foot - 44 - 80), 18, o.shirt); }
+  if (a.green && !a.hit && mood === 'calm') mood = 'gross';
+  if (a.hit) mood = (mood === 'calm' ? 'gross' : mood) + '!';
+  c.drawImage(sprite(S, i, mood, g.U), -105, -104, 210, 236); c.restore();
+}
+/* 屁雲 */
+let PF = null; function puff() { if (PF) return PF; PF = mk(96, 96); const x = PF.getContext('2d'); for (const [a, b, r] of [[48, 50, 40], [32, 42, 26], [64, 40, 28]]) { const g = x.createRadialGradient(a, b, 2, a, b, r); g.addColorStop(0, 'rgba(176,186,84,.62)'); g.addColorStop(1, 'rgba(176,186,84,0)'); x.fillStyle = g; x.fillRect(0, 0, 96, 96); } return PF; }
+
+/* 電梯內部（不動的部分） */
+let BG = null, bgKey = '', TILE = null;
+function background(S, g) {
+  const key = [S.id, g.W, g.H, DPR, fontV].join(); if (key === bgKey) return BG; bgKey = key;
+  BG = mk(g.W * DPR, g.H * DPR); const c = BG.getContext('2d'); c.scale(DPR, DPR); c.translate(g.cx, g.F); c.scale(g.U, g.U);
+  const h = g.half, top = -g.F / g.U - 4, B = 90, ce = Math.max(top + 46, -640), bw = h - 34, fl = -92; // fl＝後牆和地板的交界
+  if (g.wide) { rr(c, -h - 16, top, 2 * h + 32, 900 - top, 0, '#8D8578'); }
+  c.fillStyle = S.wall[1]; c.fillRect(-h, top, 2 * h, B - top + 200);
+  const wg = c.createLinearGradient(0, ce, 0, fl); wg.addColorStop(0, S.wall[0]); wg.addColorStop(1, mix(S.wall[0], S.wall[1], .55)); c.fillStyle = wg; c.fillRect(-bw, ce, 2 * bw, fl - ce);
+  const poly = (p, f) => { c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fillStyle = f; c.fill(); };
+  const fc = S.dark ? '#2C2F52' : mix(S.wall[1], '#6E5E58', .45); poly([[-bw, fl], [bw, fl], [h + 40, B + 200], [-h - 40, B + 200]], fc);
+  poly([[-h, top], [h, top], [bw, ce], [-bw, ce]], S.dark ? '#6E74A6' : '#FFFBF2'); poly([[-h * .55, top], [h * .55, top], [bw * .5, ce - 8], [-bw * .5, ce - 8]], '#FFFFFF');
+  const n = g.wide ? 5 : 3; for (let i = 1; i < n; i++) { const x = -bw + 2 * bw * i / n; ln(c, [x, ce, x, fl], 2, S.trim + '66'); }
+  deco(c, S, bw, ce, fl);
+  rr(c, -bw, -262, 2 * bw, 13, 6, S.trim); rr(c, -bw, -258, 2 * bw, 3, 0, '#FFFFFF66'); c.fillStyle = S.trim; c.fillRect(-bw, fl - 14, 2 * bw, 14);
+  // 門外：電腦版左右兩側看得到的樓層剖面
+  if (g.wide) { TILE = mk(420 * g.U, 320 * g.U); const q = TILE.getContext('2d'); q.scale(g.U, g.U); for (const [i, w] of [[0, '#F3E4CF'], [1, '#DCE8E4']]) { const y = i * 160; q.fillStyle = w; q.fillRect(0, y, 420, 160); q.fillStyle = '#B9AE9F'; q.fillRect(0, y + 146, 420, 14);
+      if (i) { rr(q, 40, y + 24, 90, 70, 6, '#BFE3E8'); ln(q, [85, y + 24, 85, y + 94], 4, '#FFF'); rr(q, 190, y + 86, 130, 60, 14, '#C98F94'); rr(q, 180, y + 104, 24, 42, 10, '#B67C82'); rr(q, 306, y + 104, 24, 42, 10, '#B67C82'); rr(q, 356, y + 70, 30, 76, 6, '#8FA98F'); }
+      else { rr(q, 34, y + 40, 62, 106, 4, '#A98F6C'); el(q, 86, y + 96, 4, 4, '#F2C14E'); rr(q, 150, y + 34, 90, 46, 4, '#FFFBF2'); tx(q, '請走樓梯', 195, y + 58, 17, '#A5442F'); rr(q, 290, y + 100, 34, 46, 8, '#E08A5A'); for (const s of [-1, 0, 1]) el(q, 307 + s * 16, y + 84 - (s ? 0 : 14), 14, 22, '#7FA98A', s * .5); } } }
+  return BG;
+}
+function deco(c, S, bw, ce, fl) {
+  const k = bw - 42, y = -470;
+  const post = (x, a, b, f, g = '#FFFBF2') => { rr(c, x - 38, y - 34, 76, 92, 5, g); tx(c, a, x, y - 6, 19, f); tx(c, b, x, y + 24, 15, '#6E5E58'); };
+  if (S.id === 'home') { post(-k, '公告', '請勿嘆氣', '#A5442F'); post(k, '本月', '零客訴', '#487444'); }
+  if (S.id === 'office') { post(-k, '本季', '再衝一波', '#48607A'); post(k, '全勤', '獎取消', '#48607A'); }
+  if (S.id === 'mall') { for (const s of [-1, 1]) { el(c, s * k, y, 40, 40, '#C93A26'); tx(c, '8 折', s * k, y + 1, 26, '#FFF'); } for (let i = 0; i < 14; i++) el(c, -bw + (i + .5) * bw / 7, ce + 12 + (i % 2) * 8, 6, 6, ['#F2C14E', '#C8505E', '#7FC1C8'][i % 3]); }
+  if (S.id === 'baby') { for (let i = 0; i < 12; i++) { const x = -bw + 26 + (i * 97) % (2 * bw - 50), yy = ce + 40 + (i * 61) % 190; el(c, x, yy, 11, 8, '#FFFFFFB0'); el(c, x + 9, yy - 4, 7, 6, '#FFFFFFB0'); } post(k, '請輕聲', '寶寶睡覺', '#A5606A'); }
+  if (S.id === 'wed') for (const s of [-1, 1]) { rr(c, s * k - 34, y - 34, 68, 68, 6, '#F2C14E'); tx(c, '囍', s * k, y + 2, 52, '#BF2F2B'); }
+  if (S.id === 'tower') { rr(c, -bw + 12, ce + 16, 2 * bw - 24, 290, 10, '#E9F6FA'); for (let i = 0; i < 18; i++) { const w = (2 * bw - 24) / 18, h = 30 + (i * 47) % 80; c.fillStyle = i % 2 ? '#A9C6D2' : '#8FB4C4'; c.fillRect(-bw + 12 + i * w, ce + 306 - h, w - 2, h); } el(c, k - 30, ce + 60, 20, 20, '#FFF6D8'); ln(c, [0, ce + 16, 0, ce + 306], 5, S.trim); }
+  if (S.id === 'quiet') { post(-k, '靜', '決賽', '#4E5A44'); post(k, '噓', '請勿呼吸', '#4E5A44'); }
+  if (S.id === 'space') { rr(c, -bw + 12, ce + 16, 2 * bw - 24, 270, 40, '#262A4C'); for (let i = 0; i < 46; i++) el(c, -bw + 26 + (i * 83) % (2 * bw - 52), ce + 28 + (i * 53) % 246, 1 + i % 3 * .7, 1 + i % 3 * .7, '#FFF7DA'); c.save(); c.beginPath(); c.roundRect(-bw + 12, ce + 16, 2 * bw - 24, 270, 40); c.clip(); el(c, 0, ce + 420, bw * 1.1, 190, '#5BA3C9'); el(c, -40, ce + 270, 70, 20, '#8CC79A'); el(c, 80, ce + 262, 40, 12, '#8CC79A'); c.restore(); }
+}
+
+/* 主角。原點在頭中心，腳在 y=172 */
+function hero(c, t, a) {
+  const p = a.p, sh = a.still ? 0 : cl((p - .55) / .45), jx = Math.sin(t * 61) * sh * 3.4, jy = Math.cos(t * 53) * sh * 2, b = 45 + p * 30 + (a.rel ? Math.sin(t * 40) * 2.5 : 0);
+  const sk = p < .5 ? mix('#F3C9A5', '#F0A283', p * 2) : p < .85 ? mix('#F0A283', '#E8705C', (p - .5) / .35) : mix('#E8705C', '#A878B8', (p - .85) / .15);
+  c.save(); c.translate(jx, jy);
+  const kn = 6 + sh * 9; for (const s of [-1, 1]) { ln(c, [s * 20, 122, s * (20 - kn), 146, s * 20, 164], 21, '#4C5F80'); el(c, s * 24, 168, 17, 8, '#FFFBF2'); el(c, s * 24, 171, 17, 5, '#C93A26'); }
+  for (const s of [-1, 1]) ln(c, [s * 38, 62, s * (b + 14), 88, s * (b - 6), 122], 15, '#E0AE36');
+  rr(c, -44, 44, 88, 84, 32, ME.shirt); el(c, 0, 92, b, b * .82, ME.shirt); el(c, -b * .4, 92 - b * .42, b * .3, b * .14, '#FFFFFF55', -.5);
+  for (const s of [-1, 1]) el(c, s * (b - 6), 124, 9, 9, sk);
+  // 肚子上的壓力表
+  c.save(); c.translate(0, 94); const r = 33; el(c, 0, 0, r + 4, r + 4, '#6E5E58'); el(c, 0, 0, r, r, '#FFFBF2'); const A0 = Math.PI * .8, A1 = Math.PI * 1.4;
+  for (const [u, v, f] of [[0, .5, '#7FB07A'], [.5, .78, '#F2C14E'], [.78, 1, '#D8432F']]) { c.beginPath(); c.arc(0, 0, r - 7, A0 + A1 * u, A0 + A1 * v); c.lineWidth = 8; c.lineCap = 'butt'; c.strokeStyle = f; c.stroke(); }
+  const an = A0 + A1 * p + sh * Math.sin(t * 70) * .05; ln(c, [0, 0, Math.cos(an) * 24, Math.sin(an) * 24], 4.5, INK); el(c, 0, 0, 5, 5, INK); c.restore();
+  const mood = a.mood || (a.rel ? 'joy' : p < .35 ? 'calm' : p < .62 ? 'sad0' : 'strain');
+  person(c, { ...ME, acc: p > .45 && !a.rel ? ['sweat'] : [] }, t, { mood, sk, head: 1 });
+  if (a.halo) { c.beginPath(); c.ellipse(0, -74, 34, 9, 0, 0, TAU); c.lineWidth = 6; c.strokeStyle = '#F2C14E'; c.stroke(); }
+  c.restore();
+}
+function bubble(c, x, y, s, size, z, lim, f = INK, bg = '#FFFFFF') {
+  if (!s || z <= .02) return; c.save(); c.font = `400 ${size}px ${FONT}`; const w = c.measureText(s).width + 28, h = size + 22, bx = cl(x, -lim + w / 2 + 6, lim - w / 2 - 6);
+  c.translate(x, y); c.scale(z, z); c.beginPath(); c.moveTo(-9, -4); c.lineTo(11, -4); c.lineTo(0, 15); c.fillStyle = bg; c.fill(); rr(c, bx - x - w / 2, -h, w, h, h * .42, bg); tx(c, s, bx - x, -h / 2 + 1, size, f); c.restore();
+}
+
+/* 整個電梯。v：t、R、q（狀況）、moods（指定表情）、cam、hero… */
+function drawCar(c, W, H, S, v) {
+  const g = geo(W, H), { t } = v, R = v.R, q = v.q || {}, cam = v.cam || { z: 1, fx: 0, fy: 0, x: 0, y: 0 };
+  c.fillStyle = S.dark ? '#2C2F52' : mix(S.wall[1], '#6E5E58', .45); c.fillRect(0, 0, W, H);
+  c.save(); c.translate(g.cx + cam.x, g.F + cam.y); c.scale(cam.z, cam.z); c.translate(-cam.fx * g.U, -cam.fy * g.U);
+  const go = v.go || 0; // 上升了多少（單位）
+  if (g.wide && (background(S, g), TILE)) { const th = 320 * g.U, tw = 420 * g.U, off = (go * g.U) % th; for (const s of [-1, 1]) for (let j = -3; j < 3; j++) for (let i = 0; i < 2; i++) c.drawImage(TILE, s < 0 ? -(g.half + 16) * g.U - tw * (i + 1) : (g.half + 16) * g.U + tw * i, j * th + off, tw, th); }
+  { const e = g.wide ? 1 : Math.max(1, 1 / cam.z + .02); c.drawImage(background(S, g), -g.cx * e, -g.F, W * e, H); } c.scale(g.U, g.U);
+  const h = g.half, wall = h - 34;
+  if (v.moving) { c.fillStyle = '#FFFFFF30'; const y = -640 + (go * 1.7) % 700; c.fillRect(-wall, y, 2 * wall, Math.min(46, Math.max(0, -106 - y))); }
+  // 樓層面板
+  if (!v.noPanel) {
+  const k = v.prog || 0, fl = Math.round(lerp(S.from, S.to, k)), py = Math.max(-568, -g.F / g.U + (g.wide ? 74 : 96)); rr(c, -92, py - 27, 184, 60, 14, '#3A3431'); tx(c, (v.moving ? '▲ ' : '') + (S.dark ? fl.toLocaleString('en-US') + ' km' : fl + 'F'), 0, py - 5, 25, '#FFC56B');
+  rr(c, -76, py + 17, 118, 5, 3, '#6E625B'); rr(c, -76, py + 17, Math.max(5, 118 * k), 5, 3, '#FFC56B'); tx(c, '廁所', 65, py + 19, 14, '#FFFBF2'); }
+  // 乘客：後排、前排、主角
+  const mood = i => v.moods && v.moods[i] || (q.cur && q.cur.who === i && !q.cur.beats && t0in(R, q.cur) ? 'act' : S.cast[i].look ? (q.look ? 'stare' : 'back') : q.look === 2 || !v.haze ? 'calm' : 'calm');
+  const act = i => { const e = q.cur, on = e && e.who === i && q.cover, st = v.hop && v.hop[i]; return { dx: on ? Math.sin(t * 55) * 2.2 : 0, blow: v.blow ? v.blow(i) : 0, hit: v.hits && v.hits[i], green: v.green && v.green[i], dy: (on ? Math.sin(t * 41) * 3 - 5 : 0) - (st ? Math.sin(st * Math.PI) * 14 : 0), z: on ? 1.05 : 1 }; };
+  S.cast.forEach((o, i) => { if (!o.front) rider(c, g, S, i, mood(i), t, act(i)); });
+  // 屁雲
+  if (v.gas) { const P = puff(); for (const p of v.gas) { const a = p.l / p.m; c.globalAlpha = Math.min(1, a * 1.6) * .9; const r = p.r * (1.5 - a * .6); c.drawImage(P, p.x - r, p.y - r, r * 2, r * 2); } c.globalAlpha = 1; }
+  const hy = -215 - (R ? R.h : 0) * 300 + (v.hy || 0), hx = v.hx || 0;
+  if (!v.gone && v.heroBack) drawHero();
+  S.cast.forEach((o, i) => { if (o.front) rider(c, g, S, i, mood(i), t, act(i)); });
+  if (q.look === 2) { const o = S.cast.findIndex(o => o.look), kx = S.cast[o].x * g.sx, ky = S.cast[o].y; c.beginPath(); c.moveTo(kx + 20, ky - 6); c.lineTo(-30, -180); c.lineTo(-20, -60); c.closePath(); c.fillStyle = '#D8432F40'; c.fill(); }
+  function drawHero() { c.save(); c.translate(hx, hy); if (v.hr) c.rotate(v.hr); c.scale(1.25, 1.25); if (R && R.rel) { const q = Math.min(1, R.charge / .5); c.rotate(-.05 - q * .1); c.translate(-q * 12, -q * 8 - Math.abs(Math.sin(t * 34)) * 5 * q); } if (R && R.h > .02) c.rotate(Math.sin(t * 2.2) * .12 * Math.min(1, R.h * 3)); hero(c, t, { p: R ? R.p : .3, rel: R && R.rel, ...v.hero }); c.restore(); }
+  if (!v.gone && !v.heroBack) drawHero();
+  if (S.id === 'tower' && q.cover) { c.fillStyle = '#5E8CA226'; c.fillRect(-h, -900, 2 * h, 1100); }
+  if (v.ball) v.ball(c, hx, hy);
+  if (v.fly) for (const f of v.fly) { c.save(); c.translate(f.x, f.y); c.rotate(f.a); c.scale(.95, .95); wig(c, S.cast[f.i], t); c.restore(); }
+  if (v.fx) v.fx(c, g);
+  // 掩護的聲音
+  const e = q.cur; if (e && !v.quiet) {
+    const o = S.cast[e.who], bx = o.x * g.sx, by = o.y - 62 - (o.hair === 'bun' ? 22 : 8);
+    if (e.beats) e.beats.forEach((b, i) => { const x = bx + (i - .28) * 47, on = R.t >= b.t && R.t < b.t + (b.hit ? S.len[0] : .2), z = on ? 1.28 : 1; el(c, x, by - 34, (b.hit ? 24 : 18) * z, (b.hit ? 24 : 18) * z, b.hit ? on ? '#F2C14E' : '#FFF3C8' : on ? '#FFFFFF' : '#FFFFFFA0'); tx(c, b.hit ? '鏘' : '咚', x, by - 33, (b.hit ? 25 : 18) * z, b.hit ? '#A5281C' : INK); });
+    else if (q.cover) { const gulp = S.gulp && q.end < S.gulp; if (gulp) bubble(c, S.cast[2].x * g.sx, S.cast[2].y - 70, S.say[2], 30, 1.1, h, '#C93A26'); const z = (S.gulp || S.cry ? cl(q.end / .2, .5, 1) : cl(q.end / WARN, .35, 1)) * (1 + Math.sin(t * 48) * .035), txt = S.say[1]; bubble(c, bx, by, txt, txt.length > 7 ? 23 : 32, z * 1.08, h, '#FFFFFF', '#487444'); }
+    else if (R.t < e.a) bubble(c, bx, by, S.say[0], 24, ez((R.t - e.t0) / .18), h);
+    else if (e.fake || e.breath) bubble(c, bx, by, S.say[2], 24, 1, h, '#6E5E58');
+  }
+  if (q.look) { const i = S.cast.findIndex(o => o.look), o = S.cast[i]; bubble(c, o.x * g.sx, o.y - 52, q.look === 2 ? '盯——' : '嗯？', 24, 1, h, '#FFF', q.look === 2 ? '#C93A26' : '#B98F45'); }
+  if (v.over) v.over(c, g); c.restore();
+}
+const t0in = (R, e) => R && R.t >= e.a && R.t < e.b;
+
+/* 氣爆升空：q.k 進度 0～1，q.i 第幾座電梯 */
+function drawBoom(c, W, H, S, q) {
+  const { k, i, t } = q, U = Math.min(W / 390, H / 720), f = [.1, .3, .42, .5, .62, .84, .93, 1][i] * k; // f＝天空的高度感
+  const cols = ['#BFE3E2', '#8CC3DD', '#4E86B8', '#2B3A72', '#171A3A'], n = f * 4, a = Math.min(3, n | 0), g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, mix(cols[Math.min(4, a + 1)], cols[Math.min(4, a + 1)], 0)); g.addColorStop(1, mix(cols[a], cols[a + 1], n - a)); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const sp = q.fly * 9000; if (f > .45) for (let j = 0; j < 50; j++) { c.globalAlpha = cl((f - .45) * 4); el(c, (j * 137.5) % W, (j * 71.3 + sp * .06) % H, 1.6, 1.6, '#FFF7DA'); } c.globalAlpha = 1;
+  if (f < .62) for (let j = 0; j < 7; j++) { const y = (j * 197 + sp * .5) % (H + 160) - 80, x = (j * 263) % W; c.globalAlpha = .8 * cl((.62 - f) * 6); el(c, x, y, 70 * U, 15 * U, '#FFF'); el(c, x - 16 * U, y - 12 * U, 30 * U, 19 * U, '#FFF'); c.globalAlpha = 1; }
+  c.save(); c.translate(q.cx, q.cy); c.scale(q.z * U, q.z * U);
+  const land = ez((k - .78) / .22);
+  c.save(); c.translate(0, -(1 - land) * 2000); dest(c, i, t); c.restore();
+  // 噴射氣體＋電梯
+  const w = k < 1 ? 1 : 0, sh = w * Math.sin(t * 60) * 4; c.save(); c.translate(sh, w * Math.cos(t * 47) * 4 - 6); if (!w) c.rotate(-.13);
+  if (w) for (let j = 0; j < 7; j++) { const y = 70 + j * 34 + (t * 300 % 34), r = 34 + j * 9; c.globalAlpha = 1 - j / 8; c.drawImage(puff(), -r * 1.5 + Math.sin(t * 20 + j) * 9, y - r, r * 3, r * 2.6); } c.globalAlpha = 1;
+  rr(c, -74, -96, 148, 170, 10, '#7C7268'); rr(c, -66, -88, 132, 154, 6, S.wall[0]); ln(c, [0, -96, 0, -140], 5, '#7C7268');
+  c.save(); c.beginPath(); c.roundRect(-66, -88, 132, 154, 6); c.clip(); S.cast.forEach((o, j) => { if (j < 4) being(c, o, [-42, 0, 42, 40][j], [-44, -52, -42, 14][j], .42, t, { mood: w ? 'shock' : 'gross' }); }); being(c, ME, -12, 14, .62, t, { mood: w ? 'joy' : 'sad0' }); c.restore(); c.restore(); c.restore();
+}
+function dest(c, i, t) { // 目的地。電梯底部在 y=70
+  if (i === 0) { rr(c, -400, 72, 800, 600, 0, '#C9B9A0'); rr(c, -400, 72, 800, 14, 0, '#A98F6C'); ln(c, [-180, 80, -180, -70], 7, '#7C7268'); ln(c, [180, 80, 180, -70], 7, '#7C7268'); ln(c, [-180, -62, 0, -50, 180, -62], 3, '#7C7268'); for (const [x, f, w] of [[-165, '#F3A6B4', 54], [92, '#8FA6C9', 62]]) rr(c, x, -58, w, 84, 5, f); }
+  if (i === 1) { for (let j = 0; j < 5; j++) { c.beginPath(); c.moveTo(-50 - j * 14, 160 + j * 60); c.lineTo(50 + j * 14, 160 + j * 60); c.lineTo(36 + j * 14, 220 + j * 60); c.lineTo(-36 - j * 14, 220 + j * 60); c.fillStyle = j % 2 ? '#5E9C96' : '#77B3AB'; c.fill(); } rr(c, -22, 110, 44, 56, 4, '#5E9C96'); ln(c, [0, 112, 0, 40], 9, '#C3CBC9'); }
+  if (i === 2) { for (let j = 0; j < 5; j++) { c.beginPath(); c.ellipse(0, 190, 130 - j * 28, 122, 0, 0, TAU); c.fillStyle = j % 2 ? '#FFFBF2' : '#D8432F'; c.fill(); } tx(c, '週年慶', 0, 190, 40, '#A5281C'); ln(c, [-50, 300, -24, 350], 3, '#6E5E58'); ln(c, [50, 300, 24, 350], 3, '#6E5E58'); rr(c, -28, 350, 56, 38, 6, '#B9824C'); }
+  if (i === 3) { c.beginPath(); c.moveTo(-420, 420); c.lineTo(-60, 72); c.lineTo(60, 72); c.lineTo(420, 420); c.fillStyle = '#7B8FA6'; c.fill(); c.beginPath(); c.moveTo(-122, 132); c.lineTo(-60, 72); c.lineTo(60, 72); c.lineTo(122, 132); c.lineTo(60, 116); c.lineTo(10, 150); c.lineTo(-50, 112); c.fillStyle = '#FFF'; c.fill(); rr(c, 84, 20, 74, 92, 6, '#8A7A6A'); tx(c, '玉山', 121, 48, 25, '#FFF'); tx(c, '3,952', 121, 80, 21, '#FFF'); }
+  if (i === 4) { rr(c, -190, 74, 380, 78, 39, '#FFF'); rr(c, -190, 112, 380, 12, 0, '#2E9C93'); c.fillStyle = '#2E9C93'; c.beginPath(); c.moveTo(-190, 100); c.lineTo(-222, 34); c.lineTo(-186, 34); c.lineTo(-140, 84); c.fill(); c.beginPath(); c.moveTo(-30, 130); c.lineTo(-90, 210); c.lineTo(-50, 210); c.lineTo(50, 130); c.fillStyle = '#C9D3D8'; c.fill(); for (let j = 0; j < 8; j++) rr(c, -120 + j * 34, 90, 17, 17, 6, '#4A5570'); }
+  if (i === 5) { for (const s of [-1, 1]) { for (const y of [80, 150]) { rr(c, s > 0 ? 80 : -190, y, 110, 54, 4, '#3E63A8'); for (let j = 1; j < 5; j++) ln(c, [s * (80 + j * 22), y, s * (80 + j * 22), y + 54], 2, '#9DB7E0'); } } rr(c, -90, 104, 180, 54, 26, '#E9E6DF'); rr(c, -26, 74, 52, 120, 20, '#CFD3DD'); }
+  if (i === 6) { el(c, 0, 420, 350, 350, '#E9E2CC'); for (const [x, y, r] of [[-120, 170, 34], [90, 190, 46], [-20, 240, 26], [170, 150, 20], [-200, 240, 30]]) el(c, x, y, r, r * .55, '#CFC6AB'); ln(c, [130, 100, 130, 10], 5, '#A9A08A'); rr(c, 130, 12, 62, 40, 2, '#C8505E'); tx(c, '安靜', 161, 33, 22, '#FFF'); el(c, -140, -130, 40, 40, '#5BA3C9'); el(c, -150, -138, 18, 11, '#8CC79A'); }
+  if (i === 7) { el(c, 0, 420, 350, 350, '#D97B52'); for (const [x, y, r] of [[-110, 170, 40], [120, 200, 50], [10, 250, 30], [-190, 250, 24]]) el(c, x, y, r, r * .5, '#BE6240'); el(c, -150, -120, 7, 7, '#9FD3EE'); tx(c, '地球', -150, -100, 16, '#FFF'); }
+}
+/* 結局：廁所 */
+function drawToilet(c, W, H, v) {
+  const g = geo(W, H), { t, q } = v; c.fillStyle = '#DDEDEB'; c.fillRect(0, 0, W, H); c.save(); c.translate(v.x, v.y); c.scale(g.U * v.z, g.U * v.z);
+  c.strokeStyle = '#C6DDDA'; c.lineWidth = 3; c.beginPath(); for (let x = -900; x <= 900; x += 60) { c.moveTo(x, -900); c.lineTo(x, 130); } for (let y = -890; y <= 130; y += 60) { c.moveTo(-900, y); c.lineTo(900, y); } c.stroke();
+  c.fillStyle = '#B9CFCB'; c.fillRect(-1200, 130, 2400, 900); const gl = c.createRadialGradient(0, -60, 20, 0, -60, 300); gl.addColorStop(0, '#FFF6D8'); gl.addColorStop(1, '#FFF6D800'); c.fillStyle = gl; c.fillRect(-300, -360, 600, 600);
+  rr(c, -58, -30, 116, 96, 14, '#F4F8F8'); rr(c, -66, -44, 132, 20, 9, '#FFF'); c.beginPath(); c.moveTo(-60, 74); c.lineTo(60, 74); c.quadraticCurveTo(56, 136, 34, 140); c.lineTo(34, 170); c.lineTo(-34, 170); c.lineTo(-34, 140); c.quadraticCurveTo(-56, 136, -60, 74); c.fillStyle = '#FFF'; c.fill(); el(c, 0, 74, 66, 15, '#E3ECEC');
+  rr(c, 108, 0, 10, 60, 4, '#A9B9B6'); el(c, 113, 30, 24, 24, '#FFF'); el(c, 113, 30, 8, 8, '#C6DDDA');
+  if (v.sit) { c.save(); c.translate(0, -64); c.scale(1.15, 1.15); hero(c, t, { p: .04, mood: q < 1.5 ? 'strain' : q < 3 ? 'calm' : 'sad0', still: 1 }); c.restore(); bubble(c, 0, -136, q < 1.5 ? '嗯⋯⋯' : q < 3 ? '⋯⋯？' : '沒了。', 34, ez((q % 1.5) / .2), 190); }
+  c.restore();
+}
+
+/* ===== 聲音：全部用 Web Audio 合成＋手機內建語音唸廣播 ===== */
+const Snd = {
+  ac: null, on: true, f: null, c: [],
+  init() { if (!this.ac) { try { this.ac = new (window.AudioContext || window.webkitAudioContext)(); const n = this.ac.sampleRate * 2, b = this.ac.createBuffer(1, n, this.ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; this.buf = b; } catch (e) { return; } try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { } } if (this.ac.state !== 'running') this.ac.resume().catch(() => { }); },
+  ok() { return this.on && this.ac; },
+  tone(f, at, len, type = 'sine', v = .2, f2, lp) { if (!this.ok()) return; const a = this.ac, t = a.currentTime + at, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + len); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + len); let n = o; if (lp) { const b = a.createBiquadFilter(); b.type = 'lowpass'; b.frequency.value = lp; o.connect(b); n = b; } n.connect(g).connect(a.destination); o.start(t); o.stop(t + len + .05); return g; },
+  noise(at, len, f, v = .3, q = 1, f2, type = 'bandpass') { if (!this.ok()) return; const a = this.ac, t = a.currentTime + at, s = a.createBufferSource(), b = a.createBiquadFilter(), g = a.createGain(); s.buffer = this.buf; s.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (f2) b.frequency.exponentialRampToValueAtTime(f2, t + len); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + Math.min(.04, len * .3)); g.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(b).connect(g).connect(a.destination); s.start(t, Math.random()); s.stop(t + len + .05); return g; },
+  /* 屁：鋸齒波＋快速開合＋不規則音高 */
+  fart(vol, len, base, end) {
+    if (!this.ok()) return null; const a = this.ac, t = a.currentTime, o = a.createOscillator(), fl = a.createOscillator(), fg = a.createGain(), am = a.createGain(), lp = a.createBiquadFilter(), g = a.createGain();
+    o.type = 'sawtooth'; for (let x = 0; x < len; x += .045) o.frequency.setValueAtTime(base * (1 + (Math.random() - .5) * .28) * (end && x > len * .7 ? 1 + (x / len - .7) * 6 : 1), t + x);
+    fl.type = 'square'; fl.frequency.setValueAtTime(24 + Math.random() * 12, t); fl.frequency.linearRampToValueAtTime(end ? 58 : 34, t + len); fg.gain.value = .42; am.gain.value = .58; fl.connect(fg).connect(am.gain);
+    lp.type = 'lowpass'; lp.Q.value = 5; lp.frequency.setValueAtTime(620, t); lp.frequency.linearRampToValueAtTime(end ? 1500 : 760, t + len);
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .03); g.gain.setValueAtTime(vol, t + len * .85); g.gain.linearRampToValueAtTime(.0001, t + len);
+    o.connect(am).connect(lp).connect(g).connect(a.destination); o.start(t); fl.start(t); o.stop(t + len + .02); fl.stop(t + len + .02); return g;
+  },
+  leak() { if (!this.f) this.f = this.fart(.1, 4, 82); },
+  hold() { this.fade(this.f, .05); this.f = null; },
+  fade(g, d) { if (g && this.ac) { const t = this.ac.currentTime; try { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(.0001, g.gain.value), t); g.gain.linearRampToValueAtTime(.0001, t + d); } catch (e) { } } },
+  /* 各種掩護聲。len＝秒 */
+  cover(k, len) {
+    if (!this.ok()) return; const c = []; this.c = c;
+    if (k === 'cough') for (let x = 0; x < len - .15; x += .36) { c.push(this.noise(x, .2, 900, .8, .8, 380), this.tone(190, x, .16, 'sawtooth', .3, 95, 700)); }
+    if (k === 'sneeze') { c.push(this.noise(0, .3, 3200, .8, .7, 1500), this.noise(.12, len - .12, 1400, .6, .6, 500), this.tone(520, 0, .3, 'sawtooth', .16, 180, 1500)); }
+    if (k === 'talk') { c.push(this.tone(988, 0, .4, 'sine', .16), this.tone(784, .2, .5, 'sine', .16)); for (let x = .35; x < len - .1; x += .13) c.push(this.tone(270 + Math.random() * 170, x, .12, 'sawtooth', .2, 260, 1100)); }
+    if (k === 'cry') c.push(this.tone(430, 0, len, 'sawtooth', .34, 610, 1900), this.tone(640, len * .3, len * .7, 'sawtooth', .16, 400, 2200));
+    if (k === 'crash') { c.push(this.noise(0, .5, 5200, .7, .5, 3800, 'highpass'), this.tone(410, 0, .5, 'square', .1, 396), this.tone(587, 0, .5, 'square', .08, 571)); }
+    if (k === 'ear') c.push(this.noise(0, len, 210, .9, .8, 240), this.tone(3300, 0, len, 'sine', .025));
+    if (k === 'growl') for (let x = 0; x < len - .1; x += .12) c.push(this.tone(60 + Math.random() * 46, x, .15, 'sawtooth', .55, 48 + Math.random() * 30, 330));
+    if (k === 'radio') { c.push(this.noise(0, len, 2600, .5, .5, 2100)); for (let x = .2; x < len - .2; x += .5) c.push(this.tone(1400, x, .07, 'square', .05)); }
+  },
+  uncover() { for (const g of this.c) this.fade(g, .05); this.c = []; },
+  tele(k) { if (k === 'cough') this.noise(0, .12, 700, .25, 1); if (k === 'sneeze' || k === 'growl') { this.noise(0, .3, 1300, .16, 2, 2200); } if (k === 'talk') this.tone(988, 0, .3, 'sine', .1); if (k === 'cry') this.tone(420, 0, .25, 'sawtooth', .07, 480, 1500); if (k === 'radio') this.tone(1400, 0, .08, 'square', .05); if (k === 'ear') this.tone(150, 0, .5, 'sine', .2, 260); },
+  drum() { this.tone(120, 0, .2, 'sine', .55, 55); }, gulp() { this.tone(260, 0, .12, 'sine', .35, 120); this.tone(180, .13, .14, 'sine', .4, 320); }, what() { this.tone(500, 0, .16, 'triangle', .14, 760); },
+  ding() { this.tone(1047, 0, .7, 'sine', .16); this.tone(784, .28, .9, 'sine', .16); },
+  tick() { this.noise(0, .05, 2400, .3, 3); this.tone(900, 0, .05, 'triangle', .12); },
+  beat() { this.tone(68, 0, .16, 'sine', .4, 44); },
+  sad() { [392, 370, 349, 294].forEach((f, i) => this.tone(f, i * .26, i === 3 ? .8 : .28, 'triangle', .15)); },
+  win() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .1 + i * .1, i === 3 ? .7 : .2, 'triangle', .18)); },
+  boom() { this.noise(0, 1, 300, 1, .5, 90); this.tone(110, 0, .8, 'sawtooth', .35, 38, 400); this.fart(.34, 3, 96, 1); this.noise(.3, 2.8, 500, .45, .6, 2600); },
+  puff() { this.noise(0, .16, 600, .16, 1, 260); },
+  launch() { this.noise(0, .28, 500, .35, 1, 2600); this.tone(150, 0, .3, 'sawtooth', .22, 420, 1300); },
+  splat(v = 1) { this.noise(0, .22, 1500, 1 * v, .5, 260); this.noise(.02, .4, 340, .8 * v, .7, 110); this.tone(150, 0, .3, 'square', .2 * v, 42); this.tone(260, .1, .5, 'sine', .22 * v, 980); this.tone(980, .5, .16, 'sine', .1 * v, 500); },
+  jet() { this.noise(0, 1.3, 400, 1, .5, 3200); this.fart(.36, 1.4, 88, 1); this.tone(70, 0, .6, 'sine', .5, 34); },
+  thud() { this.noise(0, .3, 500, .8, .6, 140); this.tone(130, 0, .3, 'square', .14, 48); },
+  say(s) { try { speechSynthesis.cancel(); if (!this.on) return; const v = speechSynthesis.getVoices().find(v => /^zh[-_]TW/i.test(v.lang)); if (!v) return; const u = new SpeechSynthesisUtterance(s); u.voice = v; u.lang = v.lang; u.rate = 1.02; speechSynthesis.speak(u); } catch (e) { } },
+  hush() { try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) { } },
+};
+
+/* ===== 遊戲流程 ===== */
+const VER = 'v2.1', $ = i => document.getElementById(i), cv = $('cv'), ctx = cv.getContext('2d', { alpha: false });
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, HOME = STAGES.length;
+const KEY = 'hold_it_lift_v1', TOTAL = HOME * 6;
+let save = { seen: {}, stage: 0, dead: 0, fails: 0, top: 0, best: null, ml: 0, n: 6 };
+try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } };
+let W = 0, H = 0, G = { phase: 'home', t0: 0 }, practice = -1, party = null, down = false, gas = [], go = 0;
+const stageI = () => party ? party.order(party.k) : practice >= 0 ? practice : save.stage, cur = () => STAGES[Math.min(stageI(), HOME - 1)];
+function resize() { W = innerWidth; H = innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
+addEventListener('resize', () => { resize(); if (G.S) warm(G.S, W, H); }); resize();
+const show = (id, on) => { $(id).classList.toggle('on', on); if (id === 'home') document.body.classList.toggle('home', on); };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function caption(a, b) { $('cap').innerHTML = `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`; show('cap', true); }
+function hud() {
+  document.body.classList.toggle('dark', !!cur().dark && G.phase !== 'home' && stageI() < HOME);
+  $('line').textContent = party ? `第 ${party.k + 1} 棒` : stageI() >= HOME ? '頂樓' : `${stageI() + 1}/${HOME}　${cur().name}`;
+  $('count').textContent = party ? `第 ${party.k % party.n + 1} 位` : practice >= 0 ? '練習，不計次' : save.dead ? `社死 ${save.dead} 次` : '還沒有人發現';
+  $('book').textContent = `檔案 ${Object.keys(save.seen).length}/${TOTAL}`;
+}
+function goHome() {
+  document.activeElement?.blur(); practice = -1; party = null; cut = null; release(); Snd.hush(); Snd.uncover(); gas = [];
+  const S = STAGES[Math.min(save.stage, HOME - 1)]; G = { phase: 'home', t0: performance.now(), S }; warm(S, W, H);
+  show('home', true); show('sheet', false); show('cap', false); hud();
+  const on = save.stage || save.dead; $('start').textContent = on ? '繼續搭電梯' : '走進電梯'; $('again').hidden = !on;
+  $('stops').innerHTML = save.top ? '<span>練習：</span>' + STAGES.slice(0, Math.min(HOME, save.top + 1)).map((s, i) => `<button data-p="${i}">${s.name}</button>`).join('') : '';
+  $('best').textContent = save.best != null ? `最佳紀錄：社死 ${save.best} 次就抵達廁所` : '';
+}
+
+/* ---- 開始一趟 ---- */
+function begin(first) {
+  show('home', false); show('sheet', false); Snd.hush(); Snd.uncover(); release(); gas = []; go = 0; cut = null;
+  const now = performance.now(); if (stageI() >= HOME) { G = { phase: 'toilet', t0: now, S: STAGES[HOME - 1] }; hud(); caption('終於到廁所了', '點一下，坐下。'); return; }
+  const S = cur(), o = party ? { ...partyRun(party.k), p: party.p } : { fails: practice >= 0 ? 0 : save.fails };
+  const R = newRun(S, o), merc = !party && practice < 0 && CONFIG.mercy.some(m => m[0] === save.fails);
+  if (first) caption(...S.intro); else if (merc) caption('大家今天有點感冒', '鼻塞又耳背，比較不容易發現你。'); else caption(S.tip, party ? '撐到下一位接手' : '按住：放　　放開：憋');
+  G = { phase: 'intro', t0: now, wait: first ? 2100 : merc ? 1700 : 650, S, R, hits: {}, green: {}, n: 0, order: S.cast.map((_, i) => i).sort(() => Math.random() - .5), fly: [], shots: [], first, last: now, cap: 1 }; warm(S, W, H); scan0(); hud(); Snd.ding();
+}
+const scan0 = () => { G.q = { cur: null, cover: false, look: 0, safe: false }; };
+function release() { down = false; Snd.hold(); }
+
+/* 每一格更新規則，並在狀況改變時播放聲音 */
+function live(now, dt) {
+  const { R, S } = G, was = G.q, old = R.t, res = step(R, dt, down), q = G.q = R.q; go += dt * 520;
+  if (q.cur && q.cur !== was.cur && !q.cur.beats && q.cur.t0 < q.cur.a) Snd.tele(S.snd);
+  if (q.cover && !was.cover) Snd.cover(S.snd, q.end);
+  if (!q.cover && was.cover) Snd.uncover();
+  if (S.gulp && q.cover && q.end < S.gulp && !(was.cover && was.end < S.gulp)) Snd.gulp();
+  if (q.look && !was.look) Snd.what();
+  if (q.cur && q.cur.beats) for (const b of q.cur.beats) if (!b.hit && old < b.t && R.t >= b.t) Snd.drum();
+  if (R.rel) { Snd.leak(); if (Math.random() < dt * 22) spawn(R); } else if (!down) Snd.hold();
+  if (R.p > .72 && now - (G.hb || 0) > 900 - R.p * 420) { G.hb = now; Snd.beat(); }
+  if (G.cap && R.t > (G.first ? 2.2 : 1.4)) { G.cap = 0; show('cap', false); }
+  if (R.shot) shoot(R.shot);
+  if (res) finish(res);
+}
+/* 放開後，小氣團飄到某個人臉上，臉變綠。遊玩中不切畫面、不出現大字，避免打斷節奏；撞臉特寫只留給被抓的那一刻 */
+function shoot(s) {
+  const { S, R } = G, i = G.order[G.n++ % G.order.length], pow = cl(s.c / .5), now = performance.now();
+  G.shots.push({ i, t: now, r: 14 + pow * 14, y0: -90 - R.h * 300 });
+}
+function land(i, snd = true) {
+  if (snd) { Snd.puff(); G.hurt = { i, t: performance.now() }; G.green[i] = 1; } else G.hits[i] = 1;
+}
+let cut = null;
+function cutTo(i, pow, loud, then) {
+  const o = G.S.cast[i], was = !!G.hits[i], hit = loud ? .6 : .38, dur = calm ? hit + .9 : loud ? 1.6 : 1.35; release(); Snd.uncover(); show('cap', false); G.cap = 0;
+  cut = { o, was, r: pow, loud, hit, dur, then, t0: performance.now(), word: loud ? pow > .7 ? '噗啪啪！' : '噗啪！' : ['啪！', '噗！', '咚！'][G.n % 3], sub: was ? AGAIN[G.n % 3] : LOSS[o.k || o.hair], calm };
+}
+/* 特寫播放中回傳 true；結束後把其他計時器往後推，等於時間暫停 */
+function playCut(now) {
+  if (!cut) return false; const age = (now - cut.t0) / 1000; if (age >= cut.hit && !cut.boomed) { cut.boomed = 1; Snd.splat(cut.loud ? 1.2 : 1); }
+  if (age >= cut.dur) { const d = now - cut.t0, f = cut.then; cut = null; G.t0 += d; for (const s of G.shots || []) s.t += d; f(); return false; }
+  drawCut(ctx, W, H, G.S, { ...cut, age: Math.max(0, age), t: now / 1000 }); return true;
+}
+/* 電梯裡的小型命中：0.28 秒飛到臉上，不切畫面、不晃鏡頭，不影響判斷 */
+const kick = (a, i) => a > .8 ? 0 : (G.S.cast[i].x > 0 ? 1 : -1) * Math.exp(-a * 6) * Math.cos(a * 16) * .35;
+function shots(c, hy, now, t) {
+  const { R, S } = G, g = geo(W, H); if (R.charge > 0) { const p = cl(R.charge / .5), r = 16 + p * 20; ball(c, 74 + r * .7, hy + 138 - r * .35, r, t * (1 + p), 'grin', Math.sin(t * 30) * .06 * p); }
+  for (const s of G.shots) { const k = (now - s.t) / 420, o = S.cast[s.i], q = cl(k); if (k >= 1) { s.done = 1; land(s.i); } ball(c, lerp(110, o.x * g.sx, q), lerp(s.y0, o.y, q) - Math.sin(q * Math.PI) * 90, s.r, t, 'grin'); }
+  if (G.shots.some(s => s.done)) G.shots = G.shots.filter(s => !s.done);
+}
+function spawn(R, big) { if (gas.length > 34) gas.shift(); const m = 2.2 + Math.random() * 1.6; gas.push({ x: (Math.random() - .5) * 90, y: -70 - (R ? R.h * 300 : 0), vx: (Math.random() - .5) * (big ? 260 : 90), vy: -28 - Math.random() * (big ? 150 : 40), r: (big ? 46 : 30) + Math.random() * 24, l: m, m }); }
+function drift(dt) { for (const p of gas) { p.l -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - dt; p.r += dt * 7; } gas = gas.filter(p => p.l > 0); }
+function finish(res) {
+  const { S, R } = G, now = performance.now(), pend = G.shots; G.shots = []; pend.forEach(s => { G.green[s.i] = 1; }); release(); Snd.uncover(); show('cap', false); G.t0 = now; G.phase = res; G.tick = 0;
+  if (res !== 'win' && !party && practice < 0) { save.dead++; save.fails++; }
+  if (res === 'caught') { G.d = S[R.why]; G.why = R.why; Snd.fart(.42, .5 + R.p * 1.3, 74, R.p > .5); if (R.h >= 1) Snd.thud(); for (let i = 0; i < 14; i++) spawn(R, 1); }
+  if (res === 'boom') { G.d = S.boom.slice(1); G.why = 'boom'; G.alt = S.boom[0] * (1 + (Math.random() - .5) * .004); Snd.boom(); }
+  if (res === 'win') {
+    if (party) { party.k++; party.cap = Math.max(.2, partyCap(cur(), party.k)); party.raw = R.p; party.p = cl(R.p, .2, party.cap); Snd.ding(); return hand(); }
+    G.d = S.win; G.why = 'win'; Snd.ding(); if (practice < 0) { save.stage++; save.fails = 0; save.top = Math.max(save.top, save.stage); save.ml += Math.round(R.out * 1840); }
+  }
+  const id = S.id + G.why; G.fresh = !save.seen[id]; save.seen[id] = 1; store(); hud();
+}
+const DUR = { caught: 2100, boom: 3400, win: 2700 };
+
+/* ---- 結果面板 ---- */
+const fmtM = m => m < 1000 ? [m.toFixed(1), '公尺'] : m < 1e6 ? [(m / 1000).toFixed(2), '公里'] : [Math.round(m / 1000).toLocaleString('en-US'), '公里'];
+function nums() { const { R, S, phase } = G; if (phase === 'caught') return [R.db.toFixed(1), '分貝', `相當於：${LIKE.find(l => R.db < l[0])[1]}`]; if (phase === 'boom') return [...fmtM(G.alt), '電梯最後的高度']; return [Math.round(R.out * 1840).toLocaleString('en-US'), '毫升', `偷放 ${G.n} 次，沒有人發現是你`]; }
+function sheet() {
+  const { S, d, R, phase } = G, [n, u, off] = nums(), who = S.cast[d[1]]; G.sheet = 1;
+  $('num').innerHTML = `${n}<small>${u}</small>`; $('off').textContent = off;
+  $('who').textContent = phase === 'caught' ? R.why === 'sp' && S.float ? '死因：放太久' : `壓力 ${Math.round(R.p * 100)}% 時，被「${who.name}」發現` : phase === 'boom' ? '死因：憋太久' : `背黑鍋的是「${S.cast[d[4]].name}」`;
+  if (G.fresh) { const b = document.createElement('em'); b.textContent = '新檔案'; $('who').append(b); }
+  $('ttl').textContent = d[0]; $('msg').textContent = d[2]; $('paw').textContent = '電梯廣播'; $('pa').textContent = d[3]; ava(who, S);
+  $('next').textContent = party ? '再玩一輪' : phase !== 'win' ? '假裝沒事，再搭一次' : practice >= 0 ? '再搭一次' : save.stage >= HOME ? '去廁所' : '廁所維修中，換一棟';
+  if (party) { const i = party.k % party.n + 1; $('off').textContent = `第 ${i} 位${phase === 'boom' ? '炸了' : '社死'}，這一輪撐了 ${party.k} 棒`; $('who').textContent = `處分：${party.f}`; }
+  open(d[3]);
+}
+function open(s) { $('num').classList.toggle('long', $('num').textContent.length > 10); show('sheet', true); $('sheet').scrollTop = 0; hud(); if (s) Snd.say(s); }
+function ava(o, S) { const c = $('ava'), x = c.getContext('2d'); x.clearRect(0, 0, 76, 76); face(x, o, S, 76); }
+
+/* ---- 傳手機輪流玩：壓力會直接交給下一位 ---- */
+function newParty(n) { save.n = n; store(); practice = -1; party = { n, k: 0, p: .2, raw: .2, f: FORFEIT[Math.random() * FORFEIT.length | 0], order: k => Math.min(6, k / n | 0) }; hand(); }
+function hand() {
+  const S = cur(), i = party.k % party.n + 1, pc = Math.round(party.p * 100); gas = []; show('home', false); show('cap', false);
+  G = { phase: 'hand', t0: performance.now(), S, R: { p: party.p, h: 0, t: 0 }, sheet: 1 }; warm(S, W, H); scan0();
+  $('num').innerHTML = `${pc}<small>％ 壓力</small>`; $('off').textContent = party.k ? party.raw > party.cap ? '前一位本來想給更多，被電梯公司攔下來' : party.p > .42 ? '前一位把剩下的都留給你了' : '前一位還算有良心' : '每人撐 7 秒，剩下的壓力交給下一位'; $('who').textContent = `${S.name}電梯`;
+  $('ttl').textContent = `手機交給第 ${i} 位`; $('msg').textContent = S.tip; $('paw').textContent = '操作'; $('pa').textContent = '按住畫面是放，放開是憋。'; ava(ME, S); $('next').textContent = '我接好了'; open();
+}
+function next() {
+  if (G.phase === 'end') { save.stage = save.dead = save.fails = save.ml = 0; store(); return begin(true); }
+  if (!G.sheet) return; if (G.phase === 'hand') return begin(false); if (party) return newParty(party.n); begin(practice < 0 && G.phase === 'win');
+}
+function ending() {
+  const n = save.dead, r = RANKS.find(r => n <= r[0]); if (save.best == null || n < save.best) save.best = n; store(); G.phase = 'end'; G.sheet = 1; G.r = r; G.n = n; G.d = ['坐下來，才發現沒有屁了', 0, '沒了。', `全程共排放 ${save.ml.toLocaleString('en-US')} 毫升，全部留在電梯裡。`];
+  $('num').innerHTML = `${n}<small>次社死</small>`; $('off').textContent = '從社區大樓，一路憋到太空'; $('who').textContent = `稱號：${r[1]}`; $('ttl').textContent = G.d[0]; $('msg').textContent = '⋯⋯那我剛剛在忍什麼。'; $('paw').textContent = '結算'; $('pa').textContent = `${G.d[3]}${r[2]}。`; ava(ME, STAGES[0]); $('next').textContent = '從頭再憋一次'; open('坐下來，才發現沒有屁了。');
+}
+
+/* ---- 輸入：按住＝放，放開＝憋 ---- */
+function press() {
+  Snd.init(); const now = performance.now(), a = now - G.t0; if (cut) { const e = (now - cut.t0) / 1000; if (e > cut.hit + .3) cut.dur = Math.min(cut.dur, e); return; }
+  if (G.phase === 'live' || G.phase === 'intro') { down = true; if (G.phase === 'intro' && a > 500) G.wait = Math.min(G.wait, a + 250); }
+  else if (DUR[G.phase] && !G.sheet && a > 700) G.t0 = Math.min(G.t0, now - DUR[G.phase] + 250);
+  else if (G.phase === 'toilet' && a > 500) { G.phase = 'sit'; G.t0 = now; show('cap', false); }
+}
+cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (_) { } press(); });
+for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(k, release);
+cv.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); cv.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('blur', release);
+addEventListener('keydown', e => {
+  if ((e.key !== ' ' && e.key !== 'Enter') || document.querySelector('dialog[open]')) return;
+  const b = document.activeElement?.closest('button'); if (b && !['live', 'intro'].includes(G.phase)) return;
+  e.preventDefault(); if (e.repeat) return; if (G.phase === 'home') { Snd.init(); begin(true); } else if (G.sheet) next(); else press();
+});
+addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') release(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { release(); Snd.hush(); Snd.uncover(); } else if (G.phase === 'live') begin(false); });
+
+/* ---- 每一格畫面 ---- */
+/* 鏡頭：面板打開時，把主角移到面板遮不到的地方 */
+function camAt(g, fx, fy, z, k, up) {
+  const wide = g.wide, tx_ = up ? (wide ? -215 : 0) : 0, ty = up ? (wide ? H * .54 : H * .285) : H * .5, cx = lerp(0, tx_, k), y0 = g.F + fy * g.U, ty2 = lerp(y0, ty, k);
+  return { z: lerp(1, z, k), fx: fx * k, fy, x: cx, y: ty2 - g.F };
+}
+let prev = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame); perf(now); const dt = Math.min(.05, Math.max(0, (now - prev) / 1000)), t = now / 1000, a = (now - G.t0) / 1000; prev = now; const c = ctx; c.setTransform(DPR, 0, 0, DPR, 0, 0); if (playCut(now)) return; drift(dt);
+  if (G.fly && G.fly.length) { for (const f of G.fly) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 900 * dt; f.a += f.w * dt; } G.fly = G.fly.filter(f => f.y < 200); }
+  if (G.phase === 'intro' && now - G.t0 > G.wait) { G.phase = 'live'; G.t0 = now; } else if (G.phase === 'intro') go += dt * 520 * cl(a);
+  if (G.phase === 'live') live(now, dt);
+  const { S, R, phase } = G, g = geo(W, H), age = (now - G.t0) / 1000;
+  if (phase === 'home') { const cy = (t * .34) % 1, q = { cur: null, cover: false, look: 0 }; go += dt * 260; drawCar(c, W, H, S, { t, R: { p: .25 + cy * .7, h: 0 }, q, go, moving: 1, prog: .4, quiet: 1, noPanel: 1, cam: g.wide ? { z: 1, fx: 0, fy: 0, x: W * .2, y: 0 } : { z: .8, fx: 0, fy: 0, x: 0, y: H * .735 - g.F } }); return; }
+  if (phase === 'intro' || phase === 'live') drawCar(c, W, H, S, { t, R, q: G.q, go, moving: 1, prog: R.t / R.sec, gas, green: G.green, blow: i => G.hurt && G.hurt.i === i ? kick((now - G.hurt.t) / 1000, i) : 0, ball: (c, x, y) => shots(c, y, now, t) });
+  else if (phase === 'hand') drawCar(c, W, H, S, { t, R, q: G.q, go, prog: 0, gas, cam: camAt(g, 0, -240, g.wide ? 1.05 : .84, 1, 1), noPanel: 1 });
+  else if (phase === 'caught') {
+    if (age > .55 && !G.cutted) { G.cutted = 1; cutTo(G.d[1], cl(R.p * 1.15), true, () => land(G.d[1], false)); playCut(now); return; }
+    const n = S.cast.length, moods = {}, hop = {}, order = [G.d[1], ...S.cast.map((_, i) => i).filter(i => i !== G.d[1])];
+    order.forEach((i, j) => { const s = age - .75 - j * .15; if (s > 0) { moods[i] = 'stare'; hop[i] = s < .2 ? s / .2 : 0; if (j >= G.tick) { G.tick = j + 1; Snd.tick(); if (j === n - 1) setTimeout(() => G.phase === 'caught' && Snd.sad(), 350); } } else moods[i] = S.cast[i].look ? 'back' : 'calm'; });
+    const k = G.sheet ? 1 : 0; G.u = (G.u || 0) + (k - (G.u || 0)) * Math.min(1, dt * 7); const z0 = 1 + .16 * ez(age / .35), Z = lerp(z0, g.wide ? 1.16 : .92, G.u), cam = camAt(g, 0, -250 - R.h * 140, Z, 1, 1), flat = { z: z0, fx: 0, fy: -250, x: 0, y: -250 * g.U };
+    const mixc = {}; for (const p of ['z', 'fx', 'fy', 'x', 'y']) mixc[p] = lerp(flat[p], cam[p], G.u); if (age < .4 && !calm) { mixc.x += (Math.random() - .5) * 14; mixc.y += (Math.random() - .5) * 14; }
+    drawCar(c, W, H, S, { t, R: { ...R, rel: false }, q: {}, moods, hop, hits: G.hits, green: G.green, go, noPanel: 1, gas, quiet: 1, cam: mixc, hero: { mood: age < .16 ? 'joy' : age < 1.9 ? 'shock' : 'sad0', still: 1 }, ball: (c, x, y) => { if (age < .55) ball(c, lerp(110, S.cast[G.d[1]].x * g.sx * .5 + 60, age), y + 120 - age * 240, 40 + R.p * 60, t, 'yell', age * 3); }, over: (c, g) => {
+      const s = ez(age / .16) * (1 + R.db / 260), f = cl((.62 - age) * 12); if (f > 0) { c.save(); c.globalAlpha = f; c.translate(0, -470); c.rotate(-.1); c.scale(s, s); c.font = `400 74px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 14; c.lineJoin = 'round'; c.strokeStyle = '#FFF'; const w = R.why === 'lo' || R.p < .38 ? '噗。' : R.p < .72 ? '噗——' : '噗嚕嚕！'; c.strokeText(w, 0, 0); c.fillStyle = '#8A8F2E'; c.fillText(w, 0, 0); c.restore(); }
+    } });
+    const v = R.db * ez(age / 1.1); if (!G.sheet) { const y = g.wide ? 86 : 104; c.save(); c.globalAlpha = cl(age * 5); rr(c, W / 2 - 92, y - 27, 184, 54, 27, '#FFFBF2'); tx(c, v.toFixed(1) + ' 分貝', W / 2, y + 1, 29, '#C93A26'); c.restore(); }
+  }
+  else if (phase === 'boom') {
+    const k = cl(age / 3.1), u = G.u = (G.u || 0) + ((G.sheet ? 1 : 0) - (G.u || 0)) * Math.min(1, dt * 7), wide = g.wide;
+    if (age < .55) drawCar(c, W, H, S, { t, R: { ...R, p: 1 }, q: {}, moods: S.cast.map(() => 'stare'), go, prog: R.t / R.sec, quiet: 1, cam: { z: 1 + age * .5, fx: 0, fy: -120, x: Math.sin(t * 70) * 7 * age * 2, y: -120 * g.U + Math.cos(t * 60) * 7 * age * 2 }, hero: { mood: 'strain' } });
+    else drawBoom(c, W, H, S, { k: cl((age - .55) / 2.6), i: STAGES.indexOf(S), t, fly: Math.min(age, 3.15), cx: W / 2 - (wide ? 215 * u : 0), cy: lerp(H * .5, wide ? H * .5 : H * .29, u), z: lerp(1.25, wide ? 1.3 : .92, u) });
+    if (age < .55) { c.globalAlpha = cl((age - .35) * 5); c.fillStyle = '#FFFBE8'; c.fillRect(0, 0, W, H); c.globalAlpha = 1; } else if (age < .8) { c.globalAlpha = cl((.8 - age) * 4); c.fillStyle = '#FFFBE8'; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
+    if (age > .55 && !G.sheet) { const [n, x] = fmtM(G.alt ** cl((age - .55) / 2.5)), s = `${n} ${x}`, y = g.wide ? 90 : 104; c.font = `400 30px ${FONT}`; const w = c.measureText(s).width + 46; rr(c, W / 2 - w / 2, y - 28, w, 56, 28, '#FFFBF2'); tx(c, s, W / 2, y + 1, 30, '#C93A26'); }
+  }
+  else if (phase === 'win') { // 蹲下蓄力 → 噴射離場，氣浪把全電梯的髮型吹飛 → 有人背黑鍋
+    const w = G.d[4], B0 = .75, b = age - B0, out = cl(b / .42), moods = {}, hop = {}; S.cast.forEach((o, i) => { const s = b - 1.05 - i * .06; moods[i] = b < 0 ? o.look ? 'back' : 'calm' : s > 0 && i === w ? 'shock' : b < .06 ? 'stare' : 'gross'; hop[i] = s > 0 && s < .2 ? s / .2 : 0; });
+    if (b >= 0 && !G.tick) { G.tick = 1; Snd.jet(); S.cast.forEach((o, i) => { if (!G.hits[i] && !o.k) G.fly.push({ i, x: o.x * g.sx, y: o.y, vx: 160 + Math.random() * 260, vy: -300 - Math.random() * 360, a: 0, w: 6 + Math.random() * 12 }); G.hits[i] = 1; }); for (let i = 0; i < 14; i++) spawn(null, 1); setTimeout(() => G.phase === 'win' && Snd.win(), 1250); }
+    const u = G.u = (G.u || 0) + ((G.sheet ? 1 : 0) - (G.u || 0)) * Math.min(1, dt * 7), A = { z: 1, fx: 0, fy: -250, x: 0, y: -250 * g.U }, B = camAt(g, 0, -270, g.wide ? 1.12 : .86, 1, 1), cam = {}; for (const p of ['z', 'fx', 'fy', 'x', 'y']) cam[p] = lerp(A[p], B[p], u);
+    if (b > 0 && b < .9 && !calm) { const s = 8 * Math.exp(-b * 6); cam.x += Math.sin(t * 91) * s; cam.y += Math.cos(t * 77) * s; }
+    const hx = -out * out * (g.half + 190), hy = -out * 150, pr = ez(age / B0);
+    drawCar(c, W, H, S, { t, R: { ...R, rel: false, h: 0, p: lerp(R.p, 1, pr) * (b > 0 ? .3 : 1) }, q: {}, moods, hop, hits: G.hits, fly: G.fly, go, prog: 1, noPanel: 1, gas, quiet: 1, cam, gone: out >= 1, hx, hy, hr: b > 0 ? -.5 - out * .5 : 0, blow: i => b > 0 && b < 1.6 ? Math.exp(-b * 2.3) * (1.1 + Math.sin(t * 38 + i) * .22) : 0, hero: { mood: b < 0 ? 'strain' : 'joy', halo: b > 0 },
+      ball: (c, x, y) => { if (b < 0) { const r = 24 + pr * 92; ball(c, 92 + r * .45, y + 128 - r * .3, r, t * 2, 'grin', Math.sin(t * 40) * .05); } },
+      over: (c, g) => {
+        if (age < 2) bubble(c, 0, Math.max(-500, -g.F / g.U + (g.wide ? 170 : 190)), '叮咚——門開了', 30, ez(age / .15) * (1 + Math.sin(t * 40) * .02), g.half, '#FFFFFF', '#487444');
+        const o = S.cast[w], x = o.x * g.sx; if (b > 1.25) { const z = ez((b - 1.25) / .2); c.save(); c.translate(x + (x > 0 ? -58 : 58), o.y - 62); c.scale(z, z); c.rotate(x > 0 ? -.2 : .2); tx(c, '？！', 0, 0, 44, '#C93A26'); c.restore(); }
+      } });
+  }
+  else { const sit = phase !== 'toilet', q = phase === 'end' ? 9 : age, u = G.u = (G.u || 0) + ((phase === 'end' ? 1 : 0) - (G.u || 0)) * Math.min(1, dt * 7); drawToilet(c, W, H, { t, q, sit, x: W / 2 - (g.wide ? 215 * u : 0), y: lerp(H * .56, g.wide ? H * .56 : H * .32, u), z: lerp(1.25, g.wide ? 1.2 : .95, u) }); if (phase === 'sit' && age > 4.4) { Snd.sad(); ending(); } }
+  if (DUR[phase] && !G.sheet && now - G.t0 > DUR[phase]) sheet();
+}
+
+/* ---- 順暢度紀錄：只存在自己的手機；一直不順就自動降低畫質 ---- */
+const LOG = []; let P0 = { ph: '', last: 0 }, tune = 0;
+function perf(now) {
+  const ph = G.phase, gap = now - P0.last; P0.last = now;
+  if (ph !== P0.ph || P0.g !== G) { endPerf(); P0 = { ph, last: now, a: [], w: 0, S: G.S, g: G }; return; }
+  if (gap > 1000) return; P0.a.push(gap); if (gap > P0.w) { P0.w = gap; P0.at = G.R ? G.R.t : 0; }
+}
+function endPerf() {
+  const { ph, a, S, w, at } = P0; if (!a || a.length < 30 || !S || !['live', 'caught', 'boom', 'win'].includes(ph)) return;
+  const b = [...a].sort((x, y) => x - y), mid = b[b.length >> 1], bad = a.filter(x => x > Math.max(25, mid * 1.6)).length;
+  LOG.push(`${S.name} ${{ live: '遊玩', caught: '社死', boom: '升空', win: '過關' }[ph]}：每秒 ${Math.round(1000 / mid)} 格，卡 ${bad}/${a.length} 次，最久 ${Math.round(w)} 毫秒（${(at || 0).toFixed(1)} 秒）`); if (LOG.length > 12) LOG.shift();
+  if ((bad / a.length > .08 || mid > 22) && ++tune >= 2 && DPR > 1.25) { DPR = Math.max(1.25, DPR - .4); tune = 0; resize(); }
+}
+$('perf').onclick = () => { const ua = navigator.userAgent, os = (ua.match(/OS (\d+[_.]\d+)/) || ua.match(/Android [\d.]+/) || [''])[0].replace('_', '.'); $('rep').textContent = LOG.length ? LOG.join('\n') : '還沒有紀錄，先玩幾趟再回來看。'; $('dev').textContent = `${VER}｜${os || navigator.platform}｜螢幕 ${screen.width}×${screen.height}｜畫質 ${DPR.toFixed(2)}`; $('dperf').showModal(); };
+
+/* ---- 社死檔案與分享 ---- */
+function book() {
+  const g = $('grid'); g.innerHTML = '';
+  for (const S of STAGES) {
+    const h = document.createElement('h3'); h.textContent = S.name; g.append(h);
+    for (const [k, l] of [['lo', '小聲被抓'], ['mid', '普通被抓'], ['hi', '大聲被抓'], ['sp', '中計'], ['boom', '憋到爆炸'], ['win', '全身而退']]) {
+      const ok = save.seen[S.id + k], v = k === 'boom' ? S.boom.slice(1) : S[k], d = document.createElement('div'), c = document.createElement('canvas'); c.width = c.height = 150; const x = c.getContext('2d');
+      if (ok) face(x, S.cast[v[1]], S, 150); else { el(x, 75, 75, 75, 75, '#EDE7DC'); tx(x, '？', 75, 78, 60, '#B9AE9F'); }
+      const b = document.createElement('b'), s = document.createElement('span'); b.textContent = ok ? v[0] : '？？？'; s.textContent = ok ? v[2] : l; d.append(c, b, s); g.append(d);
+    }
+  }
+  $('bookn').textContent = `已收集 ${Object.keys(save.seen).length} 件，共 ${TOTAL} 件`; $('dbook').showModal();
+}
+function shareText() {
+  const u = /github\.io$/.test(location.hostname) ? '\n' + location.href.split(/[?#]/)[0] + '?openExternalBrowser=1' : '', T = '【憋屁電梯】';
+  if (G.phase === 'end') return `${T}我只社死 ${G.n} 次，就從社區大樓一路憋到太空。\n稱號：${G.r[1]}\n坐上馬桶才發現，已經沒有屁了。${u}`;
+  const { S, d, phase, R } = G, [n, x] = nums();
+  if (phase === 'hand') return `${T}我們輪流憋到第 ${party.k + 1} 棒，現在壓力 ${Math.round(party.p * 100)}%。${u}`;
+  if (phase === 'win') return `${T}我在${S.name}電梯無聲排放 ${n} 毫升，沒有人發現。\n背黑鍋的是「${S.cast[d[4]].name}」。${u}`;
+  return `${T}${phase === 'boom' ? `我憋到爆炸，電梯飛了 ${n} ${x}` : `我在${S.name}電梯放出 ${n} 分貝，${nums()[2]}`}。\n電梯廣播：「${d[3]}」${u}`;
+}
+function wrap(c, s, x, y, w, lh) { let l = ''; for (const ch of s) { if (c.measureText(l + ch).width > w && l && !'，。、！？」）'.includes(ch)) { c.fillText(l, x, y); l = ch; y += lh; } else l += ch; } c.fillText(l, x, y); return y; }
+function card() {
+  const c = mk(1080, 1350), x = c.getContext('2d'), { S, d, phase, R } = G, end = phase === 'end', hd = phase === 'hand', D = DPR;
+  // 直接拿現在畫面上方的場景當圖
+  const wide = W >= 900, sw = wide ? W - 430 : W, sh = Math.min(H * (wide ? 1 : .5), sw * 790 / 1080), w2 = sh * 1080 / 790, sx = (sw - w2) / 2, sy = wide ? (H - sh) / 2 : Math.max(0, H * .285 - sh * .5);
+  x.fillStyle = S.wall[1]; x.fillRect(0, 0, 1080, 790); x.imageSmoothingQuality = 'high'; x.drawImage(cv, sx * D, sy * D, w2 * D, sh * D, 0, 0, 1080, 790);
+  x.fillStyle = '#FFFBF2'; x.fillRect(0, 790, 1080, 560); x.fillStyle = '#F2C14E'; x.fillRect(0, 790, 1080, 12);
+  const [n, u, off] = end ? [G.n, '次社死', `稱號：${G.r[1]}`] : hd ? [Math.round(party.p * 100), '％ 壓力', '正在尋找下一位受害者'] : nums();
+  tx(x, String(n), 70, 895, 130, '#C93A26', 'left'); const w = x.measureText(String(n)).width; tx(x, u, 90 + w, 918, 50, '#C93A26', 'left'); tx(x, off, 70, 1000, 38, '#6E5E58', 'left');
+  x.font = `400 70px ${FONT}`; x.fillStyle = INK; const y = wrap(x, hd ? $('ttl').textContent : d[0], 70, 1088, 940, 80);
+  x.font = `400 36px ${FONT}`; x.fillStyle = '#6E5E58'; wrap(x, end ? G.r[2] + '。' : hd ? '壓力不會消失，只會交給下一位。' : `電梯廣播：「${d[3]}」`, 70, y + 78, 940, 48); tx(x, '憋屁電梯', 1010, 1300, 40, '#C93A26', 'right'); return c;
+}
+let blob = null;
+function share() { const c = card(); $('pic').src = c.toDataURL('image/jpeg', .9); c.toBlob(b => { blob = b; let ok = false; try { ok = self === top && navigator.canShare && navigator.canShare({ files: [new File([b], 'lift.jpg', { type: 'image/jpeg' })] }); } catch (e) { } $('send').hidden = !ok; }, 'image/jpeg', .9); $('copy').textContent = '複製戰績文字'; $('dshare').showModal(); }
+$('send').onclick = () => navigator.share({ files: [new File([blob], 'lift.jpg', { type: 'image/jpeg' })], text: shareText() }).catch(() => { });
+$('copy').onclick = async () => { let ok = false; try { await navigator.clipboard.writeText(shareText()); ok = true; } catch (e) { const a = document.createElement('textarea'); a.value = shareText(); a.style.cssText = 'position:fixed;top:0;opacity:0'; $('dshare').append(a); a.select(); try { ok = document.execCommand('copy'); } catch (_) { } a.remove(); } $('copy').textContent = ok ? '已複製' : '無法複製，請長按圖片'; };
+$('start').onclick = () => { Snd.init(); begin(true); };
+$('again').onclick = () => { Snd.init(); save.stage = save.dead = save.fails = save.ml = 0; store(); begin(true); };
+$('stops').onclick = e => { const p = e.target.dataset.p; if (p !== undefined) { Snd.init(); practice = +p; begin(true); } };
+$('party').onclick = () => { Snd.init(); $('pn').textContent = save.n; $('dparty').showModal(); };
+const pn = d => { save.n = cl(save.n + d, 2, 20); $('pn').textContent = save.n; }; $('less').onclick = () => pn(-1); $('more').onclick = () => pn(1);
+$('pgo').onclick = () => { $('dparty').close(); newParty(save.n); };
+$('next').onclick = next; $('share').onclick = share; $('book').onclick = book; $('homeb').onclick = goHome;
+$('snd').onclick = () => { Snd.on = !Snd.on; $('snd').textContent = Snd.on ? '聲音開' : '聲音關'; $('snd').setAttribute('aria-pressed', Snd.on); if (!Snd.on) { Snd.hush(); Snd.uncover(); Snd.hold(); } else Snd.init(); };
+document.querySelectorAll('dialog').forEach(d => { d.onclick = e => { if (e.target === d || e.target.dataset.x !== undefined) d.close(); }; });
+/* 先把會用到的字全部載好，避免玩到一半才下載字型而卡頓 */
+try { document.fonts.load('20px "Huninn"', [...new Set(JSON.stringify([STAGES, ME, LIKE, RANKS, FORFEIT, LOSS, AGAIN]) + document.body.innerText + deco + drawCar + drawBoom + dest + drawToilet + drawCut + shoot + cutTo + shots + background + frame + hand + ending + sheet)].join('')).then(() => { fontV++; if (G.S && G.phase !== 'live') warm(G.S, W, H); }); } catch (e) { }
+goHome(); requestAnimationFrame(frame);
+
+}
+</script>
+</body>
+</html>

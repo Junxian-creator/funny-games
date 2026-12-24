@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<!--
+  高鐵遞便當｜單檔網頁小遊戲
+  使用者：朋友群組，手機為主、電腦也能玩。主要動作：看準時機點一下。
+  不蒐集任何個資；紀錄只存在自己的裝置（localStorage）。角色全為虛構。
+-->
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>高鐵遞便當</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F9D9B8">
+<meta property="og:type" content="website">
+<meta property="og:title" content="高鐵遞便當">
+<meta property="og:description" content="看準車窗點一下，把便當塞進行駛中的列車。">
+<meta property="og:url" content="https://junxian-creator.github.io/funny-games/hsr-bento/">
+<meta property="og:image" content="https://junxian-creator.github.io/funny-games/hsr-bento/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+:root{--ink:#2F2A28;--ink2:#6E5E58;--paper:#FFFBF2;--soft:#F5ECDC;--red:#C93A26;--font:"Huninn","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#F9D9B8;color:var(--ink);font:16px/1.55 var(--font)}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;background:var(--soft);cursor:pointer;white-space:nowrap;transition:transform .15s}
+button:active{transform:scale(.97)}button:focus-visible{outline:3px solid #3E7FA6;outline-offset:2px}
+@media(hover:hover){button:hover{filter:brightness(.96)}}
+.go{background:var(--red);color:#fff;font-size:20px;min-height:58px;border-radius:18px;padding:0 28px}
+[hidden]{display:none!important}
+#top{position:fixed;inset:calc(10px + env(safe-area-inset-top)) 12px auto;display:flex;align-items:flex-start;gap:6px;pointer-events:none;z-index:3}
+#top button{pointer-events:auto;font-size:14px;padding:0 11px;background:#FFFBF2E8;border-radius:12px}
+#top .l{flex:1;min-width:0}#line{display:flex;min-width:0;flex-wrap:wrap;gap:3px 5px;font-size:13px}
+#line i{font-style:normal;background:#FFFBF2B8;color:var(--ink2);border-radius:99px;padding:2px 8px;line-height:18px}
+#line s{text-decoration:none;margin-right:6px;opacity:.85}#line i.now{background:var(--red);color:#fff}#line i.done{background:#CFE3C8;color:#2F5230}
+#count{font-size:13px;margin:3px 8px}.space #count{color:#fff}
+.home #line,.home #count{visibility:hidden}
+#home,#sheet,#cap,#tele{visibility:hidden;opacity:0;transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1)}
+#home.on,#sheet.on,#cap.on,#tele.on{visibility:visible;opacity:1;transform:none}
+#home{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(72px + env(safe-area-inset-top)) 24px calc(18px + env(safe-area-inset-bottom));pointer-events:none;z-index:2}
+#home>*{pointer-events:auto}
+h1{font-size:clamp(46px,14.5vw,64px);line-height:1.05;margin:0 0 8px;font-weight:400;color:var(--red);letter-spacing:.01em}
+#home p{margin:0;font-size:19px;line-height:1.5}
+.act{display:grid;gap:8px}.act small{font-size:13px;line-height:1.5;color:var(--ink2);text-align:center}
+#stops{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-size:14px}#stops button{font-size:14px;padding:0 10px;background:#FFFBF2D9}
+#best{text-align:center;font-size:15px}#best:empty,#stops:empty{display:none}
+#again{background:#FFFBF2D9}#perf{background:none;font-size:13px;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;padding:0;justify-self:center}#rep{white-space:pre-wrap;font-size:15px;line-height:1.7;margin:10px 0}#dev{font-size:13px;color:var(--ink2)}
+#cap{position:fixed;left:16px;right:16px;top:calc(76px + env(safe-area-inset-top));text-align:center;pointer-events:none;z-index:2;text-wrap:balance}
+#cap b{display:block;font-size:25px;line-height:1.3;font-weight:400}#cap span{font-size:16px}
+.space #cap,.space #tele{color:#fff}
+#tele{position:fixed;left:24px;bottom:calc(9% + env(safe-area-inset-bottom));pointer-events:none;background:#FFFBF2E8;border-radius:14px;padding:10px 16px;color:var(--ink)!important}
+#tele b{display:block;font-weight:400;font-size:20px}#tele span{color:var(--ink2);font-size:15px}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:54%;overflow-y:auto;background:var(--paper);border-radius:24px 24px 0 0;padding:14px 20px calc(14px + env(safe-area-inset-bottom));transform:translateY(40px);z-index:4;box-shadow:0 -8px 32px #2f2a2818}
+#num{color:var(--red);font-size:50px;line-height:1;font-variant-numeric:tabular-nums}#num small{font-size:21px;margin-left:6px}
+#off{color:var(--ink2);font-size:15px;margin-top:3px}#who{font-size:15px;margin-top:7px}#who:empty{display:none}
+#who em{font-style:normal;background:#F2C14E;border-radius:99px;padding:1px 9px;margin-left:7px;font-size:13px}
+h2{font-size:27px;line-height:1.25;font-weight:400;margin:1px 0 9px;text-wrap:balance}
+.chat{display:flex;gap:8px;align-items:flex-end}.chat canvas{width:38px;height:38px;flex:none}
+.chat p{margin:0;background:#D9EDC9;border-radius:16px 16px 16px 4px;padding:7px 13px}
+.pa{margin:8px 0 12px;color:var(--ink2);font-size:15px}.pa b{font-weight:400;color:var(--ink)}
+.btns{display:flex;gap:8px;position:sticky;bottom:0;background:var(--paper)}.btns .go{flex:1;min-height:52px;padding:0 12px}.btns button{min-height:52px}
+dialog{border:0;border-radius:24px;padding:18px;width:min(560px,calc(100vw - 24px));max-height:88dvh;background:var(--paper);color:var(--ink);font:inherit;overflow-y:auto}
+dialog::backdrop{background:#2f2a2877}dialog header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+dialog h2{margin:0}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:16px 8px;text-align:center;margin-top:12px}
+#grid canvas{width:76px;height:76px;display:block;margin:0 auto 4px}#grid b{display:block;font-weight:400;font-size:15px;line-height:1.3}#grid span{font-size:13px;color:var(--ink2);line-height:1.35;display:block}
+#pic{width:100%;max-height:58dvh;object-fit:contain;display:block;border-radius:12px}#dshare p{margin:8px 0;text-align:center;font-size:14px;color:var(--ink2)}#dshare .row{display:flex;gap:8px}#dshare .row button{flex:1}
+@media(max-width:899px){#line{gap:6px;align-items:center;min-height:44px}#line i:not(.now){display:none}#line i.now{font-size:15px;padding:4px 11px}#count{margin:0 4px}}
+.fin #cap{top:62%;color:#fff}.fin #count{background:#FFFBF2D9;border-radius:99px;padding:1px 9px;display:inline-block}
+@media(max-height:620px) and (max-width:899px){#home{padding-top:62px}h1{font-size:42px}#home p{font-size:16px}#num{font-size:36px}#num small{font-size:17px}#off,#who{font-size:14px;margin-top:2px}h2{font-size:21px;margin-bottom:5px}.chat p{font-size:14px;padding:5px 11px}.pa{font-size:14px;margin:5px 0 7px}#sheet{max-height:57%;padding-top:10px}.btns button,.btns .go{min-height:46px}#cap{top:66px}#cap b{font-size:20px}}
+@media(min-width:900px){
+ #top{inset:20px 28px auto}#top button,#line,#count{font-size:15px}#line i{padding:4px 11px}#line i:not(.now) s{display:none}#stops{justify-content:flex-start;max-width:58vw}
+ #home{padding:0 0 0 max(5vw,40px);padding-block:11vh 5vh;width:62vw}h1{font-size:clamp(60px,7vw,100px);white-space:nowrap}#home p{font-size:24px}.act{justify-items:start}#perf{justify-self:start}#cap{text-shadow:none}.fin #cap{top:82%;right:430px}#home .act{width:max-content}.act small{text-align:left}.go{min-width:260px}#again{min-width:260px}
+ #cap{top:92px}#cap b{font-size:36px}#cap span{font-size:20px}
+ #sheet{left:auto;right:24px;bottom:auto;top:50%;width:406px;max-height:calc(100% - 160px);border-radius:24px;padding:28px;transform:translate(40px,-50%)}#sheet.on{transform:translate(0,-50%)}
+ #num{font-size:72px}h2{font-size:34px;margin-bottom:16px}#who{margin-top:18px}.pa{margin:16px 0 22px}#tele{left:40px;bottom:40px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#lobby{display:none;position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:4;font-size:14px;line-height:44px;padding:0 13px;background:#FFFBF2E8;border-radius:12px;color:inherit;text-decoration:none}
+.home #lobby{display:block}.home #homeb{display:none}#lobby:focus-visible{outline:3px solid #3E7FA6;outline-offset:2px}
+@media(min-width:900px){#lobby{top:20px;left:28px;font-size:16px}}
+</style>
+</head>
+<body class="home">
+<canvas id="cv" aria-label="遊戲畫面。紅圈和孫子重疊時，點一下或按空白鍵"></canvas>
+<div id="top"><div class="l"><div id="line"></div><div id="count"></div></div><button id="book">苦主</button><button id="snd" aria-pressed="true">聲音開</button><button id="homeb">首頁</button></div>
+<a id="lobby" href="../" onkeydown="event.stopPropagation()">回大廳</a>
+<main id="home">
+  <div><h1>高鐵遞便當</h1><p>孫子沒吃飯。<br>但這班車沒有要停。</p></div>
+  <div class="act"><div id="best"></div><button class="go" id="start">開始遞便當</button><button id="again" hidden>從頭來過</button><div id="stops"></div><small>打開聲音，會有人廣播。<br>純屬虛構。現實中車窗打不開，也請勿向列車投擲便當。</small><button id="perf">v2.0　會卡？看順暢度紀錄</button></div>
+</main>
+<div id="cap" role="status"></div><div id="tele"></div>
+<section id="sheet" aria-live="polite">
+  <div id="num"></div><div id="off"></div><div id="who"></div><h2 id="ttl"></h2>
+  <div class="chat"><canvas id="ava" width="76" height="76" aria-hidden="true"></canvas><p id="msg"></p></div>
+  <p class="pa"><b id="paw"></b>：<span id="pa"></span></p>
+  <div class="btns"><button class="go" id="next"></button><button id="share">分享</button></div>
+</section>
+<dialog id="dbook"><header><h2>苦主圖鑑</h2><button data-x>關閉</button></header><div id="bookn"></div><div id="grid"></div></dialog>
+<dialog id="dshare"><header><h2>戰績圖</h2><button data-x>關閉</button></header><img id="pic" alt="這一局的戰績圖"><p>手機長按圖片可以儲存</p><div class="row"><button id="copy">複製戰績文字</button><button id="send" class="go" hidden>傳給朋友</button></div></dialog>
+<dialog id="dperf"><header><h2>順暢度紀錄</h2><button data-x>關閉</button></header><div>覺得卡的時候，截圖這一頁給我就好。</div><div id="rep"></div><div id="dev"></div></dialog>
+<script>
+{
+/* ===== 可以自己改的設定 ===== */
+const CONFIG = {
+  kid: '阿明',          // 孫子的名字
+  latency: 32,          // 螢幕顯示延遲補償（毫秒）
+  phone: .16, decoy: .18, // 隨機事件的出現機率：低頭滑手機、長得很像的人
+  mercy: [[7, 1.7], [4, 1.35]], // 同一關連續失敗幾次後，判定放寬幾倍
+};
+/* 新增關卡：在這裡加一筆，再到 V 和 HITS 補同一個 id 的苦主與台詞即可。kind＝畫法（rail 地面、jet 空中、iss 太空），blunt＝平頭車。
+   tol＝餵到的容許誤差（毫秒）；kmh＝時速；lead/tail＝孫子前後的車身長（毫秒）；t＝標記滑到 ◎ 的時間範圍（毫秒） */
+const STAGES = [
+  { id: 'bike', kind: 'bike', row: 1, name: '腳踏車', kmh: 15, tol: 60, lead: 620, tail: 500, t: [1900, 2400], who: '路況報導', place: '路邊',
+    intro: ['阿明騎腳踏車上學', '他說來不及了，沒有要停。'], sky: ['#CDE9C9', '#F8F3D2'], body: '#FFFFFF', stripe: '#5C9E6B', hill: '#9CC47F' },
+  { id: 'car', kind: 'car', row: 1, name: '汽車', kmh: 50, tol: 46, lead: 560, tail: 480, t: [1800, 2300], who: '交通廣播', place: '路邊', gate: 'glass', again: '車窗沒開。爸爸繞一圈回來',
+    intro: ['爸爸開車載阿明', '爸爸一直在玩車窗。打開時才能丟。'], tip: '車窗打開，又剛好到紅圈時才點', sky: ['#BBDDEB', '#F3F0E2'], body: '#E8674F', stripe: '#4C7FA8', hill: '#9DB9B3' },
+  { id: 'bus', kind: 'rail', row: 1, road: 1, blunt: true, name: '公車', kmh: 40, tol: 40, lead: 560, tail: 480, t: [2000, 2500], who: '車內廣播', place: '站牌', jerky: 1,
+    intro: ['阿明改搭公車', '司機忽快忽慢，而且過站不停。'], sky: ['#F6D9C6', '#FBF1DD'], body: '#F7F3E3', stripe: '#58A08C', hill: '#B7B08E' },
+  { id: 'local', kind: 'rail', blunt: true, name: '區間車', kmh: 110, tol: 38, lead: 900, tail: 620, t: [1700, 2300], who: '車內廣播', place: '月台',
+    intro: ['阿明第一天上班', '他沒吃早餐，火車也沒打算停。'], sky: ['#BFE3E2', '#F6EBCF'], body: '#F4F1E8', stripe: '#3E7FA6', hill: '#8DBFA0' },
+  { id: 'hsr', kind: 'rail', name: '高鐵', kmh: 300, tol: 26, lead: 800, tail: 560, t: [1300, 2100], who: '車內廣播', place: '月台',
+    intro: ['阿明升官，改搭高鐵', '這班直達左營。車窗打不開，阿嬤叫它開。'], sky: ['#F9D9B8', '#FDF1DC'], body: '#FFFFFF', stripe: '#EE7A3B', hill: '#C9B48A' },
+  { id: 'coaster', kind: 'coaster', row: 1, name: '雲霄飛車', kmh: 120, tol: 28, lead: 330, tail: 330, t: [2200, 2700], who: '園區廣播', place: '遊樂園', gate: 'mouth', loop: 1, again: '他剛好閉嘴。再坐一圈',
+    intro: ['阿明帶女朋友去遊樂園', '他尖叫的時候，嘴巴才會張開。'], tip: '嘴巴張開，又剛好到紅圈時才點', sky: ['#C9C3EA', '#FCE7DF'], body: '#E0567A', stripe: '#F2C14E', hill: '#B59CC4' },
+  { id: 'jet', kind: 'jet', name: '飛機', kmh: 900, tol: 22, lead: 620, tail: 480, t: [1200, 1900], who: '機長廣播', place: '頂樓', fog: true,
+    intro: ['阿明出國出差', '阿嬤上了頂樓。中間那朵雲不是故障。'], sky: ['#9FD3EE', '#E9F6FA'], body: '#FFFFFF', stripe: '#2E9C93', hill: '#A9C9B0' },
+  { id: 'iss', kind: 'iss', name: '太空站', kmh: 27600, tol: 18, lead: 520, tail: 420, t: [1000, 1700], who: '任務控制中心', place: '頂樓',
+    intro: ['阿明當上太空人', '每 92 分鐘經過阿嬤家一次，阿嬤算過。'], sky: ['#4B4E8C', '#C58FB0'], body: '#E6E8EE', stripe: '#F2C14E', hill: '#6E6A9E' },
+];
+/* 苦主名冊。e＝太早（偏車頭）、l＝太晚（偏車尾）；1、2 是緊鄰的窗，3 是第 3～5 窗，4 是更遠，x 是整個錯過車 */
+const V = {
+  bike: {
+    e1: ['前面的阿伯', '塞進安全帽', '阿伯說安全帽變重了，而且有點燙。', '前方阿伯流下感動的滷汁。', { hair: 'bald', hc: '#CFCAC4', shirt: '#7FA7B8', acc: ['bikeh', 'stache'] }],
+    e2: ['三歲的小妹妹', '她先吃完了', '阿嬤，她三歲，比我會吃。', '提醒幼兒用餐，請細嚼慢嚥。', { hair: 'bun', hc: '#5A3A2E', shirt: '#F3A6B4', acc: ['bib'] }],
+    e3: ['全副武裝的車友', '意外的補給站', '他說這是今年最好的補給，問還有幾站。', '車隊加速中，因為怕飯冷掉。', { hair: 'short', hc: '#2E2A2A', shirt: '#E0452F', acc: ['bikeh', 'shades'] }],
+    e4: ['送信的郵差', '寄件成功', '郵差說沒貼郵票，退回給我，是空的。', '包裹狀態：已簽收，已吃完。', { hair: 'cap', hc: '#3E7D54', shirt: '#3E7D54', acc: ['bag'] }],
+    ex: ['路口的交通警察', '他開了一張單', '阿嬤，警察說便當違規左轉。', '違規事由：飯盒未打方向燈。', { hair: 'cap', hc: '#2F4A6D', shirt: '#7FB0D8', acc: ['tie', 'shades'] }],
+    l1: ['籃子裡的白鵝', '牠現在認得你了', '鵝說牠明天還要。', '警告：鵝群正在集結。', { k: 'goose' }],
+    l2: ['快遲到的老師', '老師也沒吃早餐', '老師說今天不點名。', '校門口消息：第一節改自習。', { hair: 'long', hc: '#4A342A', shirt: '#8FA6C9', acc: ['glasses'] }],
+    l3: ['剛運動完的大哥', '全部補回來了', '他騎了十公里，被你一秒抵銷。', '運動手環顯示：倒退 10 公里。', { hair: 'side', hc: '#33251F', shirt: '#F2C14E', acc: ['band', 'sweat'] }],
+    l4: ['賣菜的阿嬤', '她嫌太鹹', '她說你的滷汁，醬油放太多。', '兩位阿嬤已約好在菜市場單挑。', { hair: 'hat', hc: '#D9B56E', shirt: '#B7688F', acc: ['glasses'] }],
+    lx: ['路邊的橘貓', '孫子已經到學校了', '阿嬤，我上課了。便當呢？', '橘貓體重更新：又多 1 公斤。', { k: 'cat' }],
+  },
+  car: {
+    e1: ['剛洗好車的大哥', '他剛洗完車', '他沒有生氣，只是一直深呼吸。', '洗車場公告：滷汁屬加價項目。', { hair: 'side', hc: '#2B2A33', shirt: '#EDEDE8', acc: ['shades'] }],
+    e2: ['考駕照的學員', '路考不及格', '教練說，開車和吃飯只能選一個。', '扣分項目：嘴巴未淨空。', { hair: 'bowl', hc: '#3A2E2B', shirt: '#A9C6A0', acc: ['sweat', 'glasses'] }],
+    e3: ['計程車司機', '跳表加一位', '司機說便當也算一位乘客。', '目的地：胃。預計一分鐘抵達。', { hair: 'short', hc: '#5B544E', shirt: '#F2C14E', acc: ['stache'] }],
+    e4: ['禮車上的新娘', '新娘捧便當', '她往後一丟，伴娘搶成一團。', '下一位結婚的是：接到滷蛋的人。', { hair: 'bun', hc: '#4A2F22', shirt: '#FFFFFF', acc: ['pearls', 'ear'] }],
+    ex: ['得來速對講機', '請問要加大嗎？', '阿嬤，它問你飲料要配什麼。', '您的餐點是別人的便當，請往前開。', { k: 'speaker' }],
+    l1: ['正在吵架的情侶', '他們和好了', '他們吵到一半，決定先吃飯。', '和解條件：排骨一人一半。', { hair: 'long', hc: '#7A4A34', shirt: '#E08E79', acc: ['ear'] }],
+    l2: ['只聽導航的司機', '導航重新規劃', '導航說：前方兩百公尺，有滷味。', '您已偏離路線，但方向很香。', { hair: 'messy', hc: '#4B3A30', shirt: '#7F95B5', acc: ['headset'] }],
+    l3: ['說自己沒睡的副駕', '副駕醒了', '他說他沒有睡，他在聞。', '副駕駛功能：終於啟用。', { hair: 'bald', hc: '#8D857C', shirt: '#8FB08A', acc: ['glasses'] }],
+    l4: ['垃圾車清潔員', '跨縣市丟便當', '阿嬤，那是另一款遊戲。', '《跨縣市丟垃圾》感謝您的參與。', { hair: 'cap', hc: '#D98A2B', shirt: '#D98A2B', acc: ['scarf'] }],
+    lx: ['過馬路的鴨子', '車都開走了', '阿嬤，爸爸已經過三個綠燈了。', '鴨子全家感謝您，並占用了車道。', { k: 'duck' }],
+  },
+  bus: {
+    e1: ['站著睡覺的學生', '站著也能吃', '他沒醒，但嘴巴有在動。', '本車提供站立式用餐。', { hair: 'bowl', hc: '#2E2A2A', shirt: '#F7F7F2', acc: ['bag'], sleep: 1 }],
+    e2: ['抓著拉環的肌肉男', '蛋白質到了', '他只吃排骨和蛋，飯讓我看了一眼。', '拉環承重測試：通過。', { hair: 'side', hc: '#33251F', shirt: '#2F3440', acc: ['band'] }],
+    e3: ['往後傳的乘客', '沒有人承認', '大家一直往後傳，傳到我這裡是空的。', '請拿到便當的乘客舉手。沒有人。', { hair: 'perm', hc: '#6B4A35', shirt: '#C5B6D6', acc: ['sweat'] }],
+    e4: ['公車司機', '他終於停車了', '他停下來吃飯，現在全車都在等他。', '本班車因滷蛋，暫停服務。', { hair: 'cap', hc: '#3F7466', shirt: '#A9C9BE', acc: ['stache', 'tie'] }],
+    ex: ['公車車頭', '雨刷刷不掉', '司機開了雨刷，把滷汁刷得很均勻。', '擋風玻璃能見度：三分熟。', { k: 'nose' }],
+    l1: ['坐博愛座的小學生', '他馬上讓座', '他把座位讓給便當。', '請優先禮讓老弱婦孺與排骨。', { hair: 'short', hc: '#3B2B22', shirt: '#F2C14E', acc: ['bag', 'cheek'] }],
+    l2: ['聊天超大聲的阿姨', '全車安靜了', '阿姨嘴巴塞住了，司機說謝謝你。', '車內音量：由 98 分貝降為 0。', { hair: 'perm', hc: '#A2543A', shirt: '#D86C8A', acc: ['pearls', 'ear'] }],
+    l3: ['忘記按鈴的人', '他又錯過一站', '他想喊下車，可是嘴巴都是飯。', '下一站：還是沒有停。', { hair: 'messy', hc: '#3A2E2B', shirt: '#8A93A8', acc: ['tie', 'sweat'] }],
+    l4: ['最後一排的高中生', '後排包場', '他們說這是後排的規矩。', '後排座位已改為便當店分店。', { hair: 'side', hc: '#2B2220', shirt: '#6E8FB3', acc: ['headset'] }],
+    lx: ['公車站牌', '公車過站不停', '阿嬤，不是我不停，是司機。', '下一班預估時間：阿嬤生氣以後。', { k: 'sign' }],
+  },
+  coaster: {
+    e1: ['阿明的女朋友', '她說你人很好', '她說可以見家長了。', '尖叫聲中混有一句：好好吃。', { hair: 'long', hc: '#6B3F2E', shirt: '#F3B8AC', acc: ['cheek', 'ear'] }],
+    e2: ['假髮飛走的大叔', '便當蓋住了祕密', '他的假髮上一圈就飛走了，現在是白飯。', '失物招領：假髮一頂，白飯一碗。', { hair: 'none', hc: '#fff', shirt: '#7C8AA5', acc: ['tie', 'stache'], hs: 1 }],
+    e3: ['全程閉眼的人', '他以為到了天堂', '他閉著眼睛說，天堂是滷的。', '溫馨提醒：您還活著。', { hair: 'bowl', hc: '#4A3A32', shirt: '#A9C6A0', acc: [], sleep: 1 }],
+    e4: ['開直播的網紅', '直播破百萬', '留言都在問便當哪裡買。', '觀看 104 萬人，買到便當 0 人。', { hair: 'bun', hc: '#C98BB0', shirt: '#7FC4C0', acc: ['camera', 'cheek'] }],
+    ex: ['設備操作員', '他按了暫停', '阿嬤，我們停在最高點，因為他在吃飯。', '設備檢查中。檢查項目：配菜。', { hair: 'cap', hc: '#E0567A', shirt: '#E0567A', acc: ['headset'] }],
+    l1: ['說不可怕的人', '現在他哭了', '他說是被燙到，不是害怕。', '驚嚇指數 2，感動指數 100。', { hair: 'short', hc: '#2E2A2A', shirt: '#6F8F72', acc: [], cry: 1 }],
+    l2: ['上車前剛吃飽的人', '不該再吃了', '他說等一下會還給大家。', '請下方遊客撐傘。', { hair: 'messy', hc: '#8C5A34', shirt: '#D9B48F', acc: ['sweat'] }],
+    l3: ['遊樂園吉祥物', '吉祥物破功了', '頭套裡的人說，他三小時沒吃了。', '為維護童心，請勿拍攝。', { k: 'bear' }],
+    l4: ['被騙上車的阿公', '阿公認出味道', '阿公說，這味道他吃了五十年。', '旅客請求：再坐一圈。', { hair: 'bald', hc: '#DAD6D0', shirt: '#8A7B62', acc: ['glasses'] }],
+    lx: ['阿嬤的臉', '繞一圈回來了', '阿嬤，軌道是圓的。', '離心力測試：便當已返回原點。', { k: 'granny' }],
+  },
+  sp: { // 特殊狀況
+    s1: ['一片車窗', '車窗沒開', '阿嬤，我看得到，吃不到。', '擋風效果良好，擋便當效果也良好。', { hair: 'short', hc: '#35291F', shirt: '#F2C14E', acc: ['pane'] }, '中間隔著一片玻璃'],
+    s2: ['阿明的手機', '便當傳送成功', '我手機現在有排骨味，還解不了鎖。', '臉部辨識失敗：請把滷蛋移開。', { hair: 'short', hc: '#35291F', shirt: '#F2C14E', acc: ['phone'] }, '中間隔著一支手機'],
+    s3: ['很像阿明的人', '餵錯人了', '阿嬤，他只是髮型跟我一樣。', '經比對，相似度 99%，胃口 120%。', { hair: 'short', hc: '#35291F', shirt: '#7FB0D8', acc: ['stache', 'glasses'] }],
+    s4: ['阿明的門牙', '嘴巴沒張開', '阿嬤，我剛好在換氣。', '門牙穩固。飯粒已彈回地面。', { hair: 'short', hc: '#35291F', shirt: '#F2C14E', acc: ['teeth'] }, '中間隔著兩顆門牙'],
+  },
+  local: {
+    e1: ['吉娃娃', '狗吃了', '阿嬤，前面有一隻狗在吃我的排骨。牠還瞪我。', '車上動物請裝籠。便當不必。', { k: 'dog' }],
+    e2: ['別人的阿嬤', '遇到同行', '那個阿嬤把便當退回來，還多塞一顆滷蛋。', '兩位阿嬤互不相讓，請旅客迴避。', { hair: 'perm', hc: '#A7A2A0', shirt: '#4F8A7B', acc: ['glasses'] }],
+    e3: ['校外教學的國中生', '被 32 個人分掉', '阿嬤，便當傳到我這裡，剩一粒米。', '該班導師表示，這節改上營養午餐。', { hair: 'bowl', hc: '#3A2E2B', shirt: '#F7F7F2', acc: ['bag'] }],
+    e4: ['司機員', '送進駕駛室', '司機剛剛廣播說他吃飽了，謝謝阿嬤。', '本列車由一位很飽的司機為您服務。', { hair: 'cap', hc: '#33506B', shirt: '#33506B', acc: ['stache'] }],
+    ex: ['車頭', '黏在車頭上', '阿嬤，便當比我早到公司。', '前方視線不良，原因：滷白菜。', { k: 'nose' }],
+    l1: ['補眠的上班族', '他沒有醒', '後面那個人臉上有便當，還在睡。', '該旅客正夢到自己在吃便當。', { hair: 'short', hc: '#2E2A2A', shirt: '#DDE6EE', acc: ['tie'], sleep: 1 }],
+    l2: ['拉二胡的阿伯', '二胡走音了', '他現在改拉「滷肉飯之歌」，全車在哭。', '演奏暫停。弓上有飯。', { hair: 'bald', hc: '#CFCAC4', shirt: '#8A5A3C', acc: ['erhu'] }],
+    l3: ['減肥第三天的小姐', '減肥到此為止', '她哭了，但是她有吃完。', '距離上次破戒：0 天。', { hair: 'long', hc: '#5A3A2E', shirt: '#E79BA5', acc: ['band'] }],
+    l4: ['廁所裡的人', '裡面有人', '阿嬤，廁所裡有人說謝謝。', '廁所使用中。用餐中。', { hair: 'short', hc: '#4A3A32', shirt: '#B9C7A2', acc: ['wc'] }],
+    lx: ['月台的鴿子', '車已經走了', '阿嬤，我到下一站了。你丟了嗎？', '月台上的鴿子向您致謝。', { k: 'pigeon' }],
+  },
+  hsr: {
+    e1: ['開視訊會議的經理', '便當加入了會議', '前面那個人說：「我這邊畫面有點卡飯。」', '會議決議：通過，加辣。', { hair: 'side', hc: '#2B2A33', shirt: '#46536B', acc: ['headset', 'tie'] }],
+    e2: ['另一個阿明', '他也叫阿明', '阿嬤，他也叫阿明。他說他阿嬤沒這麼準。', '系統判定：阿明，已送達，結案。', { hair: 'short', hc: '#3B2B22', shirt: '#7DA7C4', acc: ['tag'] }],
+    e3: ['賣便當的服務員', '她自己就在賣便當', '她把你的便當標價一百元，三秒賣掉。', '本車便當存貨：增加 1。', { hair: 'bun', hc: '#33251F', shirt: '#EE7A3B', acc: ['scarf'] }],
+    e4: ['商務車廂的董事長', '董事長很感動', '他說要投資你，阿嬤。', '阿嬤便當估值：新臺幣 3 億元。', { hair: 'side', hc: '#D8D4CE', shirt: '#2F3440', acc: ['stache', 'glasses', 'tie'] }],
+    ex: ['車頭', '由車頭代收', '阿嬤，便當已抵達左營，我還差三節車廂。', '風阻增加 0.4%，香味增加 300%。', { k: 'nose' }],
+    l1: ['吃素的師父', '阿彌陀佛', '師父說他沒看到、沒聽到、沒吃到。', '排骨已完成超渡。', { hair: 'none', hc: '#fff', shirt: '#E0A33B', acc: ['beads'] }],
+    l2: ['剛植完髮的大哥', '三千株全毀', '阿嬤，他在數。', '尋獲頭髮 12 根，請失主領回。', { hair: 'sprout', hc: '#2C2624', shirt: '#6F8F72', acc: [] }],
+    l3: ['求婚到一半的人', '她說：我願意（吃）', '戒指在滷蛋裡面，他們還在找。', '恭喜新人。喜宴一人份。', { hair: 'side', hc: '#4A2F22', shirt: '#F3F0EA', acc: ['bow', 'ring'] }],
+    l4: ['列車長', '列車長正在查票', '便當沒有票，被請下車了。', '違規旅客特徵：方形，有橡皮筋。', { hair: 'cap', hc: '#7A3B2A', shirt: '#7A3B2A', acc: ['tie'] }],
+    lx: ['對面月台的鴿子', '你還在台中，他快到左營', '阿嬤，我看到嘉義了。你丟了嗎？', '請勿跨越黃線。便當也是。', { k: 'pigeon' }],
+  },
+  jet: {
+    e1: ['戴頸枕的旅客', '卡進頸枕', '他把便當當成第二個頸枕，睡著了。', '頸枕製造商表示：這是賣點。', { hair: 'messy', hc: '#6B4A35', shirt: '#A9B7C9', acc: ['pillow'] }],
+    e2: ['空服員', '雞肉飯、魚肉飯，還是阿嬤飯？', '阿嬤，全機都選阿嬤飯。', '今日機上餐點，臨時更換。', { hair: 'bun', hc: '#2B2220', shirt: '#2E9C93', acc: ['scarf'] }],
+    e3: ['頭等艙貴婦', '她問這是哪一年的', '她搖了搖便當，聞一下，說有橡木桶味。', '搭配建議：冬瓜茶，去冰。', { hair: 'perm', hc: '#8C5A34', shirt: '#9C4F78', acc: ['pearls', 'ear'] }],
+    e4: ['機長', '機長暫時看不到前面', '飛機在繞圈，因為機長在啃排骨。', '我們正通過一陣滷汁亂流。', { hair: 'cap', hc: '#28344D', shirt: '#F5F5F2', acc: ['tie', 'shades'] }],
+    ex: ['機鼻', '雷達顯示：排骨', '塔台問我們為什麼聞起來這麼香。', '不明飛行物已確認，主菜為排骨。', { k: 'nose' }],
+    l1: ['一直哭的嬰兒', '嬰兒不哭了', '阿嬤，全機旅客起立鼓掌。', '感謝阿嬤，本航班恢復安靜。', { hair: 'baby', hc: '#6B4A35', shirt: '#F5D98B', acc: ['bib'], cry: 1 }],
+    l2: ['怕坐飛機的人', '他以為是鳥擊', '他在寫遺書，用筷子寫。', '經查證，為便當擊。', { hair: 'messy', hc: '#2F2A28', shirt: '#C5B6D6', acc: ['sweat'] }],
+    l3: ['第一次出國的旅行團', '全團拍照打卡', '他們以為是行程的一部分，給了五顆星。', '領隊表示：這個不用自費。', { hair: 'hat', hc: '#E05A47', shirt: '#F2C14E', acc: ['camera'] }],
+    l4: ['機尾偷吃泡麵的人', '泡麵加料', '他說剛好缺一顆蛋。', '機尾香味警報，等級提升。', { hair: 'bowl', hc: '#3A2E2B', shirt: '#D8674F', acc: ['noodle'] }],
+    lx: ['海豚', '飛機已經到海上了', '阿嬤，我在看第二部電影了。', '便當落海。海豚表示下次加辣。', { k: 'dolphin' }],
+  },
+  iss: {
+    e1: ['隔壁艙的外國同事', '送給國際友人', '同事說，這是他的一小口，人類的一大口。', '國際合作里程碑：他續了一碗。', { hair: 'side', hc: '#D9A24C', shirt: '#4F78B5', acc: ['helmet'] }],
+    e2: ['太陽能板', '全站停電', '滷蛋卡在太陽能板，我們現在一片漆黑。', '電力剩 3%。香味剩 100%。', { k: 'panel' }],
+    e3: ['路過的外星人', '第一次接觸', '他們決定不攻打地球了。', '外星代表要求：再來一個，不要香菜。', { k: 'alien' }],
+    e4: ['失聯二十年的衛星', '衛星恢復連線', '它傳回第一張照片，是排骨。', '訊號內容解讀完成：「好吃。」', { k: 'sat' }],
+    ex: ['月亮上的玉兔', '月亮簽收了', '阿嬤，月亮上有人在跟我揮手，嘴巴油油的。', '玉兔吃素，排骨已轉交嫦娥。', { k: 'moon' }],
+    l1: ['實驗用白老鼠', '老鼠拒絕再吃飼料', '阿嬤，我三年的實驗數據全部作廢。', '論文題目已改為：阿嬤。', { k: 'mouse' }],
+    l2: ['太空漫步的隊長', '糊在面罩上', '隊長說他看到宇宙了，是三色豆。', '太空漫步，改為太空野餐。', { hair: 'short', hc: '#5A4638', shirt: '#F5F5F5', acc: ['helmet', 'stache'] }],
+    l3: ['路過的三太子', '三太子攔截', '祂踩著風火輪，說順路。', '外送評價：五顆星，會飛。', { hair: 'nezha', hc: '#2B2220', shirt: '#D8432F', acc: ['cheek'] }],
+    l4: ['黑洞', '掉進黑洞', '阿嬤，便當變成麵了。', '依相對論計算，這餐要吃 70 億年。', { k: 'hole' }],
+    lx: ['阿嬤的後腦勺', '繞地球一圈回來了', '阿嬤，小心後面。', '92 分鐘後，便當命中阿嬤。', { k: 'granny' }],
+  },
+};
+const HITS = {
+  bike: ['阿嬤，你好準。可是我還在騎車。', '前方有學生單手騎車，另一手拿排骨。'],
+  car: ['吃到了！爸爸說他也要。', '爸爸表示心情複雜，仍持續駕駛中。'],
+  bus: ['吃到了。全車都在看我。', '各位旅客，本車有人比您幸福。'],
+  coaster: ['倒著吃會從鼻子出來，但是好吃。', '本日最長尖叫：好——好——吃——'],
+  local: ['有吃到！可是阿嬤，筷子呢？', '旅客阿明已進食。筷子另行投遞。'],
+  hsr: ['好吃。我的嘴巴現在還是時速 300。', '因旅客過於幸福，本列車晚了 3 秒。'],
+  jet: ['海關問我有沒有帶肉類，我說在肚子裡。', '確認本機載有一位吃飽的孫子。'],
+  iss: ['飯粒全部飄起來了，我用游的去吃。', '人類首次在軌道上吃到阿嬤的便當。'],
+};
+const RUN = ['沒有人', '阿嬤自己追過去了', '阿嬤，我看到你在窗外。', '阿嬤先抵達終點。便當忘在原地。', { k: 'granny' }];
+const RANKS = [[9, '傳說中的阿嬤', '一人一個，零浪費'], [13, '國家代表隊阿嬤', '排骨都認得路'], [19, '里長認證阿嬤', '左鄰右舍都吃過'], [32, '便當店大戶', '老闆看到你會站起來'], [1e9, '便當店已請你入股', '全臺灣都被你餵飽了']];
+
+/* ===== 畫圖：全部用 canvas 畫，沒有外部圖檔 ===== */
+const TAU = Math.PI * 2, INK = '#2F2A28';
+const el = (c, x, y, rx, ry, f, rot = 0) => { c.beginPath(); c.ellipse(x, y, Math.abs(rx), Math.abs(ry), rot, 0, TAU); c.fillStyle = f; c.fill(); };
+const rr = (c, x, y, w, h, r, f) => { c.beginPath(); c.roundRect(x, y, w, h, r); if (f) { c.fillStyle = f; c.fill(); } };
+const ln = (c, pts, w, s) => { c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.lineWidth = w; c.strokeStyle = s; c.lineCap = c.lineJoin = 'round'; c.stroke(); };
+const arc = (c, x, y, r, a, b, w, s) => { c.beginPath(); c.arc(x, y, r, a, b); c.lineWidth = w; c.strokeStyle = s; c.lineCap = 'round'; c.stroke(); };
+const FONT = '"Huninn","PingFang TC","Microsoft JhengHei",sans-serif';
+const tx = (c, s, x, y, size, f, al = 'center', w = 400) => { c.font = `${w} ${size}px ${FONT}`; c.textAlign = al; c.textBaseline = 'middle'; c.fillStyle = f; c.fillText(s, x, y); };
+
+/* 便當：木片盒＋橡皮筋 */
+function bento(c, x, y, s, rot, open) {
+  c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s);
+  rr(c, -46, -28, 92, 60, 9, '#B9824C'); rr(c, -46, -32, 92, 58, 9, '#E3B678');
+  if (open) food(c, 0, -3, 1);
+  else {
+    rr(c, -40, -27, 80, 48, 6, '#F0CB93');
+    for (const i of [-18, -6, 6]) ln(c, [-34, i, 34, i + 2], 1.6, '#DDB276');
+    c.fillStyle = '#D6402F'; c.fillRect(-7, -32, 6, 58); c.fillRect(3, -32, 4, 58);
+    tx(c, '便', -24, -3, 20, '#A5442F'); tx(c, '當', 25, -3, 20, '#A5442F');
+  }
+  c.restore();
+}
+function food(c, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  rr(c, -40, -24, 80, 48, 6, '#FFFDF6');
+  for (let i = 0; i < 16; i++) el(c, -34 + (i * 23) % 70, -18 + (i * 13) % 38, 3.4, 2, '#EAE4D3', i);
+  el(c, -16, 0, 23, 17, '#8A4B24', .3); el(c, -18, -3, 15, 9, '#B06A35', .3);
+  el(c, 20, -8, 12, 12, '#FFF'); el(c, 20, -8, 6.5, 6.5, '#F2A22C');
+  el(c, 20, 13, 14, 6, '#6E9F4B'); el(c, 14, 11, 5, 3, '#8CBD62');
+  c.restore();
+}
+/* 糊在臉上的菜 */
+function mess(c, t, eat) {
+  const g = 4;
+  for (const [x, y, r] of [[-26, 20, 10], [-12, 30, 12], [6, 32, 13], [24, 24, 11], [34, 14, 7], [-35, 12, 6]]) el(c, x, y, r, r * .8, '#FFFDF6');
+  for (let i = 0; i < 11; i++) el(c, -34 + (i * 29) % 70, 14 + (i * 17) % 24, 3.4, 1.9, '#E3DAC4', i);
+  el(c, -20, -29 + g, 15, 14, '#FFF'); el(c, -20, -29 + g, 7, 7, '#F2A22C'); rr(c, -29, -24 + g, 6, 15, 3, '#FFF');
+  c.save(); c.translate(18, -42); c.rotate(.35); el(c, 0, 0, 25, 14, '#8A4B24'); el(c, -2, -3, 17, 8, '#B06A35'); c.restore();
+  ln(c, [34, -4, 41, 12, 38, 26], 5, '#6E9F4B'); ln(c, [-38, -6, -42, 10], 4.5, '#6E9F4B');
+  if (eat) el(c, 0, 24, 11 + Math.sin(t * 9) * 5, 7 + Math.cos(t * 9) * 3, '#7D2A24'); else if (eat === 0) el(c, 0, 25, 9, 12, '#7D2A24');
+}
+/* 人臉。單位：頭半徑約 50 */
+function person(c, o, t, m = {}) {
+  const mood = m.mood || (o.sleep ? 'sleep' : o.cry ? 'cry' : 'calm'), has = a => (o.acc || []).includes(a);
+  const sk = o.sk || '#F3C9A5', hc = o.hc, hair = o.hair;
+  if (hair === 'long') { rr(c, -52, -40, 104, 118, 44, hc); }
+  if (hair === 'perm') for (const [x, y] of [[-46, -8], [46, -8], [-44, 14], [44, 14]]) el(c, x, y, 17, 17, hc);
+  if (hair === 'bun') el(c, 0, -60, 19, 17, hc);
+  if (hair === 'nezha') { el(c, -36, -48, 17, 17, hc); el(c, 36, -48, 17, 17, hc); ln(c, [-46, -38, -26, -38], 6, '#D8432F'); ln(c, [46, -38, 26, -38], 6, '#D8432F'); }
+  // 身體
+  rr(c, -56, 48, 112, 90, 34, o.shirt || '#89A');
+  rr(c, -13, 36, 26, 24, 10, '#E3B28C');
+  if (has('tie')) { c.fillStyle = '#B5402F'; c.beginPath(); c.moveTo(-6, 58); c.lineTo(6, 58); c.lineTo(10, 100); c.lineTo(-10, 100); c.fill(); }
+  if (has('scarf')) { rr(c, -24, 50, 48, 13, 6, '#F6E3A8'); el(c, 20, 66, 8, 13, '#F6E3A8', -.4); }
+  if (has('beads')) for (let i = 0; i < 9; i++) { const a = Math.PI * (.08 + i * .105); el(c, Math.cos(a) * 34, 54 + Math.sin(a) * 34, 5.5, 5.5, '#7A4526'); }
+  if (has('pearls')) for (let i = 0; i < 8; i++) { const a = Math.PI * (.12 + i * .108); el(c, Math.cos(a) * 28, 50 + Math.sin(a) * 18, 5, 5, '#FFF9EE'); }
+  if (has('bow')) { c.fillStyle = INK; c.beginPath(); c.moveTo(0, 62); c.lineTo(-17, 53); c.lineTo(-17, 72); c.lineTo(17, 53); c.lineTo(17, 72); c.fill(); }
+  if (has('bib')) { el(c, 0, 66, 30, 22, '#FFF'); el(c, 0, 70, 6, 6, '#EE7A3B'); }
+  if (has('tag')) { rr(c, 8, 68, 42, 20, 4, '#FFF'); tx(c, '阿明', 29, 78, 14, INK); }
+  if (has('bag')) { ln(c, [-34, 52, 30, 110], 7, '#4B8A5E'); }
+  // 頭
+  const puff = mood === 'chew' ? 3 + Math.sin(t * 9) * 3 : 0;
+  el(c, -44, 4, 9, 12, sk); el(c, 44, 4, 9, 12, sk);
+  el(c, 0, 0, 44 + puff, 48 - puff * .6, sk);
+  if (hair === 'baby') { arc(c, 2, -50, 8, 1.5, 6, 4, hc); }
+  const cap = (h) => { c.beginPath(); c.ellipse(0, -6, 47, 46, 0, Math.PI, 0); c.quadraticCurveTo(30, h, 0, h); c.quadraticCurveTo(-30, h, -47, -6); c.fillStyle = hc; c.fill(); };
+  if (hair === 'short') { cap(-26); el(c, -45, -4, 5, 12, hc); el(c, 45, -4, 5, 12, hc); }
+  if (hair === 'bowl') { c.beginPath(); c.ellipse(0, -8, 50, 47, 0, Math.PI, 0); c.lineTo(47, -8); c.lineTo(-47, -8); c.fillStyle = hc; c.fill(); }
+  if (hair === 'long' || hair === 'bun') cap(-22);
+  if (hair === 'side') { cap(-30); el(c, 14, -38, 34, 15, hc, .25); }
+  if (hair === 'messy') { cap(-26); for (let i = 0; i < 7; i++) { const a = Math.PI * (1.1 + i * .13); ln(c, [Math.cos(a) * 36, -8 + Math.sin(a) * 36, Math.cos(a + .1) * 60, -8 + Math.sin(a + .1) * 58], 8, hc); } }
+  if (hair === 'perm') for (let i = 0; i < 8; i++) { const a = Math.PI * (1 + i / 7); el(c, Math.cos(a) * 43, -12 + Math.sin(a) * 38, 17, 17, hc); }
+  if (hair === 'perm') el(c, 0, -40, 34, 14, hc);
+  if (hair === 'nezha') { cap(-28); c.fillStyle = '#F2C14E'; c.beginPath(); c.moveTo(-24, -40); c.lineTo(-16, -62); c.lineTo(-6, -48); c.lineTo(0, -70); c.lineTo(6, -48); c.lineTo(16, -62); c.lineTo(24, -40); c.fill(); }
+  if (hair === 'bald') { el(c, -45, -6, 7, 15, hc); el(c, 45, -6, 7, 15, hc); arc(c, -14, -30, 12, 3.4, 4.6, 5, '#FFF8'); }
+  if (hair === 'none') { arc(c, -14, -30, 12, 3.4, 4.6, 5, '#FFF9'); for (const x of [-9, 0, 9]) el(c, x, -36, 2, 2, '#B98A66'); }
+  if (hair === 'sprout') { for (let i = 0; i < 9; i++) { const x = -32 + i * 8; const y = -Math.sqrt(48 * 48 - x * x * 1.1); ln(c, [x, y + 4, x + Math.sin(t * 3 + i) * 2, y - 8], 2, hc); } }
+  if (hair === 'cap') { c.beginPath(); c.ellipse(0, -22, 48, 36, 0, Math.PI, 0); c.fillStyle = hc; c.fill(); rr(c, -50, -28, 100, 12, 6, '#F2C14E'); el(c, 0, -14, 40, 7, INK); el(c, 0, -40, 7, 7, '#F2C14E'); }
+  if (hair === 'hat') { el(c, 0, -26, 62, 12, hc); c.beginPath(); c.ellipse(0, -28, 38, 32, 0, Math.PI, 0); c.fill(); }
+  if (has('band')) rr(c, -45, -32, 90, 11, 5, '#E05A47');
+  if (has('headset')) { arc(c, 0, -4, 51, Math.PI * 1.05, Math.PI * 1.95, 6, INK); el(c, -49, 4, 8, 13, INK); ln(c, [-49, 12, -36, 30, -20, 31], 4, INK); }
+  // 眼睛
+  const blink = mood === 'calm' && (t * .7 + (o.shirt || '').charCodeAt(2) * .37) % 3 < .12;
+  const ey = 0, ex = 17;
+  if (mood === 'shock') for (const s of [-1, 1]) { el(c, s * ex, ey - 3, 13, 15, '#FFF'); el(c, s * ex, ey - 3, 3.5, 3.5, INK); }
+  else if (mood === 'joy') for (const s of [-1, 1]) arc(c, s * ex, ey + 3, 8, Math.PI * 1.1, Math.PI * 1.9, 4.5, INK);
+  else if (mood === 'sleep' || blink) for (const s of [-1, 1]) arc(c, s * ex, ey - 3, 8, .3, Math.PI - .3, 4, INK);
+  else if (mood === 'cry' || mood === 'sad') for (const s of [-1, 1]) {
+    ln(c, [s * 9, ey + (mood === 'cry' ? 3 : -2), s * 26, ey + 3], 4.5, INK);
+    ln(c, [s * 9, ey - 14, s * 25, ey - 9], 3.5, INK);
+    const q = (t * 1.6) % 1; rr(c, s * 19 - 5, ey + 6, 10, 26 + q * 14, 5, '#8FD0EA');
+  }
+  else { for (const s of [-1, 1]) { el(c, s * ex, ey, mood === 'hungry' ? 6.5 : 4.6, mood === 'hungry' ? 7.5 : 5.4, INK); el(c, s * ex + 2, ey - 2, 1.8, 1.8, '#FFF'); } }
+  if (mood === 'sad0') for (const s of [-1, 1]) ln(c, [s * 9, ey - 15, s * 25, ey - 10], 3.5, INK);
+  if (mood === 'hungry') for (const s of [-1, 1]) ln(c, [s * 10, ey - 15, s * 26, ey - 11], 3.5, INK);
+  if (has('cheek') || mood === 'joy') for (const s of [-1, 1]) el(c, s * 29, 15, 9, 6, '#EE8F7E99');
+  if (has('glasses')) { for (const s of [-1, 1]) arc(c, s * 17, 0, 13, 0, TAU, 3.4, '#6A4A3A'); ln(c, [-4, 0, 4, 0], 3, '#6A4A3A'); }
+  if (has('shades')) { rr(c, -32, -9, 28, 18, 8, INK); rr(c, 4, -9, 28, 18, 8, INK); ln(c, [-6, -4, 6, -4], 4, INK); }
+  if (has('ear')) for (const s of [-1, 1]) el(c, s * 45, 22, 5, 7, '#F2C14E');
+  if (has('sweat')) for (const [x, y] of [[36, -20], [-37, -10], [40, 12]]) el(c, x, y + (t * 12) % 8, 4, 6.5, '#8FD0EA');
+  // 嘴
+  if (mood === 'hungry') { const g = 1 + Math.sin(t * 6) * .08; el(c, 0, 25, 17 * g, 18 * g, '#7D2A24'); el(c, 0, 34, 10, 7, '#E9766A'); rr(c, -9, 9, 18, 6, 3, '#FFF'); }
+  else if (mood === 'chew') { el(c, 0, 24, 9 + Math.sin(t * 9) * 4, 5 + Math.cos(t * 9) * 2.5, '#7D2A24'); }
+  else if (mood === 'shock') el(c, 0, 27, 8, 11, '#7D2A24');
+  else if (mood === 'cry') { el(c, 0, 28, 15, 13, '#7D2A24'); el(c, 0, 34, 9, 6, '#E9766A'); }
+  else if (mood === 'sad0') ln(c, [-9, 25, 9, 25], 4, INK);
+  else if (mood === 'sad') arc(c, 0, 33, 10, Math.PI * 1.15, Math.PI * 1.85, 4, INK);
+  else if (mood === 'joy') { c.beginPath(); c.arc(0, 19, 15, 0, Math.PI); c.fillStyle = '#7D2A24'; c.fill(); }
+  else if (mood === 'sleep') { el(c, 3, 23, 5, 4, '#7D2A24'); rr(c, 6, 24, 5, 16 + Math.sin(t * 2) * 5, 3, '#8FD0EA'); }
+  else arc(c, 0, 16, 9, .5, Math.PI - .5, 3.6, INK);
+  if (has('stache')) { el(c, -10, 13, 12, 5.5, hair === 'cap' ? '#4A3A32' : hc, -.15); el(c, 10, 13, 12, 5.5, hair === 'cap' ? '#4A3A32' : hc, .15); }
+  if (has('pillow')) { arc(c, 0, 34, 42, .1, Math.PI - .1, 22, '#E4899A'); }
+  if (has('erhu')) { ln(c, [50, -40, 40, 110], 6, '#5A3322'); rr(c, 26, 92, 30, 24, 8, '#8A4B24'); ln(c, [10 + Math.sin(t * 4) * 10, 84, 74 + Math.sin(t * 4) * 10, 66], 4, '#EADCC2'); }
+  if (has('camera')) { rr(c, -24, 74, 48, 30, 7, INK); el(c, 0, 89, 11, 11, '#8FB9CC'); }
+  if (has('noodle')) { c.fillStyle = '#FFF'; c.beginPath(); c.moveTo(20, 70); c.lineTo(66, 70); c.lineTo(60, 112); c.lineTo(26, 112); c.fill(); rr(c, 20, 82, 45, 12, 0, '#D6402F'); for (const i of [0, 1, 2]) arc(c, 32 + i * 11, 58 - (t * 10 + i * 5) % 14, 5, 1.2, 4, 3, '#FFFFFFAA'); }
+  if (has('ring')) { rr(c, 30, 74, 34, 22, 5, '#B5402F'); arc(c, 47, 70, 8, 0, TAU, 3.5, '#F2C14E'); el(c, 47, 60, 5, 5, '#BFEAF5'); }
+  if (has('wc')) { rr(c, -78, -76, 34, 26, 5, '#D6402F'); tx(c, '有人', -61, -63, 13, '#FFF'); rr(c, -76, 78, 26, 30, 6, '#FFF'); el(c, -63, 80, 13, 5, '#EEE'); }
+  if (has('helmet')) { arc(c, 0, 0, 62, 0, TAU, 9, '#F7F7F7'); arc(c, 0, 0, 57, 0, TAU, 2, '#A9B0BF'); el(c, 0, 0, 56, 56, '#BFE3F022'); arc(c, -20, -20, 30, 3.3, 4.4, 5, '#FFFFFFAA'); }
+  if (has('bikeh')) { c.beginPath(); c.ellipse(0, -18, 50, 40, 0, Math.PI, 0); c.fillStyle = '#F2C14E'; c.fill(); for (const x of [-20, 0, 20]) ln(c, [x, -48 + Math.abs(x) * .3, x, -26], 5, '#D79A2B'); ln(c, [-40, -14, -26, 36], 3, '#6E5E58'); ln(c, [40, -14, 26, 36], 3, '#6E5E58'); }
+  if (has('teeth')) { rr(c, -11, 14, 10, 14, 3, '#FFF'); rr(c, 1, 14, 10, 14, 3, '#FFF'); }
+  if (has('phone')) { rr(c, -26, -6, 52, 78, 9, INK); rr(c, -21, 0, 42, 62, 4, '#9ED0E6'); }
+  if (has('pane')) { rr(c, -70, -66, 140, 150, 14, '#BFE3F066'); ln(c, [-46, -20, -14, -52], 6, '#FFFFFFAA'); ln(c, [-46, 4, -2, -42], 4, '#FFFFFFAA'); }
+  if (m.mess) mess(c, t, m.mood === 'chew' ? 1 : m.mood === 'shock' ? 0 : undefined);
+}
+/* 非人類苦主 */
+const CR = {
+  dog(c, t, m) {
+    rr(c, -40, 40, 80, 80, 30, '#C98B55'); for (const s of [-1, 1]) { c.fillStyle = '#C98B55'; c.beginPath(); c.moveTo(s * 14, -30); c.lineTo(s * 64, -66); c.lineTo(s * 42, 0); c.fill(); c.fillStyle = '#F0B9A5'; c.beginPath(); c.moveTo(s * 26, -28); c.lineTo(s * 56, -54); c.lineTo(s * 40, -10); c.fill(); }
+    el(c, 0, 0, 42, 38, '#D99B63'); el(c, 0, 18, 22, 17, '#F6E2C8');
+    for (const s of [-1, 1]) { el(c, s * 20, -4, 12, 13, INK); el(c, s * 20 + 4, -9, 4, 4, '#FFF'); }
+    el(c, 0, 10, 6, 4.5, INK); if (m.mood === 'chew') el(c, 0, 24, 8 + Math.sin(t * 9) * 4, 5, '#7D2A24'); else arc(c, 0, 17, 7, .4, Math.PI - .4, 3, INK);
+    rr(c, -24, 40, 48, 9, 4, '#D6402F'); if (m.mess) mess(c, t, m.mood === 'chew' ? 1 : m.mood === 'shock' ? 0 : undefined);
+  },
+  pigeon(c, t, m) {
+    const b = m.mood === 'chew' ? Math.max(0, Math.sin(t * 7)) * 10 : 0;
+    ln(c, [-8, 78, -10, 104], 5, '#E0745F'); ln(c, [14, 78, 14, 104], 5, '#E0745F');
+    el(c, 12, 46, 56, 38, '#8D99A8', .15); el(c, 28, 44, 38, 22, '#6F7C8D', .25); ln(c, [58, 56, 88, 62], 14, '#6F7C8D');
+    el(c, -22, 20 + b * .5, 22, 30, '#5E8F85', .3); el(c, -28, -6 + b, 24, 23, '#8D99A8'); el(c, -34, -10 + b, 7, 7, '#F2A22C'); el(c, -34, -10 + b, 3.4, 3.4, INK);
+    c.fillStyle = '#4A4440'; c.beginPath(); c.moveTo(-48, -6 + b); c.lineTo(-68, 2 + b); c.lineTo(-48, 6 + b); c.fill();
+    if (m.mess) { bento(c, -70, 88, .75, 0, true); el(c, -52, 4 + b, 5, 3, '#FFFDF6'); }
+  },
+  dolphin(c, t, m) {
+    c.save(); c.translate(0, Math.sin(t * 2) * 5); c.fillStyle = '#6FA8C9'; c.beginPath(); c.moveTo(-6, 110); c.bezierCurveTo(-60, 60, -50, -50, 0, -52); c.bezierCurveTo(52, -50, 62, 60, 46, 110); c.fill();
+    c.beginPath(); c.moveTo(48, 10); c.lineTo(84, 34); c.lineTo(52, 52); c.fill(); el(c, -8, 40, 30, 60, '#E8F3F7');
+    el(c, -20, 2, 30, 14, '#6FA8C9'); el(c, -22, 8, 26, 8, '#E8F3F7'); for (const x of [-22, 18]) { el(c, x, -20, 5.5, 6.5, INK); el(c, x + 2, -22, 2, 2, '#FFF'); }
+    arc(c, -20, 0, 20, .3, 2.8, 3, INK); if (m.mess) mess(c, t, m.mood === 'chew' ? 1 : m.mood === 'shock' ? 0 : undefined); c.restore();
+    rr(c, -900, 84, 1800, 900, 0, '#4E94B8'); for (let i = 0; i < 33; i++) el(c, -896 + i * 56, 86 + Math.sin(t * 2 + i) * 4, 30, 12, i % 2 ? '#4E94B8' : '#6BAAC9');
+  },
+  mouse(c, t, m) {
+    rr(c, -36, 38, 72, 80, 32, '#F4F1EE'); for (const s of [-1, 1]) { el(c, s * 38, -34, 25, 25, '#F4F1EE'); el(c, s * 38, -34, 15, 15, '#F0B4B4'); }
+    el(c, 0, 4, 42, 38, '#FBF9F7'); for (const s of [-1, 1]) { el(c, s * 17, -2, 6, 7, '#B5302B'); ln(c, [s * 12, 18, s * 46, 12], 2, '#B9B2AC'); ln(c, [s * 12, 21, s * 46, 24], 2, '#B9B2AC'); }
+    el(c, 0, 13, 6, 4.5, '#F08F8F'); el(c, 0, 25, 6, m.mood === 'chew' ? 5 + Math.sin(t * 11) * 3 : 3, '#7D2A24'); if (m.mess) mess(c, t, m.mood === 'chew' ? 1 : m.mood === 'shock' ? 0 : undefined);
+  },
+  alien(c, t, m) {
+    c.save(); c.translate(0, Math.sin(t * 2) * 4); el(c, 0, 62, 88, 24, '#8C97B5'); el(c, 0, 56, 88, 20, '#C3CBE0'); for (let i = 0; i < 6; i++) el(c, -65 + i * 26, 62, 6, 6, (i + (t * 4 | 0)) % 2 ? '#F2C14E' : '#EE7A6A');
+    rr(c, -18, 26, 36, 32, 12, '#8FCB78'); el(c, 0, -10, 44, 48, '#A3DB8B'); el(c, -19, -6, 12, 17, INK, -.4); el(c, 19, -6, 12, 17, INK, .4); el(c, -15, -12, 4, 5, '#FFF'); el(c, 23, -12, 4, 5, '#FFF');
+    if (m.mood === 'chew') el(c, 0, 24, 8 + Math.sin(t * 9) * 4, 5, '#7D2A24'); else arc(c, 0, 20, 7, .4, 2.7, 3, INK);
+    ln(c, [0, -56, 0, -74], 3, '#8FCB78'); el(c, 0, -76, 6, 6, '#F2C14E'); if (m.mess) mess(c, t, m.mood === 'chew' ? 1 : m.mood === 'shock' ? 0 : undefined); arc(c, 0, -2, 66, Math.PI * 1.02, Math.PI * 1.98, 5, '#FFFFFF88'); c.restore();
+  },
+  sat(c, t, m) {
+    c.save(); c.rotate(Math.sin(t) * .08); for (const s of [-1, 1]) { rr(c, s > 0 ? 42 : -102, -22, 60, 44, 3, '#3E63A8'); for (let i = 1; i < 4; i++) ln(c, [s * (42 + i * 15), -22, s * (42 + i * 15), 22], 2, '#9DB7E0'); }
+    rr(c, -40, -36, 80, 76, 10, '#E9D9A6'); rr(c, -40, 24, 80, 16, 6, '#CDB772'); el(c, 0, -52, 32, 13, '#F7F7F7'); ln(c, [0, -52, 0, -76], 4, '#AAA'); el(c, 0, -78, 5, 5, (t * 3 | 0) % 2 ? '#E0452F' : '#7D2A24');
+    for (const s of [-1, 1]) el(c, s * 15, -6, 5, 6, INK); if (m.mood === 'chew') el(c, 0, 12, 8 + Math.sin(t * 9) * 4, 5, '#7D2A24'); else ln(c, [-8, 12, 8, 12], 3.5, INK); if (m.mess) mess(c, t, m.mood === 'chew' ? 1 : m.mood === 'shock' ? 0 : undefined); c.restore();
+  },
+  panel(c, t, m) {
+    for (const y of [-72, 4]) { rr(c, -60, y, 120, 70, 4, '#345A9E'); for (let i = 1; i < 5; i++) ln(c, [-60 + i * 24, y, -60 + i * 24, y + 70], 2, '#8FAEDD'); ln(c, [-60, y + 35, 60, y + 35], 2, '#8FAEDD'); }
+    if (m.mess) { mess(c, t); const f = (t * 7 | 0) % 3; if (f === 0) ln(c, [34, 30, 48, 44, 38, 50, 54, 68], 5, '#F2C14E'); }
+  },
+  moon(c, t, m) {
+    el(c, 0, 50, 120, 92, '#F6E7B4'); el(c, -62, 40, 16, 11, '#E3CF90'); el(c, 66, 70, 20, 13, '#E3CF90'); el(c, 50, 24, 9, 6, '#E3CF90');
+    for (const s of [-1, 1]) { el(c, s * 15, -56, 10, 32, '#FFF', s * .12); el(c, s * 15, -54, 5, 22, '#F4B6B6', s * .12); } el(c, 0, -6, 36, 33, '#FFF');
+    for (const s of [-1, 1]) { el(c, s * 14, -8, 5, 6, INK); el(c, s * 24, 6, 7, 4.5, '#F4B6B6'); } if (m.mood === 'chew') el(c, 0, 12, 6 + Math.sin(t * 9) * 3, 4, '#7D2A24'); else arc(c, 0, 5, 5, .3, 2.8, 3, INK); if (m.mess) mess(c, t, m.mood === 'chew' ? 1 : m.mood === 'shock' ? 0 : undefined);
+  },
+  hole(c, t, m) {
+    c.save(); c.rotate(-.25); for (let i = 5; i > 0; i--) { c.save(); c.rotate(t * .6 + i); el(c, 0, 0, 44 + i * 13, 26 + i * 8, ['#FBE3A5', '#F7B45E', '#EE7A5B', '#A3538A', '#5F4794'][i - 1] + 'CC'); c.restore(); } el(c, 0, 0, 42, 40, '#17131F'); for (const s of [-1, 1]) { el(c, s * 14, -6, 6, 7, '#FFF'); el(c, s * 14, -5, 3, 3, '#17131F'); }
+    if (m.mood === 'chew') el(c, 0, 14, 8 + Math.sin(t * 9) * 4, 5, '#EE7A5B'); if (m.mess) for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(110, -50 + i * 6); c.bezierCurveTo(70, 40, 40, -40 + i * 9, 8, 14); c.lineWidth = 4; c.strokeStyle = ['#FFFDF6', '#F2A22C', '#8A4B24', '#6E9F4B', '#FFFDF6'][i]; c.stroke(); } c.restore();
+  },
+  granny(c, t, m) { person(c, GRANNY, t, m); if (m.mess) { el(c, 24, -62, 20, 17, '#E8A1A1'); el(c, 24, -66, 12, 9, '#F2BDBD'); } },
+  cat(c, t, m) {
+    ln(c, [44, 90, 78, 70, 74 + Math.sin(t * 3) * 8, 36], 13, '#E89B4B'); rr(c, -44, 30, 92, 84, 38, '#E89B4B'); el(c, 0, 84, 26, 24, '#FBEAD2');
+    for (const s of [-1, 1]) { c.fillStyle = '#E89B4B'; c.beginPath(); c.moveTo(s * 12, -34); c.lineTo(s * 42, -58); c.lineTo(s * 45, -10); c.fill(); }
+    el(c, 0, 0, 47, 40, '#F0A95A'); for (const x of [-12, 0, 12]) ln(c, [x, -36, x, -22], 5, '#C9772C');
+    for (const s of [-1, 1]) { el(c, s * 19, -3, 9, 10, '#DDE9A8'); el(c, s * 19, -3, 3.5, 8.5, INK); ln(c, [s * 24, 14, s * 56, 10], 2, '#FFF'); ln(c, [s * 24, 18, s * 56, 22], 2, '#FFF'); }
+    el(c, 0, 11, 5, 4, '#E08E8E'); if (m.mood === 'chew') el(c, 0, 23, 8 + Math.sin(t * 9) * 4, 5, '#7D2A24'); else { arc(c, -5, 16, 5, .2, 2.9, 3, INK); arc(c, 5, 16, 5, .2, 2.9, 3, INK); } if (m.mess) mess(c, t);
+  },
+  goose(c, t, m, col = '#FFFFFF') {
+    const b = m.mood === 'chew' ? Math.max(0, Math.sin(t * 8)) * 7 : 0; el(c, 16, 74, 58, 38, col); el(c, 32, 70, 34, 20, col === '#FFFFFF' ? '#E9E6DF' : '#E3B23A', .2); c.beginPath(); c.moveTo(-26, 82); c.bezierCurveTo(-58, 40, 0, 20, -14, -12); c.lineWidth = 27; c.strokeStyle = col; c.lineCap = 'round'; c.stroke();
+    el(c, -14, -18, 27, 24, col); el(c, -23, -22, 4.5, 5.5, INK); el(c, -44, -13 - b * .4, 19, 6, '#EE8B2F'); el(c, -42, -5 + b * .6, 15, 5, '#D8741F'); if (m.mood !== 'chew') ln(c, [-32, -34, -16, -29], 4, INK);
+    if (m.mess) { bento(c, -70, 84, .6, -.1, true); el(c, -12, -42, 14, 10, '#FFFDF6'); el(c, -8, -45, 5, 5, '#F2A22C'); el(c, -50, 2, 5, 3, '#FFFDF6'); }
+  },
+  duck(c, t, m) { for (const [x, s] of [[70, .4], [106, .4], [142, .4]]) { c.save(); c.translate(x, 72 + Math.sin(t * 9 + x) * 3); c.scale(s, s); CR.goose(c, t, {}, '#F7D25C'); c.restore(); } CR.goose(c, t, m, '#F7D25C'); },
+  speaker(c, t, m) {
+    rr(c, -10, 60, 20, 80, 0, '#7B7167'); rr(c, -62, -70, 124, 136, 16, '#C93A26'); rr(c, -52, -60, 104, 52, 8, '#FFF3C8'); tx(c, '歡迎光臨', 0, -43, 21, INK); tx(c, '請說話', 0, -20, 17, '#6E5E58');
+    for (const s of [-1, 1]) el(c, s * 20, 10, 5, 6, INK); if (m.mood === 'chew') el(c, 0, 32, 14 + Math.sin(t * 9) * 5, 8, '#7D2A24'); else for (const y of [26, 34, 42]) ln(c, [-24, y, 24, y], 4, '#8E2418'); if (m.mess) mess(c, t, m.mood === 'chew' ? 1 : 0);
+  },
+  sign(c, t, m) {
+    rr(c, -6, -10, 12, 150, 0, '#8A9A9A'); el(c, 0, -26, 50, 50, '#58A08C'); el(c, 0, -26, 42, 42, '#FFF'); tx(c, '阿嬤家', 0, -44, 21, '#2F6B5B'); for (const s of [-1, 1]) el(c, s * 13, -20, 4, 5, INK); arc(c, 0, -2, 8, Math.PI * 1.15, Math.PI * 1.85, 3.5, INK);
+    rr(c, -34, 40, 68, 46, 6, '#F2C14E'); tx(c, '過站不停', 0, 63, 15, INK); if (m.mess) { c.save(); c.translate(0, -26); mess(c, t); c.restore(); }
+  },
+  bear(c, t, m) {
+    rr(c, -52, 44, 104, 90, 36, '#9FD0C6'); for (const s of [-1, 1]) { el(c, s * 40, -40, 21, 21, '#9FD0C6'); el(c, s * 40, -40, 11, 11, '#F6C9D3'); } el(c, 0, 0, 55, 51, '#B4E0D6'); el(c, 0, 19, 25, 19, '#FFF');
+    for (const s of [-1, 1]) { el(c, s * 23, -6, 8, 10, INK); el(c, s * 23 + 3, -10, 3, 3, '#FFF'); el(c, s * 40, 12, 9, 6, '#F3A6B4'); } el(c, 0, 10, 8, 5.5, INK); if (m.mood === 'chew') el(c, 0, 26, 10 + Math.sin(t * 9) * 4, 6, '#7D2A24'); else arc(c, 0, 18, 9, .3, 2.8, 3.5, INK); if (m.mess) mess(c, t);
+  },
+  nose() { },
+};
+const GRANNY = { hair: 'perm', hc: '#C9BCD3', shirt: '#A24D74', acc: ['glasses'] };
+const KID = { hair: 'short', hc: '#35291F', shirt: '#F2C14E' };
+function being(c, o, x, y, s, t, m = {}) { c.save(); c.translate(x, y); c.scale(s, s); o.k ? CR[o.k](c, t, m) : person(c, o, t, m); c.restore(); }
+
+/* 站著的阿嬤（全身）。原點在腳底，高約 200 */
+function granny(c, x, y, s, t, a = {}) {
+  const w = a.wind || 0, run = a.run || 0;
+  c.save(); c.translate(x, y); c.scale(s, s); if (run) c.rotate(-.18); c.transform(1, 0, w * .06 * Math.sin(t * 40) + w * .1, 1, 0, 0);
+  const L = run ? Math.sin(t * 45) * 34 : 0;
+  ln(c, [-13, -52, -15 + L, -4], 17, '#5B6C8C'); ln(c, [14, -52, 16 - L, -4], 17, '#5B6C8C');
+  el(c, -20 + L, -3, 17, 7, '#3E7FA6'); el(c, 13 - L, -3, 17, 7, '#3E7FA6');
+  // 衣服
+  c.beginPath(); c.moveTo(-27, -122); c.bezierCurveTo(-46, -80, -42, -44, -34 - w * 6, -42); c.lineTo(34 + w * 14, -42 + Math.sin(t * 35) * 4 * w); c.bezierCurveTo(42, -60, 44, -90, 27, -122); c.closePath(); c.fillStyle = '#A24D74'; c.fill();
+  for (const [fx, fy] of [[-18, -100], [12, -106], [-24, -68], [4, -78], [24, -62], [-4, -54]]) { for (let i = 0; i < 5; i++) el(c, fx + Math.cos(i * 1.26) * 4.5, fy + Math.sin(i * 1.26) * 4.5, 3.2, 3.2, '#F6C9D3'); el(c, fx, fy, 2.6, 2.6, '#F2C14E'); }
+  const up = a.up || 0;
+  // 手
+  ln(c, [-26, -112, -46, -90 + Math.sin(t * 3) * 2, run ? -20 : -36, -76], 13, '#F0C29E');
+  // 頭（大頭比例）
+  c.save(); c.translate(-2, -152); c.scale(.78, .78); c.rotate(w * .06 * Math.sin(t * 30));
+  if (w) for (let i = 0; i < 5; i++) el(c, 44 + i * 9, -20 + i * 9 + Math.sin(t * 40 + i) * 4, 12 - i, 12 - i, '#C9BCD3');
+  // 只借頭：把身體遮在衣服底下
+  c.beginPath(); c.rect(-90, -100, 180, 150); c.clip(); person(c, { ...GRANNY, shirt: '#A24D74' }, t, { mood: a.mood }); c.restore();
+  // 舉便當的手
+  const hx = 34 - up * 16, hy = -118 - up * 92;
+  ln(c, [26, -112, 46, -120 - up * 30, hx, hy], 13, '#F0C29E');
+  if (a.bento !== false) bento(c, hx - 4, hy - 20, .62, Math.sin(t * 5) * .04);
+  el(c, hx, hy, 9, 9, '#F0C29E');
+  c.restore();
+}
+
+function backdrop(c, W, H, S, hor, t, move = 0) {
+  const g = c.createLinearGradient(0, 0, 0, hor); g.addColorStop(0, S.sky[0]); g.addColorStop(1, S.sky[1]); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const u = Math.min(W, 900);
+  if (S.kind === 'iss') { for (let i = 0; i < 60; i++) { const a = .4 + .6 * Math.abs(Math.sin(t * 1.3 + i)); c.globalAlpha = a; el(c, (i * 137.5) % W, (i * 71.3) % (hor * .85), 1 + i % 3 * .7, 1 + i % 3 * .7, '#FFF7DA'); } c.globalAlpha = 1; }
+  else { el(c, W * .78, hor * .3, u * .06, u * .06, '#FFF6D8'); el(c, W * .78, hor * .3, u * .095, u * .095, '#FFF6D844'); }
+  for (let i = 0; i < 5; i++) { const x = ((i * 310 - t * 9 - move * .2) % (W + 300) + W + 300) % (W + 300) - 150, y = hor * (.18 + (i * .37 % .5)); c.globalAlpha = S.kind === 'iss' ? .18 : .75; el(c, x, y, 62, 13, '#FFF'); el(c, x - 16, y - 11, 27, 17, '#FFF'); el(c, x + 17, y - 7, 23, 13, '#FFF'); c.globalAlpha = 1; }
+  for (const [amp, base, al] of [[u * .1, .0, '88'], [u * .055, .0, 'EE']]) { c.beginPath(); c.moveTo(0, hor); for (let x = 0; x <= W + 20; x += 20) { const q = (x + move * (al === '88' ? .05 : .12)) / u * 6; c.lineTo(x, hor - amp * (1.1 + Math.sin(q) * .5 + Math.sin(q * 2.3 + 1) * .3)); } c.lineTo(W, hor); c.fillStyle = S.hill + al; c.fill(); }
+}
+
+/* ===== 三個場景：等車（按時機）、慢動作特寫、回家 ===== */
+const rand = (i, k = 1) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
+function layout(W, H) {
+  const wide = W >= 900, D = Math.min(W * .7, 460);
+  return { wide, D, ringX: G.phase === 'home' ? W * (wide ? .7 : .5) : wide ? W / 2 - D * .42 : W * .28, lineY: H * (wide ? .3 : H < 620 ? .37 : .33), top: H * .4, bot: H * .6, feet: H * (G.phase === 'home' && !wide ? .78 : .9) };
+}
+/* 圖層快取：不會動的東西先畫好存起來，每格直接貼上，手機才不會掉格 */
+let DPR = Math.min(2, self.devicePixelRatio || 1); const LAY = {};
+let fontV = 0, made = 0; // made＝累計畫過幾張圖層，測試用
+function layer(slot, key, w, h, draw) {
+  key = key + '|' + w + '|' + h + '|' + fontV; let L = LAY[slot];
+  if (!L || L.key !== key) { made++; L = LAY[slot] = L || { c: document.createElement('canvas') }; L.key = key; L.c.width = Math.ceil(w * DPR); L.c.height = Math.ceil(h * DPR); const x = L.c.getContext('2d'); x.scale(DPR, DPR); draw(x); }
+  return L.c;
+}
+/* 標記的位置：1＝起點，0＝紅圈。公車會忽快忽慢、突然停一下 */
+function uAt(d, T, m = {}) {
+  let r = -d; if (m.hold) { if (r > m.r0 + m.hold) r -= m.hold; else if (r > m.r0) r = m.r0; }
+  const u = r / T; return m.a ? u + m.a * (Math.sin(12.566 * u + m.phi) - Math.sin(m.phi)) : u;
+}
+/* 雲霄飛車的標記會先繞一個圈：回傳 [水平位置, 高度, 旋轉角] */
+function loopAt(u, L, H) { const R = Math.min(34, H * .042); if (u > .68) return [.55 + (u - .68) / .32 * .45, 0, 0]; if (u < .4) return [u / .4 * .55, 0, 0]; const a = (.68 - u) / .28 * TAU; return [.55 - R * Math.sin(a) / L.D, -R * (1 - Math.cos(a)), a]; }
+/* 車窗或嘴巴的關閉程度：0 全開，1 全關。抵達紅圈時一定剛好是全開或全關 */
+const shut = (d, closed, per) => .5 - .5 * Math.cos(TAU * d / per + (closed ? Math.PI : 0));
+const FREE = S => ['iss', 'bike', 'car', 'coaster'].includes(S.kind);
+const TILE = 1600;
+function trainTile(c, S, bh) { // 殘影只畫一次，之後整條平移，看起來才會順
+  c.fillStyle = S.body; c.fillRect(0, 0, TILE, bh); c.fillStyle = '#4C5560'; c.fillRect(0, bh * .2, TILE, bh * .34);
+  for (let i = 0; i < 26; i++) { const x = rand(i, 1) * TILE, w = 140 + rand(i, 5) * 260; c.fillStyle = ['#FFF3C8AA', '#F3C9A588', '#9DB7E088', '#FFFFFF66'][i % 4]; for (const o of [0, -TILE]) rr(c, x + o, bh * (.22 + rand(i, 3) * .22), w, bh * (.04 + rand(i, 7) * .06), 4, c.fillStyle); }
+  c.fillStyle = S.stripe; c.fillRect(0, bh * .68, TILE, bh * .1);
+  if (S.kind === 'iss') { c.fillStyle = '#345A9E'; c.fillRect(0, bh * .8, TILE, bh * .2); }
+}
+function platform(c, W, H, S, L, home) {
+  const sky = S.kind === 'iss' || S.kind === 'jet', hor = H * .62, y0 = hor + H * .05;
+  backdrop(c, W, H, S, hor, 3);
+  if (S.kind === 'coaster') { const x0 = W * .72; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; ln(c, [x0, hor - H * .13, x0 + Math.cos(a) * H * .1, hor - H * .13 + Math.sin(a) * H * .1], 2, '#FFFFFFAA'); el(c, x0 + Math.cos(a) * H * .1, hor - H * .13 + Math.sin(a) * H * .1, 7, 7, ['#E0567A', '#F2C14E', '#7FC4C0'][i % 3]); } arc(c, x0, hor - H * .13, H * .1, 0, TAU, 4, '#FFF'); rr(c, 0, L.top - 5, W, 7, 0, '#8C6FA5'); rr(c, 0, L.top + 7, W, 4, 0, '#8C6FA5'); for (let x = 0; x < W; x += 22) ln(c, [x, L.top + 1, x + 11, L.top + 9], 2.5, '#8C6FA5'); }
+  else if (S.road || S.kind === 'bike' || S.kind === 'car') { rr(c, 0, L.bot - 20, W, H, 0, '#8B8F94'); for (let x = 0; x < W; x += 70) rr(c, x, L.bot + H * .035, 40, 6, 2, '#FFF6D8'); }
+  else if (!sky) { rr(c, 0, L.bot - 4, W, hor - L.bot + H * .06, 0, '#8E8377'); c.fillStyle = '#6E655C'; c.fillRect(0, L.bot + 6, W, 5); }
+  c.fillStyle = sky ? '#CDBFA9' : '#E6D8BF'; c.fillRect(0, y0, W, H); c.fillStyle = sky ? '#B3A48D' : '#CDBB9C'; c.fillRect(0, y0, W, 8);
+  if (sky) { const x = L.wide ? L.ringX - 250 : W * .72, h = H * .065; rr(c, x, y0 - h, 86, h, 8, '#C9D3D8'); rr(c, x + 8, y0 - h, 14, h, 6, '#E9EFF1'); ln(c, [x + 10, y0, x + 10, y0 + 22], 6, '#8E9AA0'); ln(c, [x + 74, y0, x + 74, y0 + 22], 6, '#8E9AA0'); }
+  else { for (let x = 6; x < W; x += 24) rr(c, x, hor + H * .075, 18, 12, 4, '#F2C14E'); if (L.wide || H > 640) { const x = L.wide ? L.ringX - 300 : W * .62, y = hor + H * .12; rr(c, x, y - 12, 128, 14, 6, '#8AA5A0'); rr(c, x, y - 52, 128, 28, 8, '#A9C2BD'); for (const k of [12, 108]) rr(c, x + k, y, 8, 34, 3, '#6E7F7C'); } }
+  if (!home) { const y = L.lineY, rx = L.ringX; if (S.loop) { const R = Math.min(34, H * .042); arc(c, rx + L.D * .55, y - R, R, 0, TAU, 8, '#FFFFFFE6'); } rr(c, -20, y - 7, W + 40, 14, 7, '#FFFFFFE6'); for (let x = rx % 26; x < W; x += 26) el(c, x, y, 2, 2, '#CFC4B6'); el(c, rx, y, 21, 21, '#FFF'); arc(c, rx, y, 18, 0, TAU, 5, '#E0452F'); arc(c, rx, y, 8, 0, TAU, 3, '#E0452F'); }
+}
+/* st: {t 秒, now 毫秒, arr 孫子抵達的時間, T 滑行時間, phase, up} */
+function drawPlay(c, W, H, S, st) {
+  const L = layout(W, H), t = st.t, d = st.now - st.arr, live = st.phase === 'live', home = !live;
+  c.drawImage(layer('bg', S.id + home + L.ringX, W, H, x => platform(x, W, H, S, L, home)), 0, 0, W, H);
+  const px = 4.2, fx = L.ringX + (-d - S.lead) * px, bx = L.ringX + (-d + S.tail) * px, u = uAt(d, st.T, st.m), warm = st.warm;
+  const top = L.top, bh = L.bot - top, y = L.lineY, rx = L.ringX; let on;
+  if (S.row && !st.hide) { // 慢的車：整排先畫成一張圖，再跟著標記一起移動
+    const P = bh * (S.kind === 'car' ? .8 : .62), a = S.kind === 'rail' ? 5 : 3, w = P * (a * 2 + 2.6), h = bh * 1.5, off = u * L.D * { bike: 1, car: 1.25, rail: 1.5, coaster: 3.4 }[S.kind];
+    const strip = layer('row', S.id, w, h, x => drawRow(x, S, w / 2, h * .5, P, a)), x = rx + off - w / 2; on = off > -w / 2 && x < W && S.kind !== 'bike';
+    if (warm || (x < W && x + w > 0)) c.drawImage(strip, x, top + bh * { bike: .47, car: .55, rail: .47, coaster: .55 }[S.kind] - h / 2, w, h);
+  } else on = !st.hide && fx < W && bx > 0;
+  if (on && !S.row) {
+    const x0 = Math.max(-60, fx), x1 = Math.min(W + 60, bx), tile = layer('train', S.id, TILE, Math.round(bh), x => trainTile(x, S, bh));
+    c.save(); c.beginPath(); c.roundRect(x0, top, x1 - x0, bh, [fx > -60 ? bh * .55 : 0, bx < W + 60 ? 40 : 0, bx < W + 60 ? 20 : 0, fx > -60 ? 26 : 0]); c.clip();
+    for (let x = ((fx * .55) % TILE + TILE) % TILE - TILE; x < x1; x += TILE) if (x + TILE > x0) c.drawImage(tile, x, top, TILE, bh);
+    c.restore();
+    for (let i = 0; i < 7; i++) { const yy = top - 20 + rand(i, 9) * (bh + 50), x = W - ((st.now * (1 + rand(i) * .5) + i * 160) % (W + 300)); ln(c, [x, yy, x + 130 + rand(i, 2) * 80, yy], 2.5, '#FFFFFFBB'); }
+  }
+  const s = (L.feet - top) * .82 / 262;
+  if (live) {
+    ln(c, [rx, y + 24, rx, L.feet - (L.feet - top) * .82], 2, '#E0452F55');
+    const pin = (kind, x, yy, rot) => {
+      const img = layer('pin' + kind, 'p', 70, 90, c => { el(c, 35, 80, 6.5, 6.5, INK); c.beginPath(); c.moveTo(35, 70); c.lineTo(24, 52); c.lineTo(46, 52); c.fillStyle = '#FFF'; c.fill(); el(c, 35, 32, 31, 31, '#FFF'); c.beginPath(); c.arc(35, 32, 27, 0, TAU); c.fillStyle = kind === 'D' ? '#F6D9C6' : '#CFE8EA'; c.fill(); c.clip();
+        if (kind === 'P') { being(c, KID, 35, 42, .46, .3, { mood: 'sleep' }); el(c, 35, 24, 23, 17, KID.hc); rr(c, 24, 44, 22, 16, 3, INK); rr(c, 26, 46, 18, 12, 2, '#9ED0E6'); }
+        else being(c, kind === 'D' ? V.sp.s3[4] : KID, 35, 33, .46, .3, { mood: kind === 'C' ? 'sad0' : 'hungry' }); });
+      if (x < -60 || x > W + 80) return; if (rot) { c.save(); c.translate(x, yy); c.rotate(-rot); c.drawImage(img, -35, -80, 70, 90); c.restore(); } else c.drawImage(img, x - 35, yy - 80, 70, 90);
+    };
+    if (warm) for (const k of 'OCPD') pin(k, 40, 100);
+    const lp = S.loop ? loopAt(u, L, H) : [u, 0, 0], x = rx + lp[0] * L.D, yy = y + lp[1]; // 標記不晃動，位置就是判定依據
+    if (st.decoy) pin('D', rx + (-d - st.decoy) / st.T * L.D, y);
+    const lev = S.gate ? shut(d, st.closed, S.gate === 'glass' ? 1000 : 760) : 0;
+    pin(st.phone && (st.closed || d < -480) ? 'P' : S.gate === 'mouth' && lev > .5 ? 'C' : 'O', x, yy, lp[2]);
+    if (S.gate === 'glass' && x > -60 && x < W + 80) { c.save(); c.beginPath(); c.arc(x, y - 48, 27, 0, TAU); c.clip(); c.fillStyle = '#5E93B5CC'; c.fillRect(x - 28, y - 21 - 54 * lev, 56, 60); c.fillStyle = '#FFF'; c.fillRect(x - 28, y - 21 - 54 * lev, 56, 3); c.restore(); }
+    if (S.fog) { const fw = L.D * .28 + 90, mx = rx + L.D * .47; c.drawImage(layer('fog', 'f' + L.D, fw, 110, c => { for (const [a, b, r] of [[-46, -8, 34], [0, -26, 44], [46, -8, 34], [-20, 14, 30], [24, 14, 30]]) el(c, fw / 2 + a * L.D / 330, 71 + b, r, r, '#FFFFFFF7'); }), mx - fw / 2, y - 93, fw, 110); }
+  }
+  if (st.hide) { // 忘了遞：阿嬤自己追
+    const k = st.run, gx = rx - k * k * W * 3; bento(c, rx + 60 * s, L.feet - 18 * s, .62 * s, 0); for (let i = 0; i < 6; i++) if (k > 0) el(c, gx + (60 + i * 26) * s, L.feet - (10 + i * 5) * s, (22 - i * 2) * s, (14 - i) * s, '#FFFFFFAA');
+    if (gx > -300) granny(c, gx, L.feet, s, t, { run: k > 0 ? 1 : 0, wind: k > 0 ? 1 : 0, mood: 'hungry', bento: false }); return; }
+  if (!live || st.up >= 1) { // 阿嬤：沒風 1 張、被風吹 4 張，輪流貼
+    const k = on || st.warm ? 1 + (st.now / 45 | 0) % 4 : 0, w = 300 * s, h = 330 * s, up = home ? st.up : 1;
+    c.drawImage(layer('g' + k, home + '' + s, w, h, c => granny(c, 140 * s, 310 * s, s, 2 + k * .037, { wind: k ? 1 : 0, up, mood: k ? 'shock' : 'calm' })), rx - 140 * s, L.feet - 310 * s, w, h);
+  } else granny(c, rx, L.feet, s, t, { up: st.up });
+}
+/* 路人快取：除了苦主和阿明，其他乘客畫一次就好 */
+const SPR = new WeakMap();
+function extra(c, o, x, y, s, t) {
+  let e = SPR.get(o); if (!e || e.s !== s || e.f !== fontV) { made++; const k = document.createElement('canvas'), z = 300 * s; k.width = k.height = Math.ceil(z * DPR); const g = k.getContext('2d'); g.scale(DPR, DPR); being(g, o, z / 2, z * .38, s, 1); e = { k, s, z, f: fontV }; SPR.set(o, e); }
+  c.drawImage(e.k, x - e.z / 2, y - e.z * .38, e.z, e.z);
+}
+
+const leadN = S => Math.round(S.lead / (2 * S.tol)), tailN = S => Math.round(S.tail / (2 * S.tol));
+const noseAt = S => -leadN(S) - (S.blunt ? 1.6 : 2);
+/* 一格車（腳踏車、汽車、雲霄飛車）：特寫和遠景共用 */
+const CARS = ['#E8674F', '#5E93B5', '#F2C14E', '#7FA86F', '#EDEAE2', '#9A7FB0'];
+function unit(c, S, n, x, cy, P, put) {
+  if (S.kind === 'bike') {
+    const wy = cy + P * .74, col = CARS[(n % 6 + 6) % 6];
+    for (const k of [-.29, .29]) { arc(c, x + k * P, wy, P * .19, 0, TAU, P * .035, INK); for (let i = 0; i < 4; i++) { const a = i * .785; ln(c, [x + k * P - Math.cos(a) * P * .18, wy - Math.sin(a) * P * .18, x + k * P + Math.cos(a) * P * .18, wy + Math.sin(a) * P * .18], 1, '#9A9187'); } }
+    put(x, cy - P * .1, P / 235);
+    ln(c, [x - .29 * P, wy, x - .2 * P, cy + P * .42, x + .1 * P, cy + P * .46, x + .02 * P, wy, x - .2 * P, cy + P * .42], P * .04, col); ln(c, [x + .1 * P, cy + P * .46, x + .29 * P, wy, x + .02 * P, wy], P * .04, col);
+    ln(c, [x - .2 * P, cy + P * .42, x - .22 * P, cy + P * .33, x - .32 * P, cy + P * .33], P * .035, INK); ln(c, [x + .02 * P, cy + P * .44, x - .06 * P, cy + P * .62, x + .02 * P, wy], P * .075, '#5B6C8C');
+  } else if (S.kind === 'car') {
+    const col = n === 0 ? S.body : CARS[((n * 5 + 1) % 6 + 6) % 6], b = cy + P * .56;
+    c.beginPath(); c.moveTo(x - P * .47, b); c.lineTo(x - P * .47, cy + P * .3); c.quadraticCurveTo(x - P * .46, cy + P * .16, x - P * .36, cy + P * .14); c.lineTo(x - P * .27, cy - P * .36); c.quadraticCurveTo(x - P * .24, cy - P * .47, x - P * .12, cy - P * .47); c.lineTo(x + P * .26, cy - P * .47); c.quadraticCurveTo(x + P * .38, cy - P * .46, x + P * .41, cy - P * .3); c.lineTo(x + P * .47, cy + P * .16); c.lineTo(x + P * .47, b); c.closePath(); c.fillStyle = col; c.fill();
+    c.save(); c.beginPath(); c.roundRect(x - P * .235, cy - P * .4, P * .55, P * .56, P * .07); c.fillStyle = n === 0 ? '#FFE9B8' : '#55616C'; c.fill(); c.clip(); put(x + P * .04, cy - P * .1, P / 262); c.restore();
+    rr(c, x - P * .47, cy + P * .33, P * .94, P * .05, 0, '#0000001F'); rr(c, x + P * .16, cy + P * .23, P * .12, P * .035, 3, '#00000044'); el(c, x - P * .44, cy + P * .27, P * .035, P * .05, '#FFF3C8'); rr(c, x + P * .44, cy + P * .22, P * .03, P * .1, 2, '#C93A26');
+    for (const k of [-.27, .27]) { el(c, x + k * P, b, P * .115, P * .115, INK); el(c, x + k * P, b, P * .05, P * .05, '#CFCAC4'); }
+  } else { // 雲霄飛車：倒掛
+    const ty = cy - P * .78; rr(c, x - P * .56, cy - P * .42, P * 1.12, P * .05, 0, '#6E5E58');
+    c.save(); c.translate(x, cy + P * .02); c.rotate(Math.PI); c.translate(-x, -cy); put(x, cy, P / 225); c.restore();
+    rr(c, x - P * .43, cy - P * .62, P * .86, P * .36, P * .1, n === 0 ? '#F2C14E' : S.body); rr(c, x - P * .43, cy - P * .4, P * .86, P * .05, 0, '#FFFFFF88'); tx(c, '★', x, cy - P * .51, P * .13, '#FFF');
+    for (const k of [-.28, .28]) { el(c, x + k * P, ty + P * .1, P * .06, P * .06, INK); ln(c, [x + k * P, ty + P * .1, x + k * P, cy - P * .6], P * .04, INK); }
+  }
+}
+/* 遠景的一整排車 */
+function drawRow(c, S, cx, cy, P, a) {
+  const o = n => n ? filler(S, n) : KID, md = n => ({ mood: n ? undefined : S.gate === 'mouth' ? 'shock' : 'hungry' });
+  if (S.kind !== 'rail') { for (let n = -a; n <= a; n++) unit(c, S, n, cx + n * P, cy, P, (x, y, s) => being(c, o(n), x, y, s, 1, md(n))); return; }
+  const l = cx - (a + .7) * P, w = (a * 2 + 1.4) * P, top = cy - P * .72, h = P * 1.5; rr(c, l, top, w, h, [P * .3, P * .16, P * .1, P * .1], S.body); c.fillStyle = S.stripe; c.fillRect(l, top + h * .74, w, h * .1);
+  for (let n = -a; n <= a; n++) { const x = cx + n * P; c.save(); c.beginPath(); c.roundRect(x - P * .4, cy - P * .5, P * .8, P * .8, 7); c.fillStyle = n ? '#55616C' : '#FFE9B8'; c.fill(); c.clip(); being(c, o(n), x, cy - P * .02, P / 230, 1, md(n)); c.restore(); }
+  for (const k of [-.7, .7]) { el(c, cx + k * a * P, top + h, P * .24, P * .24, INK); el(c, cx + k * a * P, top + h, P * .1, P * .1, '#CFCAC4'); }
+}
+/* 慢動作特寫。q: {S, s 目前視窗位置, end, target{slot,o,n}, hit, imp 撞擊後秒數或 <0, p 飛行進度, t, measure} */
+function drawClose(c, W, H, cx, cy, P, q) {
+  const { S, s, t, imp } = q, jet = S.kind === 'jet', iss = S.kind === 'iss', a = noseAt(S), b = tailN(S) + .75;
+  const X = n => cx + (n - s) * P, top = cy - P * .92, bot = cy + P * .98, x0 = X(a), x1 = X(b);
+  c.drawImage(layer('far' + (H === innerHeight ? '' : 'card'), S.id + cy, W, H, x => backdrop(x, W, H, S, iss ? H * 1.4 : bot + P * .5, 3)), 0, 0, W, H);
+  if (iss) { c.save(); el(c, W / 2, bot + P * 3.9, Math.max(W, 900) * 1.05, P * 3.4, '#7FB7D4'); el(c, W / 2, bot + P * 3.98, Math.max(W, 900) * 1.03, P * 3.4, '#5E9BC0'); for (let i = 0; i < 4; i++) el(c, ((i * 390 - s * P * .06) % (W + 300) + W + 300) % (W + 300) - 150, bot + P * .82 + i % 2 * 30, 100, 17, '#8FC79A'); c.restore(); }
+  else if (jet) { for (let i = 0; i < 9; i++) { const x = ((i * 190 - s * P * .6) % (W + 400) + W + 400) % (W + 400) - 200; el(c, x, bot + P * .55 + rand(i) * 60, 130, 44, '#FFFFFFD9'); } c.fillStyle = '#F4FAFB'; c.fillRect(0, bot + P * .75, W, H); }
+  else if (S.kind === 'coaster') { const ty = cy - P * .78; rr(c, -20, ty - P * .1, W + 40, P * .05, 0, '#8C6FA5'); rr(c, -20, ty + P * .04, W + 40, P * .05, 0, '#8C6FA5'); for (let i = -1; i < W / 44 + 1; i++) { const x = i * 44 - ((s * P) % 44 + 44) % 44; ln(c, [x, ty - P * .07, x + 22, ty + P * .06, x + 44, ty - P * .07], 4, '#8C6FA5'); } }
+  else if (S.road || FREE(S)) { const g = S.road ? bot + P * .2 : cy + P * .62; c.fillStyle = '#8B8F94'; c.fillRect(0, g, W, H); for (let i = -1; i < W / 110 + 1; i++) rr(c, i * 110 - ((s * P) % 110 + 110) % 110, g + P * .42, 62, 9, 3, '#FFF6D8'); }
+  else { c.fillStyle = '#A89C8C'; c.fillRect(0, bot + P * .2, W, H); c.fillStyle = '#7B7167'; c.fillRect(0, bot + P * .24, W, 9); for (let i = -1; i < W / 60 + 1; i++) { const x = i * 60 - ((s * P) % 60 + 60) % 60; c.fillStyle = '#8C7F70'; c.fillRect(x, bot + P * .24 + 9, 34, 12); } }
+  // 車身
+  const lo = Math.max(-60, x0), hi = Math.min(W + 60, x1), mid = (top + bot) / 2, bodyH = bot - top;
+  if (hi > lo && !FREE(S)) {
+    const nose = x0 > -60 - P;
+    if (!jet) for (let i = Math.floor(a); i < b; i++) { const x = X(i + .5); if (x > -80 && x < W + 80 && x > x0 + 40 && x < x1 - 40) { el(c, x, bot + P * .1, P * .15, P * .15, '#4A4440'); el(c, x, bot + P * .1, P * .07, P * .07, '#A9A199'); } }
+    c.save(); c.beginPath();
+    if (nose) { const w = P * (S.blunt ? .25 : 1.5); c.moveTo(x0 + w, top); if (S.blunt) { c.quadraticCurveTo(x0, top, x0, top + 40); c.lineTo(x0, bot); } else c.bezierCurveTo(x0 + w * .3, top + bodyH * .05, x0 - 10, mid + bodyH * .12, x0 + 14, bot - bodyH * (jet ? .3 : .04)), c.quadraticCurveTo(x0 + 50, bot, x0 + w, bot); } else { c.moveTo(lo, top); c.lineTo(lo, bot); }
+    c.lineTo(hi, bot); if (jet && x1 < W + 60) c.lineTo(hi, bot - bodyH * .5); c.lineTo(hi, top); c.closePath(); c.fillStyle = S.body; c.fill(); c.clip();
+    c.fillStyle = S.stripe; c.fillRect(lo - 60, bot - bodyH * .15, hi - lo + 120, bodyH * .07); c.fillStyle = '#00000012'; c.fillRect(lo - 60, bot - bodyH * .06, hi - lo + 120, bodyH * .06); c.fillStyle = '#FFFFFF88'; c.fillRect(lo - 60, top + 8, hi - lo + 120, 8);
+    c.restore();
+    if (jet && x1 < W + 200) { c.beginPath(); c.moveTo(x1 - P * .7, top + 4); c.lineTo(x1 - P * .1, top - P * .9); c.lineTo(x1 + P * .25, top - P * .9); c.lineTo(x1, top + bodyH * .4); c.fillStyle = S.stripe; c.fill(); }
+    if (nose) { // 駕駛艙的兩雙眼睛
+      const nx = x0 + P * (S.blunt ? .34 : .95), ny = top + bodyH * (S.blunt ? .3 : .27); rr(c, nx - P * .2, ny - P * .15, P * .5, P * .32, P * .09, '#4C5560');
+      for (const k of [0, .17]) for (const e of [-.03, .05]) { el(c, nx + P * (k + e), ny, P * .034, P * .044, '#FFF'); el(c, nx + P * (k + e) - 1, ny, P * .012, P * .016, INK); }
+      if (S.blunt) el(c, x0 + 12, bot - bodyH * .28, 11, 16, '#FFE9A8');
+    }
+  }
+  if (iss) for (let i = Math.floor(s - 3); i < s + 4; i++) if (Math.abs(i) <= 1) { const x = X(i); if (i === 0) rr(c, X(-1), mid - P * .1, P * 3, P * .24, 8, '#AEB4C2'); }
+  const near = Math.ceil(W / P / 2) + 1, w = P * .74, h = P * .95;
+  for (let n = Math.round(s) - near; n <= Math.round(s) + near; n++) {
+    const tg = n === q.end && !q.hit && !q.sp, inside = n >= -leadN(S) && n <= Math.floor(b - .55) + 0, x = X(n);
+    let o = n === 0 ? (q.sp ? { ...KID, acc: V.sp[q.sp][4].acc } : KID) : tg && q.o ? q.o : filler(S, n);
+    if (n !== 0 && !tg && !inside) continue;
+    if (iss && n !== 0 && !tg && Math.abs(n) > 2) { if (rand(n, 21) < .62) continue; o = V.iss[['e3', 'e4', 'l3', 'l4'][rand(n, 22) * 4 | 0]][4]; if (o === q.o) continue; }
+    const isBeast = o.k, mood = moodOf(q, n, tg);
+    if (FREE(S) && !iss) {
+      const sp = n === 0 && q.sp ? { ...KID, acc: V.sp[q.sp][4].acc } : o, put = (px, py, ps) => (n && !tg ? extra : being)(c, sp, px, py, ps, t, mood);
+      if (inside) unit(c, S, n, x, cy, P, put); else being(c, o, x, cy + P * .06, P / 185, t, mood);
+      if (n === 0) { const yy = Math.max(94, cy + P * (S.kind === 'coaster' ? .47 : -.72)), lx = Math.abs(x - cx) < P * 1.3 ? Math.max(44, Math.min(W - 44, x)) : x; rr(c, lx - 38, yy - 14, 76, 27, 13, '#E0452F'); tx(c, CONFIG.kid, lx, yy, 17, '#FFF'); }
+      continue;
+    }
+    if (iss) {
+      if (Math.abs(n) <= 1 && !isBeast) { rr(c, x - P * .47, cy - P * .62, P * .94, P * 1.24, 26, S.body); c.fillStyle = S.stripe; c.fillRect(x - P * .47, cy + P * .46, P * .94, 9); el(c, x, cy, P * .4, P * .46, '#A9B0BF'); el(c, x, cy, P * .35, P * .41, '#39406B'); c.save(); c.beginPath(); c.ellipse(x, cy, P * .35, P * .41, 0, 0, TAU); c.clip(); being(c, o, x, cy + P * .03, P / 210, t, mood); c.restore(); }
+      else (n && !tg ? extra : being)(c, o, x, cy + Math.sin(t * 1.4 + n) * 5, P / 190, t, mood);
+      continue;
+    }
+    if (tg && !inside) { if (o.k && o.k !== 'nose') { being(c, o, x, cy + (S.kind === 'jet' ? P * .2 : P * .34), P / 180, t, mood); } continue; }
+    if (x < -P || x > W + P) continue;
+    if (!inside && n !== 0) continue;
+    const R = jet ? w * .46 : 16; rr(c, x - w / 2 - 6, cy - h / 2 - 6, w + 12, h + 12, R + 6, '#D5D9DA'); c.save(); c.beginPath(); c.roundRect(x - w / 2, cy - h / 2, w, h, R); c.fillStyle = n === 0 ? '#FFE9B8' : '#55616C'; c.fill(); c.clip();
+    if (n !== 0) { c.fillStyle = '#6B7883'; c.fillRect(x - w / 2, cy - h / 2, w, h * .3); }
+    rr(c, x - w * .36, cy - h * .24, w * .72, h, 22, S.stripe + (n === 0 ? '66' : '88'));
+    if (imp >= 0 && imp < .9 && (tg || (q.hit && n === 0))) { const k = Math.exp(-imp * 5) * Math.cos(imp * 26) * .32; c.translate(x, cy); c.scale(1 + k, 1 - k); c.translate(-x, -cy); }
+    (n && !tg ? extra : being)(c, o, x + (n ? (rand(n, 4) - .5) * 6 : 0), cy + h * .06 + Math.sin(t * 9 + n) * 1.2, P / 205, t, mood); c.restore();
+    if (n === 0) { const yy = cy - h / 2 - 24; const lx = Math.abs(x - cx) < P * 1.3 ? Math.max(44, Math.min(W - 44, x)) : x; rr(c, lx - 38, yy - 14, 76, 27, 13, '#E0452F'); tx(c, CONFIG.kid, lx, yy, 17, '#FFF'); if (!q.sp && (imp < 0 || !q.hit)) for (const k of [-1, 1]) { const by = cy + h * .47; ln(c, [x + k * w * .33, by + 6, x + k * w * .4 + (s > 0 ? 1 : -1) * w * .15 + Math.sin(t * 7 + k) * 5, by - h * .24], 13, '#F3C9A5'); } }
+  }
+  // 飛行中的便當
+  if (imp < 0) {
+    const p = q.p, e = 1 - (1 - p) ** 2, bx = cx + Math.sin(p * 9) * P * .05 * (1 - p), by = (1 - e) * H * .86 + e * cy, sc = (1.7 - e * 1.2) * P / 180;
+    ln(c, [bx - P * .55 * sc, by + 60 * sc, bx - P * .2, by + 90 * sc], 3, '#FFFFFFAA'); bento(c, bx, by, sc, p * 12.5, false);
+  } else {
+    if (q.o && q.o.k === 'nose') { c.save(); c.translate(cx + P * .1, cy + P * .22); c.scale(P / 170, P / 170); c.rotate(-.2); bento(c, 0, 0, 1, 0, true); c.restore(); }
+    if (imp < .28) { c.globalAlpha = 1 - imp / .28; for (let i = 0; i < 18; i++) { const g = i / 18 * TAU, r = P * (.35 + imp * 2.6); ln(c, [cx + Math.cos(g) * r, cy + Math.sin(g) * r, cx + Math.cos(g) * r * 1.6, cy + Math.sin(g) * r * 1.6], 7, i % 2 ? '#FFF' : '#F2C14E'); } c.globalAlpha = 1; }
+    if (imp < 1.6 && !(q.o && ['pigeon', 'hole'].includes(q.o.k))) { const f = imp; bento(c, cx - f * P * .5, cy + P * .2 - f * P * .9 + f * f * P * 2.4, .5 * P / 180, -f * 9, false); for (let i = 0; i < 16; i++) { const g = rand(i, 2) * TAU, v = P * (.5 + rand(i, 3)); el(c, cx + Math.cos(g) * v * f, cy + Math.sin(g) * v * f + f * f * P * 1.6, 5, 3, ['#FFFDF6', '#F2A22C', '#6E9F4B'][i % 3], g); } }
+    if (q.hit) for (let i = 0; i < 12; i++) { const r = (t * .4 + rand(i)) % 1, x = cx + (rand(i, 6) - .5) * P * 1.9; c.globalAlpha = 1 - r; heart(c, x, cy + P * .4 - r * P * 1.4, 9 + rand(i, 8) * 9, ['#E0452F', '#F2C14E', '#EE8F7E'][i % 3]); c.globalAlpha = 1; }
+    if (!q.hit && q.o && q.end && Math.abs(q.end) < 3 && imp > .7) { // 量尺
+      const kx = X(0), e = Math.min(1, (imp - .7) / .5), yy = cy + P * .62, ex = cx + (kx - cx) * e; ln(c, [cx, yy, ex, yy], 13, '#F2C14E'); for (let i = 0; i < Math.abs(ex - cx); i += 9) { const x = cx + Math.sign(kx - cx) * i; ln(c, [x, yy - 6, x, yy - (i % 45 ? 1 : -3)], 1.4, INK); }
+    }
+  }
+}
+const heart = (c, x, y, r, f) => { c.beginPath(); c.moveTo(x, y + r); c.bezierCurveTo(x - r * 1.7, y - r * .3, x - r * .7, y - r * 1.2, x, y - r * .35); c.bezierCurveTo(x + r * .7, y - r * 1.2, x + r * 1.7, y - r * .3, x, y + r); c.fillStyle = f; c.fill(); };
+function moodOf(q, n, tg) {
+  if (n === 0) { if (q.sp) return { mood: q.sp === 's2' && q.imp < 0 ? 'sleep' : q.imp >= 0 && q.imp < .5 ? 'shock' : 'sad0', mess: q.imp >= 0 }; if (q.imp < 0) return { mood: 'hungry' }; return q.hit ? { mood: q.imp < .35 ? 'shock' : 'joy', mess: q.dt === undefined || Math.abs(q.dt) > 6 } : { mood: q.imp < .5 ? 'shock' : 'sad' }; }
+  if (tg && q.imp >= 0) { const o = q.o; if (o.sleep) return { mood: 'sleep', mess: 1 }; return { mood: q.imp < 1 ? 'shock' : 'chew', mess: 1 }; }
+  return {};
+}
+const HAIRS = ['short', 'bowl', 'side', 'long', 'bald', 'messy', 'bun', 'perm'], HC = ['#2E2A2A', '#5A3A2E', '#8C5A34', '#CFCAC4', '#3A2E2B'], SH = ['#7DA7C4', '#C5B6D6', '#8FB08A', '#D9B48F', '#E79BA5', '#8A93A8'];
+const FILL = {};
+function filler(S, n) {
+  const v = V[S.id], k = { '-1': 'e1', '-2': 'e2', 1: 'l1', 2: 'l2' }[n]; if (k) return v[k][4];
+  n = (n % 9 + 9) % 9; return FILL[n] ||= { hair: HAIRS[rand(n, 11) * 8 | 0], hc: HC[rand(n, 12) * 5 | 0], shirt: SH[rand(n, 13) * 6 | 0], acc: rand(n, 14) > .7 ? ['glasses'] : [], sleep: rand(n, 15) > .8 };
+}
+/* 最後一關：他回家了 */
+function drawHome(c, W, H, cx, cy, P, q) {
+  const t = q.t, fl = cy + P * .62, s = P / 175, gx = cx - P * .82, kx = cx + P * .78;
+  c.fillStyle = '#F7E6C6'; c.fillRect(0, 0, W, H); for (let x = 0; x < W; x += 44) { c.fillStyle = '#F2DDB6'; c.fillRect(x, 0, 20, H); }
+  rr(c, cx - P * .5, cy - P * 1.25, P, P * .72, 10, '#A8703F'); rr(c, cx - P * .45, cy - P * 1.2, P * .9, P * .62, 6, '#5F6FA0'); el(c, cx + P * .22, cy - P * 1.02, P * .08, P * .08, '#FFF3C8'); for (let i = 0; i < 6; i++) rr(c, cx - P * .43 + i * P * .145, cy - P * (.72 + rand(i) * .12), P * .12, P * (.13 + rand(i) * .12), 2, '#3D4A75'); rr(c, cx - P * .5, cy - P * .58, P, P * .07, 4, '#A8703F'); rr(c, cx - 4, cy - P * 1.22, 8, P * .66, 0, '#A8703F');
+  ln(c, [cx, 0, cx, cy - P * 1.02], 3, '#7B5A3C'); c.fillStyle = '#E0704A'; c.beginPath(); c.moveTo(cx - 14, cy - P * 1.08); c.lineTo(cx + 14, cy - P * 1.08); c.lineTo(cx + P * .26, cy - P * .84); c.lineTo(cx - P * .26, cy - P * .84); c.fill(); el(c, cx, cy - P * .8, P * .3, P * .12, '#FFF3C855');
+  const done = q.imp >= 0;
+  being(c, GRANNY, gx, cy + P * .02, s * 1.02, t, { mood: done && q.imp > .4 ? 'shock' : 'joy' });
+  being(c, KID, kx, cy + P * .02 + (done ? 0 : Math.sin(t * 2) * 2), s * 1.02, t, { mood: done ? 'joy' : 'calm' });
+  rr(c, cx - P * 1.5, fl, P * 3, P * .16, 12, '#B97A45'); c.fillStyle = '#9A6236'; c.fillRect(cx - P * 1.3, fl + P * .16, P * 2.6, H);
+  el(c, cx + P * .2, fl - 2, P * .15, P * .035, '#FFF'); el(c, cx + P * .2, fl - 7, P * .1, P * .025, '#8CBD62');
+  const e = done ? 1 : (q.p || 0), bx = gx + P * .32 + e * (kx - gx - P * .62), by = fl - P * .13;
+  bento(c, bx, by, s * .72, 0, done); ln(c, [gx + P * .18, fl + 4, bx - P * .24, by + 10], 17 * s, '#F0C29E');
+  if (done) { ln(c, [kx - P * .2, fl + 6, kx - P * .28, fl - P * .36], 17 * s, '#F3C9A5'); el(c, kx - P * .28, fl - P * .42, 16 * s, 18 * s, '#F3C9A5'); for (const k of [-10, -3, 4, 11]) ln(c, [kx - P * .28 + k * s, fl - P * .46, kx - P * .28 + k * 1.3 * s, fl - P * .58], 6.5 * s, '#F3C9A5'); }
+}
+
+/* ===== 聲音：Web Audio 合成＋手機內建語音唸廣播 ===== */
+const Snd = {
+  ac: null, on: true, train: null,
+  init() { if (!this.ac) { try { this.ac = new (window.AudioContext || window.webkitAudioContext)(); const n = this.ac.sampleRate * 2, b = this.ac.createBuffer(1, n, this.ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; this.buf = b; } catch (e) { return; } try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { } } if (this.ac.state !== 'running') this.ac.resume().catch(() => { }); },
+  tone(f, at, len, type = 'sine', v = .2, f2) { if (!this.on || !this.ac) return; const t = this.ac.currentTime + at, o = this.ac.createOscillator(), g = this.ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + len); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(this.ac.destination); o.start(t); o.stop(t + len + .05); },
+  noise(at, len, f, v = .3, q = 1, f2) { if (!this.on || !this.ac) return null; const t = this.ac.currentTime + at, s = this.ac.createBufferSource(), b = this.ac.createBiquadFilter(), g = this.ac.createGain(); s.buffer = this.buf; s.loop = true; b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (f2) b.frequency.exponentialRampToValueAtTime(f2, t + len); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + Math.min(.15, len * .3)); g.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(b).connect(g).connect(this.ac.destination); s.start(t); s.stop(t + len + .05); return g; },
+  chime() { [659, 523, 587, 392].forEach((f, i) => this.tone(f, i * .19, .5, 'sine', .13)); },
+  pass(lead, tail) { this.train = this.noise(Math.max(0, lead), tail, 900, .55, .6, 260); },
+  vehicle(S, lead, len) {
+    lead = Math.max(0, lead);
+    if (S.kind === 'bike') { for (const i of [0, .13, .5, .63]) this.tone(2100, lead + i, .22, 'sine', .12); return; }
+    if (S.kind === 'car') { this.train = this.noise(lead, len, 240, .5, 1, 150); this.tone(440, lead + .1, .16, 'square', .05); this.tone(440, lead + .32, .3, 'square', .05); return; }
+    if (S.kind === 'coaster') { this.train = this.noise(lead, len, 700, .4, .8, 300); this.tone(620, lead, len * .6, 'sawtooth', .05, 1150); this.tone(1150, lead + len * .6, len * .5, 'sawtooth', .05, 500); return; }
+    this.pass(lead, len);
+  },
+  cut() { if (this.train && this.ac) { const t = this.ac.currentTime; this.train.gain.cancelScheduledValues(t); this.train.gain.setValueAtTime(.12, t); this.train.gain.exponentialRampToValueAtTime(.0001, t + .25); this.train = null; } },
+  toss() { this.noise(0, .35, 500, .4, 1.2, 2600); this.tone(180, .1, 1.1, 'sine', .22, 60); },
+  tick(k) { this.tone(700 + k * 300, 0, .05, 'triangle', .13); },
+  beat() { this.tone(68, 0, .16, 'sine', .5, 44); this.tone(60, .2, .18, 'sine', .35, 40); },
+  splat() { this.noise(0, .28, 700, .9, .5, 160); this.tone(140, 0, .25, 'square', .16, 50); this.noise(.25, .2, 1500, .2, 2, 400); },
+  chew() { for (let i = 0; i < 4; i++) this.noise(1.1 + i * .34, .1, 1100, .16, 3, 500); },
+  sad() { [392, 370, 349, 294].forEach((f, i) => this.tone(f, .5 + i * .26, i === 3 ? .8 : .28, 'triangle', .16)); },
+  win() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone(f, .3 + i * .11, i === 5 ? .7 : .2, 'triangle', .2)); },
+  run() { for (let i = 0; i < 14; i++) this.noise(i * .07, .05, 380, .5, 2); this.noise(.5, .9, 400, .5, .8, 3000); },
+  say(s) { try { speechSynthesis.cancel(); if (!this.on) return; const v = speechSynthesis.getVoices().find(v => /^zh[-_]TW/i.test(v.lang)); if (!v) return; const u = new SpeechSynthesisUtterance(s); u.voice = v; u.lang = v.lang; u.rate = 1.02; speechSynthesis.speak(u); } catch (e) { } },
+  hush() { try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) { } },
+};
+
+/* ===== 遊戲流程 ===== */
+const $ = i => document.getElementById(i), cv = $('cv'), ctx = cv.getContext('2d', { alpha: false });
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const KEY = 'hsr_bento_v2';
+let save = { seen: {}, stage: 0, used: 0, fails: 0, top: 0, best: 0 };
+try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { }
+if (!localStorageGet(KEY)) try { // 從舊的 4 關版搬苦主圖鑑和點擊校正過來，進度重新開始
+  const o = JSON.parse(localStorageGet('hsr_bento_v1') || 'null'); if (o) { save.seen = o.seen || {}; save.taps = o.taps; }
+} catch (e) { }
+function localStorageGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } };
+let W = 0, H = 0, G = { phase: 'home', t0: 0 }, practice = -1;
+const HOME = STAGES.length, stageI = () => practice >= 0 ? practice : save.stage;
+const cur = () => STAGES[Math.min(stageI(), HOME - 1)];
+const TOTAL = Object.values(V).reduce((n, v) => n + Object.keys(v).length, 0) + 1;
+
+function resize() { W = innerWidth; H = innerHeight; const d = DPR; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+addEventListener('resize', resize); resize();
+const closeBox = () => W >= 900 ? { cx: (W - 430) / 2, cy: H * .46, P: Math.min(300, H * .33, (W - 430) * .4) } : { cx: W / 2, cy: H * .275, P: Math.min(W * .46, H * .205) };
+
+/* ---- 計算便當落在誰那裡 ---- */
+function judge(S, dt, fails) {
+  const k = (CONFIG.mercy.find(m => fails >= m[0]) || [0, 1])[1], pitch = S.tol * 2, dist = Math.abs(dt) / 1000 * S.kmh / 3.6;
+  if (Math.abs(dt) <= S.tol * k) return { hit: true, end: Math.max(-.22, Math.min(.22, dt / pitch * .4)), dt, dist };
+  const n = Math.sign(dt) * Math.max(1, Math.round(Math.abs(dt) / pitch)), L = leadN(S), T = tailN(S), e = n < 0, m = Math.abs(n);
+  let slot, end = n;
+  if (e && m > L) { slot = 'ex'; end = FREE(S) ? -L - 2 : noseAt(S) + (S.blunt ? .15 : .5); }
+  else if (!e && m > T) { slot = 'lx'; end = T + 2; }
+  else slot = (e ? 'e' : 'l') + (m < 3 ? m : m < 6 ? 3 : 4);
+  const far = S.kind === 'iss' ? { ex: 384400e3, lx: 42700e3 }[slot] || 0 : 0; // 月亮的距離、繞地球一圈
+  return { hit: false, slot, end, dt, dist: dist + far, data: V[S.id][slot], o: V[S.id][slot][4] };
+}
+const fmtD = m => m < 1 ? [(m * 100).toFixed(1), '公分'] : m < 1000 ? [m.toFixed(2), '公尺'] : m < 1e6 ? [(m / 1000).toFixed(2), '公里'] : [(m / 1000).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), '公里'];
+
+/* ---- 階段切換 ---- */
+const show = (id, on) => { $(id).classList.toggle('on', on); if (id === 'home') document.body.classList.toggle('home', on); };
+function hud() {
+  document.body.classList.toggle('fin', stageI() >= HOME && G.phase !== 'home'); document.body.classList.toggle('space', cur().kind === 'iss' && stageI() < HOME);
+  $('line').innerHTML = STAGES.map((s, i) => `<i class="${i < stageI() ? 'done' : i === stageI() ? 'now' : ''}"><s>${i + 1}/${HOME}</s>${s.name}</i>`).join('') + `<i class="${stageI() >= HOME ? 'now' : ''}">${save.top >= HOME ? '回家' : '？'}</i>`;
+  $('count').textContent = practice >= 0 ? '練習，不計便當' : save.used ? `已用掉 ${save.used} 個便當` : '';
+  $('book').textContent = `苦主 ${Object.keys(save.seen).length}/${TOTAL}`;
+}
+function goHome() {
+  document.activeElement?.blur(); practice = -1; G = { phase: 'home', t0: performance.now() }; Snd.hush(); show('home', true); show('sheet', false); show('cap', false); hud();
+  $('start').textContent = save.stage || save.used ? '繼續遞便當' : '開始遞便當'; $('again').hidden = !(save.stage || save.used);
+  $('stops').innerHTML = save.top ? '<span>練習：</span>' + STAGES.slice(0, Math.min(HOME, save.top + 1)).map((s, i) => `<button data-p="${i}">${s.name}</button>`).join('') : '';
+  $('best').textContent = save.best ? `最佳紀錄：${save.best} 個便當餵飽${CONFIG.kid}` : '';
+}
+function caption(a, b) { $('cap').innerHTML = `<b></b><span></span>`; $('cap').firstChild.textContent = a; $('cap').lastChild.textContent = b; show('cap', true); }
+function begin(first) {
+  show('home', false); show('sheet', false); show('tele', false); Snd.hush(); hud();
+  const now = performance.now();
+  if (stageI() >= HOME) { G = { phase: 'fin', t0: now }; hud(); caption(`時速 0 公里`, `${CONFIG.kid}回家吃飯了。點一下，把便當遞給他。`); return; }
+  const S = cur(), merc = practice < 0 && CONFIG.mercy.some(m => save.fails === m[0]), r = Math.random();
+  // 隨機事件：公車以後才會出現，每關第一次不會遇到，也不和「車窗」「嘴巴」的機關重疊
+  const ev = !first && !S.gate && stageI() >= 2, phone = ev && r < CONFIG.phone, decoy = ev && !phone && r < CONFIG.phone + CONFIG.decoy ? 420 + Math.random() * 200 : 0;
+  if (first) caption(S.intro[0].replace('阿明', CONFIG.kid), S.intro[1]);
+  else if (merc) caption(`${CONFIG.kid}把嘴巴張大了一點`, '判定偷偷變寬了，不要說出去。');
+  else if (phone) caption(`${CONFIG.kid}低頭在滑手機`, '等他抬頭再丟。');
+  else if (decoy) caption(`有人長得很像${CONFIG.kid}`, '他也餓了，而且排在前面。');
+  else caption(`時速 ${S.kmh.toLocaleString()} 公里`, S.tip || `紅圈和${CONFIG.kid}重疊時，點一下`);
+  // v＝遊戲時鐘，掉格時會跟著畫面一起慢下來
+  G = { phase: 'live', t0: now, S, first, v: now, seen: now, warm: 0, phone, decoy, pass: 0 }; if (first) Snd.chime();
+  approach(first ? 2300 : merc || phone || decoy ? 1500 : 700, first ? [S.tip || `紅圈和${CONFIG.kid}重疊時，點一下`, `時速 ${S.kmh.toLocaleString()} 公里`] : null);
+}
+/* 安排一次通過。closed＝這次車窗沒開（或沒張嘴、沒抬頭），要忍住等下一次 */
+function approach(wait, cap) {
+  const S = G.S, T = S.t[0] + Math.random() * (S.t[1] - S.t[0]), m = {};
+  if (S.jerky) { m.a = .065; m.phi = (Math.random() - .5) * 3.6; if (Math.random() < .6) { m.r0 = T * .32; m.hold = 500 + Math.random() * 450; } }
+  G.T = T; G.m = m; G.span = T + (m.hold || 0); G.arr = G.v + wait + G.span; G.closed = (S.gate || G.phone) && Math.random() < [.5, .35, 0][G.pass];
+  const g = G, arr = G.arr; clearTimeout(begin.q);
+  begin.q = setTimeout(() => { if (G !== g || G.phase !== 'live' || G.arr !== arr) return; if (cap) caption(...cap); Snd.vehicle(S, (arr - G.v - S.lead) / 1000, (S.lead + S.tail) / 1000 + .3); }, Math.max(0, wait + G.span - S.lead - 400));
+}
+/* 每支手機的顯示延遲不同：用最近幾次點擊的中位數，自動修正「總是固定偏早或偏晚」的誤差 */
+function lag() { const a = [...(save.taps || [])].sort((x, y) => x - y); return a.length < 3 ? CONFIG.latency : Math.max(0, Math.min(75, CONFIG.latency + (a[a.length >> 1] - CONFIG.latency) * .7)); }
+function throwAt(dt) {
+  const S = G.S; let j = judge(S, dt, practice < 0 ? save.fails : 0); clearTimeout(begin.q);
+  if (j.hit && G.closed) { const sp = G.phone ? 's2' : S.gate === 'glass' ? 's1' : 's4'; j = { hit: false, sp, slot: sp, end: 0, dt, dist: { s1: .004, s2: .008, s4: .012 }[sp], data: V.sp[sp], o: V.sp[sp][4] }; }
+  else if (G.decoy && Math.abs(dt + G.decoy) <= S.tol * 1.3) j = { ...j, hit: false, slot: 's3', end: Math.max(-leadN(S), -Math.round(G.decoy / S.tol / 2)), data: V.sp.s3, o: V.sp.s3[4] };
+  if (practice < 0) { save.used++; } store(); hud();
+  const travel = j.slot === 'ex' ? 5 : 9.5;
+  G = { phase: 'close', t0: performance.now(), S, j, travel, dur: calm ? 1200 : 3300, seed: Math.random(), last: 99 };
+  show('cap', false); Snd.cut(); Snd.toss();
+}
+function settle() {
+  const { j, S } = G; G.phase = 'result'; G.imp = performance.now(); show('tele', false); Snd.splat();
+  let d;
+  if (j.hit) { d = ['', Math.abs(j.dt) <= 5 ? '正中嘴巴，一粒米都沒掉' : '餵到了！', HITS[S.id][0], HITS[S.id][1]]; if (practice < 0) { save.stage++; save.fails = 0; save.top = Math.max(save.top, save.stage); } Snd.win(); }
+  else { d = j.data; if (practice < 0) save.fails++; const id = (j.slot[0] === 's' ? 'sp' : S.id) + j.slot; j.fresh = !save.seen[id]; save.seen[id] = 1; Snd.sad(); Snd.chew(); }
+  store(); clearTimeout(settle.q); settle.q = setTimeout(() => { if (G.phase === 'result' && G.j === j) sheet(d, j, S); }, calm ? 300 : 1000);
+}
+function sheet(d, j, S) {
+  G.d = d; const [n, u] = fmtD(j.dist);
+  $('num').innerHTML = j.run ? '301<small>公里／時</small>' : `${n}<small>${u}</small>`;
+  $('off').textContent = j.run ? '阿嬤目測速度' : j.hit ? `離正中央。${j.dt < 0 ? '早' : '晚'}了 ${(Math.abs(j.dt) / 1000).toFixed(3)} 秒` : j.sp ? `離${CONFIG.kid}的嘴，${d[5]}` : `離${CONFIG.kid}的嘴。${j.dt < 0 ? '早' : '晚'}了 ${(Math.abs(j.dt) / 1000).toFixed(3)} 秒`;
+  $('who').innerHTML = ''; if (d[0] && !j.run) { $('who').textContent = `便當由「${d[0]}」收下`; if (j.fresh) { const b = document.createElement('em'); b.textContent = '新苦主'; $('who').append(b); } }
+  $('ttl').textContent = d[1]; $('msg').textContent = d[2].replaceAll('阿明', CONFIG.kid); $('pa').textContent = d[3].replaceAll('阿明', CONFIG.kid); $('paw').textContent = S.who;
+  $('next').textContent = j.hit ? (practice >= 0 ? '再來一次' : save.stage >= HOME ? `${CONFIG.kid}回家了` : `下一班：${STAGES[save.stage].name}`) : '再煮一個';
+  show('sheet', true); $('sheet').scrollTop = 0; hud(); Snd.say(d[3]);
+}
+function finale() {
+  G = { phase: 'finmove', t0: performance.now() }; Snd.beat(); show('cap', false);
+}
+function finaleEnd() {
+  const n = save.used, r = RANKS.find(r => n <= r[0]); if (!save.best || n < save.best) save.best = n; store();
+  G = { phase: 'finres', imp: performance.now(), n, r }; Snd.sad();
+  setTimeout(() => { if (G.phase !== 'finres') return; G.d = ['', '阿嬤，我在車上吃過了', '', `全程共用掉 ${n} 個便當。`];
+    $('num').innerHTML = `${n}<small>個便當</small>`; $('off').textContent = `從腳踏車餵到外太空`; $('who').textContent = `稱號：${r[1]}`; $('ttl').textContent = '阿嬤，我在車上吃過了'; $('msg').textContent = '⋯⋯好啦，再吃一個。'; $('paw').textContent = '結算'; $('pa').textContent = `${r[2]}。`; $('next').textContent = '從頭再餵一次'; show('sheet', true); hud(); Snd.say('阿嬤，我在車上吃過了。'); }, 1300);
+}
+function next() {
+  if (G.phase === 'finres') { save.stage = save.used = save.fails = 0; store(); return begin(true); }
+  if (G.phase !== 'result') return; begin(practice < 0 && G.j.hit);
+}
+
+/* ---- 輸入 ---- */
+function press(e) {
+  Snd.init(); const now = performance.now(), ts = e.timeStamp && Math.abs(now - e.timeStamp) < 200 ? e.timeStamp : now;
+  if (G.phase === 'live') { const v = G.v + Math.max(-50, Math.min(50, ts - G.seen)); if (v < G.arr - G.span - 120) return; const raw = v - G.arr; const dt = raw - lag(); if (Math.abs(raw) < 160) save.taps = [...(save.taps || []), Math.round(raw)].slice(-9); throwAt(dt); }
+  else if (G.phase === 'close' && now - G.t0 > 500) G.t0 = Math.min(G.t0, now - G.dur + 350);
+  else if (G.phase === 'fin' && now - G.t0 > 700) finale();
+}
+cv.addEventListener('pointerdown', press); cv.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { const m = document.querySelector('dialog[open]'); if (m) return; }
+  if (e.repeat || (e.key !== ' ' && e.key !== 'Enter') || document.querySelector('dialog[open]')) return;
+  if (document.activeElement?.closest('button') && !['live', 'close', 'fin'].includes(G.phase)) return;
+  e.preventDefault(); if (G.phase === 'home') { Snd.init(); begin(true); } else if (['result', 'finres'].includes(G.phase)) { if ($('sheet').classList.contains('on')) next(); } else press(e);
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) { Snd.hush(); Snd.cut(); } else if (G.phase === 'live') begin(false); });
+
+/* ---- 每一格畫面 ---- */
+function closeQ(now) {
+  const { j, S } = G, p = G.phase === 'close' ? Math.min(1, (now - G.t0) / G.dur) : 1;
+  return { S, s: j.end - G.travel * (1 - p) ** 3, end: j.end, hit: j.hit, o: j.o, dt: j.dt, sp: j.sp, p, imp: G.phase === 'result' ? (now - G.imp) / 1000 : -1, t: now / 1000 };
+}
+const TELE = [['便當離手', '現實中只過了 0.3 秒'], ['橡皮筋：撐住了', '白飯完整度 100%'], ['附近旅客：毫不知情', '便當轉速：每分鐘 600 轉']];
+function frame(now) {
+  requestAnimationFrame(frame); perf(now); const t = now / 1000; ctx.save();
+  if (G.phase === 'home') { const S = STAGES.find(s => s.id === 'hsr'), cyc = 5200, arr = Math.floor(now / cyc) * cyc + 2600; drawPlay(ctx, W, H, S, { t, now, arr, T: 1500, phase: 'home', up: .75 }); }
+  else if (G.phase === 'live') {
+    G.v += Math.min(50, Math.max(0, now - G.seen)); G.seen = Math.max(G.seen, now);
+    const S = G.S, d = G.v - G.arr;
+    if (G.warm < 12) { // 趁列車還沒來，先把等一下要用的圖層都畫過一次（會被下面的正式畫面蓋住）
+      const k = G.warm++, b = closeBox();
+      if (k < 5) drawPlay(ctx, W, H, S, { t, now: k * 45 + 1, arr: k ? k * 45 : 1e6, T: G.T, phase: 'live', up: 1, warm: 1 });
+      else drawClose(ctx, W, H, b.cx, b.cy, b.P, { S, s: [0, 4, 7, 10, 13, -5, -8][k - 5], end: 999, hit: false, imp: -1, p: 0, t });
+    }
+    drawPlay(ctx, W, H, S, { t, now: G.v, arr: G.arr, T: G.T, m: G.m, closed: G.closed, phone: G.phone, decoy: G.decoy, phase: 'live', up: Math.min(1, Math.max(0, (now - G.t0) / 400)) });
+    if (d > S.tail + 550 && G.closed) { G.pass++; caption('忍得好', G.phone ? '他滑過頭，又坐回來了。' : S.again + '。'); approach(1000, [G.phone ? '等他抬頭再丟' : S.tip, `時速 ${S.kmh.toLocaleString()} 公里`]); }
+    else if (d > S.tail + 550) { G = { phase: 'run', S, t0: now }; if (practice < 0) save.used++; store(); show('cap', false); Snd.run(); }
+  } else if (G.phase === 'run' || G.j?.run) {
+    const L = layout(W, H), q = (now - G.t0) / 1000, k = Math.max(0, q - .45); drawPlay(ctx, W, H, G.S, { t, now, arr: 0, T: 1, phase: 'home', up: 0, hide: true, run: k });
+    if (G.phase === 'run' && q > 1.7) { const j = { run: true, dt: 0, dist: 0, fresh: !save.seen.run }; save.seen.run = 1; if (practice < 0) save.fails++; store(); G.phase = 'result'; G.j = j; sheet(RUN, j, G.S); }
+  } else if (G.phase === 'close' || G.phase === 'result') {
+    const b = closeBox(), q = closeQ(now); if (q.imp >= 0 && q.imp < .3 && !calm) ctx.translate((Math.random() - .5) * 22, (Math.random() - .5) * 22);
+    drawClose(ctx, W, H, b.cx, b.cy, b.P, q);
+    if (G.phase === 'close') {
+      const k = Math.round(q.s); if (k !== G.last) { G.last = k; Snd.tick(q.p); if (q.p > .7) Snd.beat(); }
+      const i = Math.min(2, q.p * 3 | 0); if (G.tele !== i) { G.tele = i; $('tele').innerHTML = `<b>${TELE[i][0]}</b><span>${TELE[i][1]}</span>`; show('tele', true); }
+      if (q.p >= 1) settle();
+    }
+  } else { const b = closeBox(), p = G.phase === 'finmove' ? Math.min(1, (now - G.t0) / 2200) : 0; drawHome(ctx, W, H, b.cx, b.cy, b.P, { t, p: 1 - (1 - p) ** 2, imp: G.phase === 'finres' ? (now - G.imp) / 1000 : -1 }); if (p >= 1) finaleEnd(); }
+  ctx.restore();
+}
+
+/* ---- 順暢度紀錄：只存在自己的手機，方便截圖回報 ---- */
+const LOG = []; let P0 = { ph: '', last: 0 }, tune = 0;
+function perf(now) {
+  const ph = G.phase, gap = now - P0.last; P0.last = now;
+  if (ph !== P0.ph || (P0.g && P0.ph === 'live' && P0.g !== G)) { endPerf(); P0 = { ph, last: now, a: [], w: 0, at: 0, t0: now, S: G.S, g: G }; return; }
+  if (!P0.a || gap > 1000) return; P0.a.push(gap);
+  if (gap > P0.w) { P0.w = gap; P0.at = ph === 'live' ? (G.v - G.arr) / 1000 : (now - P0.t0) / 1000; }
+}
+function endPerf() {
+  const { ph, a, S, w, at } = P0; if (!a || a.length < 20 || !S || !['live', 'close', 'result'].includes(ph)) return;
+  const b = [...a].sort((x, y) => x - y), mid = b[b.length >> 1], bad = a.filter(x => x > Math.max(25, mid * 1.6)).length;
+  LOG.push({ s: S.name, ph: { live: '等車', close: '慢動作', result: '揭曉' }[ph], fps: Math.round(1000 / mid), bad, n: a.length, w: Math.round(w), at: at.toFixed(1) }); if (LOG.length > 12) LOG.shift();
+  if (ph !== 'result' && bad / a.length > .08 && ++tune >= 2 && DPR > 1.25) { DPR = Math.max(1.25, DPR - .5); tune = 0; fontV++; resize(); } // 一直不順就自動降低畫質
+}
+function report() {
+  $('rep').textContent = LOG.length ? LOG.map(l => `${l.s} ${l.ph}：每秒 ${l.fps} 格，卡 ${l.bad}/${l.n} 次，最久 ${l.w} 毫秒（${l.at} 秒）`).join('\n') : '還沒有紀錄，先玩幾局再回來看。';
+  const ua = navigator.userAgent, os = (ua.match(/OS (\d+[_.]\d+)/) || ua.match(/Android [\d.]+/) || [''])[0].replace('_', '.');
+  $('dev').textContent = `v2.0｜${os || navigator.platform}｜螢幕 ${screen.width}×${screen.height}｜畫質 ${DPR}｜校正 ${Math.round(lag())} 毫秒`; $('dperf').showModal();
+}
+$('perf').onclick = report;
+
+/* ---- 圖鑑與分享 ---- */
+function book() {
+  const g = $('grid'); g.innerHTML = ''; const all = STAGES.flatMap(S => Object.entries(V[S.id]).map(([k, v]) => [S.id + k, v, S])); for (const [k, v] of Object.entries(V.sp)) all.push(['sp' + k, v, { name: '特殊狀況' }]); all.push(['run', ['全力衝刺的阿嬤', ...RUN.slice(1)], { name: '隱藏' }]);
+  for (const [id, v, S] of all) {
+    const ok = save.seen[id], d = document.createElement('div'), c = document.createElement('canvas'); c.width = c.height = 150; const x = c.getContext('2d');
+    el(x, 75, 75, 73, 73, ok ? '#CFE8EA' : '#EDE7DC'); x.beginPath(); x.arc(75, 75, 73, 0, TAU); x.clip();
+    if (ok) { if (v[4].k === 'nose') { rr(x, 20, 40, 160, 90, 40, S.body); food(x, 62, 84, .8); } else being(x, v[4], 75, 74, .9, 1, { mood: v[4].sleep ? 'sleep' : 'chew', mess: 1 }); } else tx(x, '？', 75, 78, 60, '#B9AE9F');
+    const b = document.createElement('b'), s = document.createElement('span'); b.textContent = ok ? v[0] : '？？？'; s.textContent = ok ? v[1] : S.name; d.append(c, b, s); g.append(d);
+  }
+  $('bookn').textContent = `已波及 ${Object.keys(save.seen).length} 位，共 ${TOTAL} 位`; $('dbook').showModal();
+}
+function shareText() {
+  const u = location.protocol === 'https:' && /github\.io$/.test(location.hostname) ? '\n' + location.href.split(/[?#]/)[0] + '?openExternalBrowser=1' : '';
+  if (G.phase === 'finres') return `【高鐵遞便當】我用了 ${G.n} 個便當，從腳踏車一路餵到外太空，終於餵飽${CONFIG.kid}。\n稱號：${G.r[1]}\n結果他說：「阿嬤，我在車上吃過了。」${u}`;
+  const { j, d, S } = G; if (j.run) return `【高鐵遞便當】我忘了遞便當，阿嬤自己用時速 301 公里追上${S.name}。便當忘在原地。${u}`;
+  const [n, x] = fmtD(j.dist); return j.hit ? `【高鐵遞便當】我把便當塞進時速 ${S.kmh.toLocaleString()} 公里的${S.name}，誤差只有 ${n} ${x}。${u}` : `【高鐵遞便當】我把便當餵給「${d[0]}」，離${CONFIG.kid}的嘴 ${n} ${x}。\n${S.who}：「${d[3]}」${u}`;
+}
+function wrap(c, s, x, y, w, lh) { let l = ''; for (const ch of s) { if (c.measureText(l + ch).width > w && l && !'，。、！？」）'.includes(ch)) { c.fillText(l, x, y); l = ch; y += lh; } else l += ch; } c.fillText(l, x, y); return y; }
+function card() {
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d'), now = performance.now(), fin = G.phase === 'finres';
+  x.save(); x.beginPath(); x.rect(0, 0, 1080, 790); x.clip();
+  if (fin) drawHome(x, 1080, 790, 540, 470, 330, { t: 1, p: 1, imp: 3 }); else if (G.j.run) drawPlay(x, 1080, 790, G.S, { t: 1, now: 0, arr: 0, T: 1, phase: 'home', up: 0, hide: true, run: .12 }); else drawClose(x, 1080, 790, 540, 400, 370, { ...closeQ(now), t: 1.13, imp: 2.4 });
+  x.restore(); x.fillStyle = '#FFFBF2'; x.fillRect(0, 790, 1080, 560); x.fillStyle = '#E0452F'; x.fillRect(0, 790, 1080, 12);
+  const j = G.j, S = G.S, [n, u] = fin ? [G.n, '個便當'] : j.run ? ['301', '公里／時'] : fmtD(j.dist);
+  tx(x, String(n), 70, 895, 130, '#C93A26', 'left'); const w = x.measureText(String(n)).width; tx(x, u, 90 + w, 918, 50, '#C93A26', 'left');
+  tx(x, fin ? `稱號：${G.r[1]}` : j.run ? '阿嬤目測速度' : j.hit ? `離正中央，餵到${CONFIG.kid}了` : `離${CONFIG.kid}的嘴，便當由「${G.d[0]}」收下`, 70, 1000, 38, '#6E5E58', 'left');
+  x.font = `400 70px ${FONT}`; x.fillStyle = INK; const y = wrap(x, G.d[1], 70, 1088, 940, 80);
+  x.font = `400 36px ${FONT}`; x.fillStyle = '#6E5E58'; wrap(x, fin ? G.r[2] : `${S.who}：「${G.d[3]}」`, 70, y + 78, 940, 48);
+  tx(x, '高鐵遞便當', 1010, 1300, 40, '#C93A26', 'right'); return c;
+}
+let blob = null;
+function share() { const c = card(); $('pic').src = c.toDataURL('image/jpeg', .9); c.toBlob(b => { blob = b; let ok = false; try { ok = navigator.canShare && navigator.canShare({ files: [new File([b], 'bento.jpg', { type: 'image/jpeg' })] }) && self === top; } catch (e) { } $('send').hidden = !ok; }, 'image/jpeg', .9); $('copy').textContent = '複製戰績文字'; $('dshare').showModal(); }
+$('send').onclick = () => navigator.share({ files: [new File([blob], 'bento.jpg', { type: 'image/jpeg' })], text: shareText() }).catch(() => { });
+$('copy').onclick = async () => { let ok = false; try { await navigator.clipboard.writeText(shareText()); ok = true; } catch (e) { const a = document.createElement('textarea'); a.value = shareText(); a.style.cssText = 'position:fixed;top:0;opacity:0'; $('dshare').append(a); a.select(); try { ok = document.execCommand('copy'); } catch (_) { } a.remove(); } $('copy').textContent = ok ? '已複製' : '無法複製，請長按圖片'; };
+$('start').onclick = () => { Snd.init(); practice = -1; begin(true); };
+$('again').onclick = () => { Snd.init(); practice = -1; save.stage = save.used = save.fails = 0; store(); begin(true); };
+$('stops').onclick = e => { const p = e.target.dataset.p; if (p !== undefined) { Snd.init(); practice = +p; begin(true); } };
+$('next').onclick = next; $('share').onclick = share; $('book').onclick = book; $('homeb').onclick = goHome;
+$('snd').onclick = () => { Snd.on = !Snd.on; $('snd').textContent = Snd.on ? '聲音開' : '聲音關'; $('snd').setAttribute('aria-pressed', Snd.on); if (!Snd.on) { Snd.hush(); Snd.cut(); } else Snd.init(); };
+document.querySelectorAll('dialog').forEach(d => { d.onclick = e => { if (e.target === d || e.target.dataset.x !== undefined) d.close(); }; });
+/* 一開始就把會用到的字全部載好，避免玩到一半才下載字型而卡頓 */
+try { document.fonts.load('20px "Huninn"', [...new Set(JSON.stringify([STAGES, V, HITS, RUN, RANKS, TELE]) + document.body.innerText + '便當有人離的嘴早晚了秒公分尺里由收下新苦主練習不計已用掉個重疊時點一下判定偷變寬說出去張大下一班回家再煮來次')].join('')).then(() => fontV++); } catch (e) { }
+{ const x = $('ava').getContext('2d'); el(x, 38, 38, 38, 38, '#CFE8EA'); x.beginPath(); x.arc(38, 38, 38, 0, TAU); x.clip(); being(x, KID, 38, 42, .62, 1); }
+goHome(); requestAnimationFrame(frame);
+
+}
+</script>
+</body>
+</html>

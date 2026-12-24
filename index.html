@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<!--
+  搞笑遊戲大廳｜七款網頁小遊戲的入口
+  使用者：朋友群組，從 LINE 點開，手機為主、電腦也能玩。主要任務：挑一款，點進去玩。
+  不蒐集任何個資；遊戲紀錄只存在各自的裝置（localStorage）。不做：帳號、共用排行榜。
+  本頁由 tools/build.py 產生，遊戲清單在 games.json。
+-->
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>搞笑遊戲大廳</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FBF9F4">
+<meta property="og:type" content="website">
+<meta property="og:title" content="搞笑遊戲大廳｜七款，點了就能玩">
+<meta property="og:description" content="機車載全家、憋屁電梯、阿嬤夾菜防禦戰……五款可以一支手機輪流玩。">
+<meta property="og:url" content="https://junxian-creator.github.io/funny-games/">
+<meta property="og:image" content="https://junxian-creator.github.io/funny-games/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+:root{--bg:#FBF9F4;--card:#FFF;--text:#2F2A28;--text-2:#6E5E58;--hero:#F3B8AC;--accent:#3A7877;--accent-hover:#2F6564;--accent-soft:#E5F1F0;--accent-text:#2F6564;
+ --shadow-sm:0 2px 8px rgba(47,42,40,.05);--shadow-md:0 10px 32px rgba(47,42,40,.11);--line:1px solid rgba(47,42,40,.06);--ease:cubic-bezier(.2,.8,.2,1);
+ --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;--round:"Huninn",var(--font)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(60rem 30rem at 100% -8rem,#F9DDD5 0,#F9DDD500 70%),radial-gradient(50rem 30rem at -10% 40rem,#DCEDEB 0,#DCEDEB00 70%),var(--bg);color:var(--text);font:16px/1.6 var(--font);-webkit-text-size-adjust:100%}
+.wrap{max-width:1280px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+h1,h2,h3{font-family:var(--round);font-weight:400;margin:0;line-height:1.3}
+h1{font-size:36px;line-height:1.2}header p{margin:6px 0 0;color:var(--text-2)}
+button{font:500 16px/1 var(--font);color:var(--accent-text);background:var(--accent-soft);border:0;border-radius:12px;min-height:44px;padding:0 18px;cursor:pointer;white-space:nowrap;transition:background .2s,transform .15s var(--ease)}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.sec{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:28px 0 14px}.sec h2{font-size:22px}.sec p{margin:0;font-size:15px;color:var(--text-2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{display:flex;flex-direction:column;overflow:hidden;border-radius:16px;background:var(--card);border:var(--line);box-shadow:var(--shadow-sm);color:inherit;text-decoration:none;transition:box-shadow .2s,transform .15s var(--ease)}
+.card:active{transform:scale(.98)}
+.card img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:#F1E7DF}
+.card div{padding:11px 13px 14px}.card h3{font-size:19px}.card h3 span{display:inline-block}.card p{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--text-2)}
+.big{grid-column:1/-1;background:var(--hero);border-radius:20px}.big div{padding:16px 18px 20px}.big h3{font-size:28px}.big p{font-size:16px;color:var(--text)}
+footer{margin-top:32px;display:grid;gap:16px;justify-items:start;font-size:14px;color:var(--text-2)}footer p{margin:0}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:var(--text);color:#fff;border-radius:12px;padding:10px 18px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .3s var(--ease);width:max-content;max-width:calc(100vw - 40px)}#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(hover:hover){.card:hover{box-shadow:var(--shadow-md)}button:hover{background:#D6E9E7}}
+@media(min-width:700px){
+ .wrap{padding-left:32px;padding-right:32px}h1{font-size:44px}.grid{gap:20px}
+ .solo .card{flex-direction:row}.solo img{width:44%;aspect-ratio:1}.solo div{padding:18px 20px;align-self:center}
+}
+@media(min-width:1024px){
+ .wrap{padding-top:48px;padding-bottom:56px}h1{font-size:52px}header p{font-size:18px}
+ .sec{margin:40px 0 18px}.sec h2{font-size:26px}.sec p{font-size:16px}
+ .party{grid-template-columns:repeat(4,1fr)}.big{grid-column:span 2;grid-row:span 2}.big img{flex:1;min-height:0;height:0;aspect-ratio:auto}.big div{padding:22px 26px 26px}.big h3{font-size:36px}.big p{font-size:18px}
+ .card h3{font-size:21px}.big h3{font-size:36px}.party .card:not(.big) p{font-size:15px}.solo img{width:46%;aspect-ratio:3/2}.solo h3{font-size:26px}.solo p{font-size:16px}.solo div{padding:24px 28px}
+ footer{grid-template-columns:1fr auto;align-items:center;margin-top:44px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>搞笑遊戲大廳</h1><p>點一款就能玩，不用下載，也不用註冊。</p></header>
+<main>
+<section aria-labelledby="s1"><div class="sec"><h2 id="s1">一支手機輪流玩</h2><p>2 到 20 人比一輪，也可以自己闖關</p></div><div class="grid party">
+<a class="card big" href="moto-family/"><img src="moto-family/thumb.jpg" alt="" width="960" height="720"><div><h3><span>機車載全家</span></h3><p>按住畫面左右兩邊保持平衡，阿公、水牛、神桌一路往上疊。</p></div></a>
+<a class="card" href="fart-elevator/"><img src="fart-elevator/thumb.jpg" alt="" width="960" height="720" loading="lazy"><div><h3><span>憋屁電梯</span></h3><p>有人咳嗽就按住偷放，一安靜就放開憋住。</p></div></a>
+<a class="card" href="recall-squad/"><img src="recall-squad/thumb.jpg" alt="" width="960" height="720" loading="lazy"><div><h3><span>已讀不回</span><span>滅火隊</span></h3><p>訊息傳錯群組，誰拿起手機就丟誰。</p></div></a>
+<a class="card" href="grandma-food/"><img src="grandma-food/thumb.jpg" alt="" width="960" height="720" loading="lazy"><div><h3><span>阿嬤夾菜</span><span>防禦戰</span></h3><p>左右滑動閃菜，閃開的會砸到親戚。</p></div></a>
+<a class="card" href="boba-dive/"><img src="boba-dive/thumb.jpg" alt="" width="960" height="720" loading="lazy"><div><h3><span>珍奶穿雲</span><span>插吸管</span></h3><p>從高空滑動吸管，插到什麼就喝什麼。</p></div></a>
+</div></section>
+<section aria-labelledby="s2"><div class="sec"><h2 id="s2">自己挑戰</h2><p>一個人玩，比誰的戰績好笑</p></div><div class="grid solo">
+<a class="card" href="hsr-bento/"><img src="hsr-bento/thumb.jpg" alt="" width="960" height="720" loading="lazy"><div><h3><span>高鐵遞便當</span></h3><p>看準車窗點一下，把便當塞進行駛中的列車。</p></div></a>
+<a class="card" href="cross-city-trash/"><img src="cross-city-trash/thumb.jpg" alt="" width="960" height="720" loading="lazy"><div><h3><span>跨縣市丟垃圾</span></h3><p>按住蓄力、放開丟出，從 101 樓頂一路丟到月球。</p></div></a>
+</div></section>
+</main>
+<footer><p>紀錄只存在你這支手機或電腦，換裝置會重新開始。角色與劇情純屬虛構，請勿模仿。</p><button id="share">把大廳傳給朋友</button></footer>
+</div>
+<div id="toast" role="status"></div>
+<script>
+(() => {
+  const url = location.href.split(/[?#]/)[0] + '?openExternalBrowser=1', text = '【搞笑遊戲大廳】七款小遊戲，點了就能玩，有五款可以一支手機輪流比。';
+  const toast = document.getElementById('toast'); let timer;
+  const say = t => { toast.textContent = t; toast.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => toast.classList.remove('on'), 2600); };
+  document.getElementById('share').onclick = async () => {
+    // 手機開系統分享選單；電腦或不支援時改成複製
+    if (matchMedia('(pointer:coarse)').matches && navigator.share) { try { await navigator.share({ text: text + '\n' + url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    let ok = false;
+    try { await navigator.clipboard.writeText(text + '\n' + url); ok = true; } catch (e) {
+      const a = document.createElement('textarea'); a.value = text + '\n' + url; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); ok = document.execCommand('copy'); a.remove();
+    }
+    say(ok ? '已複製，貼到 LINE 就可以了' : '這個瀏覽器不能複製，請直接複製網址');
+  };
+})();
+</script>
+</body>
+</html>

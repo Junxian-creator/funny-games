@@ -1,0 +1,2722 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#E7DFCE" />
+  <title>跨縣市丟垃圾</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="跨縣市丟垃圾">
+<meta property="og:description" content="按住蓄力、放開丟出，從 101 樓頂一路丟到月球。">
+<meta property="og:url" content="https://junxian-creator.github.io/funny-games/cross-city-trash/">
+<meta property="og:image" content="https://junxian-creator.github.io/funny-games/cross-city-trash/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+
+  <style>
+    :root {
+      --paper: #FAF6EE;
+      --paper-deep: #F0E8D8;
+      --ink: #1C252C;
+      --ink-soft: #54616C;
+      --truck-yellow: #F5C438;
+      --bag-blue: #2F7DD1;
+      --stamp-red: #D6453A;
+      --ok-green: #2B8A57;
+      --border: 2.5px solid var(--ink);
+      --shadow: 4px 4px 0 var(--ink);
+      --shadow-sm: 2.5px 2.5px 0 var(--ink);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background-color: #E7DFCE;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    input, textarea {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100%;
+      background: var(--paper);
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(28, 37, 44, 0.14);
+    }
+
+    .side { display: none; }
+
+    @media (min-width: 560px) and (min-height: 560px) {
+      .stage-wrap {
+        width: auto;
+        max-width: none;
+        aspect-ratio: 420 / 740;
+        height: min(94vh, 880px);
+        border: var(--border);
+        border-radius: 14px;
+        box-shadow: 8px 8px 0 var(--ink);
+      }
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* 遊戲中極簡 HUD（3 元素原則） */
+    .hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .hud.active {
+      opacity: 1;
+    }
+
+    .hud-score-box {
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      box-shadow: var(--shadow-sm);
+      padding: 6px 10px;
+      border-radius: 6px;
+      line-height: 1.2;
+    }
+
+    .hud-bags {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    .hud-stage {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+
+    .hud-wind {
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      box-shadow: var(--shadow-sm);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .btn-icon {
+      pointer-events: auto;
+      width: 38px;
+      height: 38px;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      box-shadow: var(--shadow-sm);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--ink);
+      touch-action: manipulation;
+    }
+
+    .btn-icon:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 var(--ink);
+    }
+
+    .touch-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 22%;
+      transform: translateX(-50%);
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      box-shadow: var(--shadow-sm);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 800;
+      pointer-events: none;
+      z-index: 9;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .touch-hint.show {
+      opacity: 1;
+    }
+
+    /* 首頁（3 元素原則） */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 20;
+      transition: opacity 0.2s ease;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .start-overlay {
+      background: linear-gradient(rgba(250, 246, 238, 0.5), rgba(250, 246, 238, 0) 45%, rgba(250, 246, 238, 0.35));
+      justify-content: space-between;
+      padding: 28px 24px 24px;
+    }
+
+    .title-poster {
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      padding: 18px 22px 16px;
+      text-align: center;
+      width: 100%;
+      max-width: 320px;
+      transform: rotate(-1.2deg);
+    }
+
+    .title-tag {
+      display: inline-block;
+      background: var(--truck-yellow);
+      border: 2px solid var(--ink);
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .title-main {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      line-height: 1.15;
+    }
+
+    .title-sub {
+      margin: 6px 0 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    .start-actions {
+      width: 100%;
+      max-width: 300px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px 20px;
+      background: var(--truck-yellow);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      box-shadow: var(--shadow);
+      border-radius: 8px;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn-primary:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .start-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+      font-weight: 800;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 6px;
+      padding: 0 12px 0 8px;
+    }
+
+    .start-note {
+      background: var(--ink);
+      border-radius: 6px;
+      padding: 3px 10px;
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.5;
+      text-align: center;
+      color: #E9E4D8;
+    }
+
+    .start-links .text-link { color: inherit; }
+
+    .text-link {
+      background: none;
+      border: none;
+      padding: 10px 6px;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    /* 結算通知單 */
+    .result-overlay {
+      background: rgba(28, 37, 44, 0.56);
+      padding: 16px;
+      overflow-y: auto;
+      justify-content: flex-start;
+    }
+
+    .notice-slip {
+      width: 100%;
+      max-width: 370px;
+      margin: auto 0;
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      padding: 16px 16px 18px;
+      position: relative;
+    }
+
+    .notice-header {
+      border-bottom: 2px dashed var(--ink);
+      padding-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .notice-org {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      letter-spacing: 1px;
+    }
+
+    .notice-headline {
+      margin: 3px 0 0;
+      font-size: 19px;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .stamp-badge {
+      flex-shrink: 0;
+      border: 2.5px solid var(--stamp-red);
+      color: var(--stamp-red);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 3px 7px;
+      transform: rotate(7deg);
+      letter-spacing: 1px;
+      background: rgba(214, 69, 58, 0.06);
+    }
+
+    .notice-subline {
+      margin: 10px 0 12px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--paper-deep);
+      border: 2px solid var(--ink);
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-soft);
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .chat-box {
+      background: #EEF4EC;
+      border: 2px solid var(--ink);
+      padding: 9px 11px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .chat-title {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--ok-green);
+      margin-bottom: 4px;
+    }
+
+    .chat-sender {
+      font-weight: 900;
+      margin-right: 4px;
+    }
+
+    .card-unlock {
+      background: #FFFDF8;
+      border: 2px dashed var(--ink);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .card-unlock-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--ink-soft);
+      margin-bottom: 4px;
+    }
+
+    .card-unlock-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .card-unlock-desc {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .nick-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .nick-input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 2px solid var(--ink);
+      background: #FFFFFF;
+      font-size: 16px; /* 小於 16px 時 iPhone 會自動放大整頁 */
+      font-weight: 700;
+      color: var(--ink);
+      border-radius: 6px;
+    }
+
+    .btn-secondary {
+      padding: 9px 12px;
+      background: var(--paper-deep);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      box-shadow: var(--shadow-sm);
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn-secondary:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 var(--ink);
+    }
+
+    .result-sub-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .result-footer-link {
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    /* 圖鑑 & 分享圖彈窗 */
+    .modal-card {
+      width: 100%;
+      max-width: 370px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      padding: 16px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .codex-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .codex-item {
+      border: 2px solid var(--ink);
+      padding: 9px;
+      background: #FFFFFF;
+      min-height: 84px;
+    }
+
+    .codex-item.locked {
+      background: var(--paper-deep);
+      color: var(--ink-soft);
+      border-style: dashed;
+    }
+
+    .codex-item-name {
+      font-size: 13px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .codex-item-desc {
+      font-size: 11px;
+      line-height: 1.35;
+      font-weight: 600;
+    }
+
+    .share-preview-img {
+      display: block;
+      width: 100%;
+      max-height: 54dvh;
+      object-fit: contain;
+      border: 2px solid var(--ink);
+      background: #FFFFFF;
+      margin-bottom: 10px;
+      -webkit-touch-callout: default; /* 整頁關閉了長按選單，圖片要另外打開才能長按儲存 */
+      -webkit-user-select: auto;
+      user-select: auto;
+    }
+
+    .share-tip {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      text-align: center;
+      margin: 0 0 10px;
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: var(--paper);
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 40;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid var(--bag-blue);
+      outline-offset: 2px;
+    }
+
+    .stage-banner {
+      position: absolute;
+      left: 50%;
+      top: 34%;
+      transform: translate(-50%, 8px) rotate(-1.2deg);
+      background: var(--truck-yellow);
+      border: 2.5px solid var(--ink);
+      box-shadow: var(--shadow);
+      padding: 8px 18px 10px;
+      text-align: center;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 9;
+    }
+    .stage-banner.show { opacity: 1; transform: translate(-50%, 0) rotate(-1.2deg); }
+    .stage-banner b { display: block; font-size: 19px; font-weight: 900; }
+    .stage-banner span { font-size: 12px; font-weight: 800; }
+
+    /* 矮螢幕（LINE 內建瀏覽器、小手機）壓縮結算單，讓「再丟一袋」盡量不用捲動 */
+    @media (max-height: 720px) {
+      .share-preview-img { max-height: 44vh; }
+      .start-overlay { padding-top: 16px; padding-bottom: 14px; }
+      .start-actions { gap: 9px; }
+      .notice-slip { padding: 12px 14px 14px; }
+      .notice-subline { margin: 8px 0; font-size: 13px; }
+      .stats-row, .chat-box, .card-unlock, .nick-row { margin-bottom: 8px; }
+      .stat-box { padding: 4px 8px; }
+      .stat-val { font-size: 18px; }
+      .card-unlock, .chat-box { padding: 7px 10px; }
+      .notice-slip .btn-primary { padding: 11px 16px; font-size: 18px; }
+    }
+
+    /* 電腦版：左路線、中遊戲、右圖鑑 */
+    @media (min-width: 1000px) and (min-height: 560px) {
+      .app-shell { gap: clamp(24px, 3vw, 56px); padding: 0 32px; }
+      .side {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        width: clamp(250px, 25vw, 350px);
+        max-height: min(94vh, 880px);
+        overflow-y: auto;
+        padding: 4px 8px 8px 4px;
+      }
+      .side h1 { margin: 0; font-size: clamp(30px, 3vw, 42px); font-weight: 900; line-height: 1.15; }
+      .side-lead { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.65; color: var(--ink-soft); }
+      .side h2 { margin: 0 0 10px; font-size: 16px; font-weight: 900; }
+      .route { list-style: none; margin: 0; padding: 0; position: relative; }
+      .route::before { content: ""; position: absolute; left: 10px; top: 16px; bottom: 16px; border-left: 2px dashed var(--ink-soft); }
+      .route li { position: relative; padding: 7px 8px 7px 32px; font-size: 14px; font-weight: 700; color: var(--ink-soft); display: flex; justify-content: space-between; gap: 8px; }
+      .route li::before { content: ""; position: absolute; left: 4px; top: 11px; width: 10px; height: 10px; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); }
+      .route li.done::before { background: var(--ok-green); }
+      .route li.now { color: var(--ink); background: var(--truck-yellow); border-radius: 6px; font-weight: 900; }
+      .route li.now::before { background: var(--stamp-red); }
+      .keys { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.9; color: var(--ink-soft); }
+      kbd { font: inherit; font-weight: 800; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 5px; padding: 1px 8px; }
+      .side-best { font-size: 40px; font-weight: 900; line-height: 1; margin: 0; }
+      .side-best small { font-size: 15px; font-weight: 700; color: var(--ink-soft); margin-left: 8px; }
+      .start-links, .result-footer-link, .title-poster { display: none; }
+      .start-overlay { justify-content: flex-end; background: none; }
+    }
+      .lobby { color: var(--ink); font-size: 15px; font-weight: 800; text-underline-offset: 3px; display: inline-block; padding: 11px 6px; }
+      .side .lobby { padding-left: 0; }
+      .start-links { gap: 8px; white-space: nowrap; padding: 0 8px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="side" aria-label="路線與操作">
+      <div><a class="lobby" href="../" onkeydown="event.stopPropagation()">回大廳</a><h1>跨縣市丟垃圾</h1></div>
+      <p class="side-lead">從 101 樓頂一路丟到月球。每投進一袋就換下一站，沒進就結算。</p>
+      <div>
+        <h2>投遞路線</h2>
+        <ol id="routeList" class="route"></ol>
+      </div>
+      <div>
+        <h2>操作</h2>
+        <p class="keys">按住 <kbd>滑鼠左鍵</kbd> 或 <kbd>空白鍵</kbd> 蓄力<br>放開就丟出去，記得看風向旗</p>
+      </div>
+    </aside>
+    <div class="stage-wrap">
+      <canvas id="gameCanvas" width="420" height="740" aria-label="跨縣市丟垃圾遊戲畫面"></canvas>
+
+      <!-- 遊戲中 HUD（3 元素） -->
+      <div id="hud" class="hud">
+        <div class="hud-score-box">
+          <div id="hudBags" class="hud-bags">已投進 0 袋</div>
+          <div id="hudStage" class="hud-stage">台北 101 → 信義區</div>
+        </div>
+        <div id="hudWind" class="hud-wind">無風</div>
+        <button id="btnMute" class="btn-icon" type="button" aria-label="切換音效">
+          <svg id="iconSoundOn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="iconSoundOff" style="display:none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div id="touchHint" class="touch-hint">按住蓄力・放開丟進垃圾車</div>
+      <div id="stageBanner" class="stage-banner"><b></b><span></span></div>
+
+      <!-- 首頁（3 元素原則） -->
+      <div id="startOverlay" class="overlay start-overlay">
+        <div class="title-poster">
+          <div class="title-tag">臺灣高空投遞挑戰</div>
+          <h1 class="title-main">跨縣市丟垃圾</h1>
+          <p class="title-sub">按住蓄力・算準風向・精準投進車斗</p>
+        </div>
+        <div class="start-actions">
+          <button id="btnStart" class="btn-primary" type="button">開始丟垃圾</button>
+          <div class="start-links">
+            <button id="btnOpenCodexStart" class="text-link" type="button">荒謬結局圖鑑 (0/8)</button>
+            <span id="startBestText">最高紀錄：0 袋</span>
+            <a class="text-link" href="../" onkeydown="event.stopPropagation()">回大廳</a>
+          </div>
+          <p class="start-note">純屬遊戲，現實中請乖乖下樓等垃圾車｜v1</p>
+        </div>
+      </div>
+
+      <!-- 結算通知單 -->
+      <div id="resultOverlay" class="overlay result-overlay hidden">
+        <div class="notice-slip">
+          <div class="notice-header">
+            <div>
+              <div class="notice-org">臺灣跨縣市環保局・投遞結果通知單</div>
+              <h2 id="resHeadline" class="notice-headline">精準砸中巷口違停</h2>
+            </div>
+            <div id="resStamp" class="stamp-badge">投遞失敗</div>
+          </div>
+
+          <p id="resSubline" class="notice-subline">差 3.2 公尺，巷口名車警報器已響徹整個里。</p>
+
+          <div class="stats-row">
+            <div class="stat-box">
+              <div class="stat-label">本局投進</div>
+              <div id="resBags" class="stat-val">0 袋</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">歷史最高</div>
+              <div id="resBest" class="stat-val">0 袋</div>
+            </div>
+          </div>
+
+          <div class="chat-box">
+            <div class="chat-title">【社區管委會緊急通報】</div>
+            <div><span id="resChatSender" class="chat-sender">主委：</span><span id="resChatText">請問是哪一戶從 101 樓丟垃圾下來？</span></div>
+          </div>
+
+          <div class="card-unlock">
+            <div class="card-unlock-top">
+              <span>本局解鎖結局卡</span>
+              <span id="resCodexCount">圖鑑進度 1 / 8</span>
+            </div>
+            <div id="resCardTitle" class="card-unlock-title">違停制裁者</div>
+            <div id="resCardDesc" class="card-unlock-desc">沒進垃圾車，但意外幫大家出了一口氣。</div>
+          </div>
+
+          <div class="nick-row">
+            <input id="nicknameInput" class="nick-input" type="text" maxlength="12" placeholder="輸入你的市民代號（供分享圖使用）" />
+            <button id="btnSaveNick" class="btn-secondary" type="button">儲存</button>
+          </div>
+
+          <button id="btnRetry" class="btn-primary" type="button">不服再丟一袋</button>
+
+          <div class="result-sub-actions">
+            <button id="btnShareImg" class="btn-secondary" type="button">9:16 限動戰績圖</button>
+            <button id="btnCopyText" class="btn-secondary" type="button">複製戰績文案</button>
+          </div>
+
+          <div class="result-footer-link">
+            <button id="btnOpenCodexResult" class="text-link" type="button">查看全部荒謬結局圖鑑</button>
+            <a class="lobby" href="../" onkeydown="event.stopPropagation()">回大廳</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 圖鑑彈窗 -->
+      <div id="codexOverlay" class="overlay result-overlay hidden">
+        <div class="modal-card">
+          <div class="modal-head">
+            <h2 id="codexProgress">荒謬結局圖鑑 (0/8)</h2>
+            <button id="btnCloseCodex" class="btn-secondary" type="button">關閉</button>
+          </div>
+          <div id="codexGrid" class="codex-grid"></div>
+        </div>
+      </div>
+
+      <!-- 9:16 分享圖預覽彈窗 -->
+      <div id="shareOverlay" class="overlay result-overlay hidden">
+        <div class="modal-card">
+          <div class="modal-head">
+            <h2>9:16 限動戰績圖</h2>
+            <button id="btnCloseShare" class="btn-secondary" type="button">關閉</button>
+          </div>
+          <img id="shareImgPreview" class="share-preview-img" alt="跨縣市丟垃圾戰績圖" />
+          <p class="share-tip">長按圖片可直接儲存，或點下方按鈕分享、下載</p>
+          <button id="btnDownloadShare" class="btn-primary" type="button">分享或下載圖片</button>
+        </div>
+      </div>
+
+      <div id="toast" class="toast" role="status"></div>
+    </div>
+
+    <aside class="side" aria-label="紀錄與圖鑑">
+      <div>
+        <h2>最高紀錄</h2>
+        <p class="side-best"><span id="sideBest">0</span> 袋<small id="sideNick"></small></p>
+      </div>
+      <div>
+        <h2 id="sideCodexTitle">荒謬結局圖鑑</h2>
+        <div id="sideCodexGrid" class="codex-grid"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ==========================================
+      // 集中管理的可調數值常數（方便微調手感）
+      // ==========================================
+      const CONFIG = {
+        APPS_SCRIPT_URL: "", // 留空時自動採 localStorage 本機紀錄
+        CANVAS_W: 420,
+        CANVAS_H: 740,
+        ORIGIN_X: 64,
+        ORIGIN_Y: 186,
+        GROUND_Y: 648,
+        GRAVITY: 620,
+        THROW_ANGLE_DEG: -32,
+        MIN_POWER: 38,
+        MAX_POWER: 336,
+        CHARGE_SPEED: 0.92, // 每秒蓄滿比例（往返擺動）
+        TRUCK_MIN_X: 200,
+        TRUCK_MAX_X: 350,
+        TRUCK_W: 112,
+        TRUCK_H: 50,
+        PARKED_CAR_X: 88,
+        PARKED_CAR_W: 50,
+        LAMP_X: 392,
+        SLIP_CHARGE: 0.1,   // 蓄力低於這個比例就放開，算手滑
+        RIM_PX: 14,         // 車斗邊緣外幾像素內算擦邊
+        STORAGE_KEYS: {
+          BEST: 'cc_trash_best_v1',
+          NICK: 'cc_trash_nick_v1',
+          CODEX: 'cc_trash_codex_v1',
+          ZERO_STREAK: 'cc_trash_zero_streak_v1',
+          MUTED: 'cc_trash_muted_v1'
+        }
+      };
+
+      // 關卡升級表（越後面越荒謬）
+      const STAGES = [
+        { name: '台北 101 → 信義區', place: '信義區', alt: '508 公尺', truckSpeed: 46, windMax: 0, eagle: false, hopperW: 66, origin: 'tower', landmark: 'xinyi', sky: ['#DCEAF5', '#F4EFE4'] },
+        { name: '台北 101 → 板橋車站', place: '板橋車站', alt: '10 公里', truckSpeed: 60, windMax: 52, eagle: false, hopperW: 62, origin: 'tower', landmark: 'banqiao', sky: ['#CFE6EE', '#F1F1E2'] },
+        { name: '台北 101 → 桃園藝文特區', place: '桃園藝文特區', alt: '27 公里', truckSpeed: 76, windMax: 78, eagle: true, hopperW: 58, origin: 'tower', landmark: 'taoyuan', sky: ['#F6D9C4', '#FAEFD9'] },
+        { name: '玉山主峰 → 台中火車站', place: '台中火車站', alt: '79 公里', truckSpeed: 94, windMax: 96, eagle: true, hopperW: 54, origin: 'mountain', landmark: 'taichung', sky: ['#BFDDEB', '#EAF2E6'] },
+        { name: '大氣層邊緣 → 台南安平', place: '台南安平', alt: '100 公里', truckSpeed: 112, windMax: 112, eagle: true, hopperW: 50, origin: 'station', space: true, landmark: 'anping', sky: ['#AFC3E4', '#DDEAF3'] },
+        { name: '月球軌道 → 高雄左營', place: '高雄左營', alt: '38 萬公里', truckSpeed: 130, windMax: 126, eagle: true, hopperW: 46, origin: 'moon', space: true, landmark: 'zuoying', sky: ['#C3BADF', '#EADFEA'] }
+      ];
+
+      // 8 張荒謬結局圖鑑
+      const ENDINGS = {
+        parked_car: {
+          id: 'parked_car',
+          title: '違停制裁者',
+          headline: '精準砸中巷口紅線違停',
+          stamp: '警報大響',
+          desc: '沒進垃圾車，但巷口那台紅線違停獲得了應有的報應。',
+          chatSender: '巷口麵攤老闆：',
+          chatText: '剛才一袋廚餘從天而降砸在違停車頂，全巷子都在偷偷拍手。'
+        },
+        truck_cab: {
+          id: 'truck_cab',
+          title: '司機公敵',
+          headline: '直接命中垃圾車擋風玻璃',
+          stamp: '廣播點名',
+          desc: '司機大哥拉起手煞車，透過車頂大聲公對整條街溫馨喊話。',
+          chatSender: '環保局司機：',
+          chatText: '樓上那位同學，丟車斗啦！不要丟我前面擋風玻璃！'
+        },
+        rim_bounce: {
+          id: 'rim_bounce',
+          title: '差點就是神',
+          headline: '擦邊彈出車斗！整條街都在看',
+          stamp: '靈魂重擊',
+          desc: '只差 0.3 公分就能寫入史冊，現在全社區都知道你失手了。',
+          chatSender: '五樓王太太：',
+          chatText: '哎唷剛剛那袋彈出來差點嚇死我，年輕人下來自己撿喔！'
+        },
+        eagle_snatch: {
+          id: 'eagle_snatch',
+          title: '生態系破壞者',
+          headline: '半路遭高空老鷹精準攔截',
+          stamp: '空中劫持',
+          desc: '老鷹以為是高空外送，拎著你的專用垃圾袋優雅飛向陽明山。',
+          chatSender: '賞鳥協會成員：',
+          chatText: '緊急協尋！剛剛拍到大冠鷲抓著一袋藍色垃圾袋飛過河濱公園。'
+        },
+        too_far: {
+          id: 'too_far',
+          title: '跨縣市砲手',
+          headline: '力道過猛！飛越濁水溪失蹤',
+          stamp: '領空違規',
+          desc: '這臂力不當國手太可惜，垃圾袋目前已進入隔壁縣市領空。',
+          chatSender: '民航局塔台：',
+          chatText: '雷達上出現不明高空飛行物，經確認是一袋未分類回收物。'
+        },
+        too_short: {
+          id: 'too_short',
+          title: '樓下管理員噩夢',
+          headline: '根本沒丟出去，砸中自家樓下',
+          stamp: '原地自爆',
+          desc: '手滑提早放開，垃圾袋以自由落體姿勢準確降落在騎樓。',
+          chatSender: '一樓警衛伯伯：',
+          chatText: '同學麻煩下來一下，我的雨傘剛剛被一袋垃圾貫穿了。'
+        },
+        road_splat: {
+          id: 'road_splat',
+          title: '柏油路畫家',
+          headline: '空拋落空！在馬路中央炸開',
+          stamp: '現場封鎖',
+          desc: '完美的拋物線，只可惜垃圾車兩秒前已經開過去了。',
+          chatSender: '里長廣播：',
+          chatText: '請剛才投遞失誤的住戶自備掃把下樓，垃圾車已經轉彎了。'
+        },
+        legend_zero: {
+          id: 'legend_zero',
+          title: '環保局重點關注對象',
+          headline: '連續三局零分！解鎖隱藏彩蛋',
+          stamp: '強烈建議下樓',
+          desc: '系統誠摯建議你搭電梯乖乖排隊倒垃圾，不要再為難地心引力。',
+          chatSender: '社區主委：',
+          chatText: '已經連續三次從高空落空了，管委會決定明天幫你安裝防丟網。'
+        }
+      };
+
+      // DOM 參照
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const hud = document.getElementById('hud');
+      const hudBags = document.getElementById('hudBags');
+      const hudStage = document.getElementById('hudStage');
+      const hudWind = document.getElementById('hudWind');
+      const btnMute = document.getElementById('btnMute');
+      const iconSoundOn = document.getElementById('iconSoundOn');
+      const iconSoundOff = document.getElementById('iconSoundOff');
+      const touchHint = document.getElementById('touchHint');
+
+      const startOverlay = document.getElementById('startOverlay');
+      const btnStart = document.getElementById('btnStart');
+      const btnOpenCodexStart = document.getElementById('btnOpenCodexStart');
+      const startBestText = document.getElementById('startBestText');
+
+      const resultOverlay = document.getElementById('resultOverlay');
+      const resStamp = document.getElementById('resStamp');
+      const resHeadline = document.getElementById('resHeadline');
+      const resSubline = document.getElementById('resSubline');
+      const resBags = document.getElementById('resBags');
+      const resBest = document.getElementById('resBest');
+      const resCardTitle = document.getElementById('resCardTitle');
+      const resCardDesc = document.getElementById('resCardDesc');
+      const resCodexCount = document.getElementById('resCodexCount');
+      const resChatSender = document.getElementById('resChatSender');
+      const resChatText = document.getElementById('resChatText');
+      const nicknameInput = document.getElementById('nicknameInput');
+      const btnSaveNick = document.getElementById('btnSaveNick');
+      const btnRetry = document.getElementById('btnRetry');
+      const btnShareImg = document.getElementById('btnShareImg');
+      const btnCopyText = document.getElementById('btnCopyText');
+      const btnOpenCodexResult = document.getElementById('btnOpenCodexResult');
+
+      const codexOverlay = document.getElementById('codexOverlay');
+      const codexProgress = document.getElementById('codexProgress');
+      const codexGrid = document.getElementById('codexGrid');
+      const btnCloseCodex = document.getElementById('btnCloseCodex');
+
+      const shareOverlay = document.getElementById('shareOverlay');
+      const shareImgPreview = document.getElementById('shareImgPreview');
+      const btnDownloadShare = document.getElementById('btnDownloadShare');
+      const btnCloseShare = document.getElementById('btnCloseShare');
+      const toastEl = document.getElementById('toast');
+
+      // 遊戲狀態
+      const state = {
+        mode: 'START', // START | READY | CHARGING | FLYING | HIT_SUCCESS | HIT_FAIL | RESULT
+        bags: 0,
+        best: 0,
+        zeroStreak: 0,
+        nickname: '高空市民',
+        codex: [],
+        muted: false,
+        activePointerId: null,
+        spaceDown: false,
+        charge: 0,
+        chargeDir: 1,
+        windAx: 0,
+        pressBuffered: false,
+        shakeTime: 0,
+        shakeMag: 0,
+        failFlash: 0,
+        stateTimer: 0,
+        lastOutcome: null,
+        lastMissMeters: 0,
+        clouds: [],
+        particles: [],
+        floatTexts: [],
+        carAlarmTimer: 0,
+        truck: {
+          x: 240,
+          dir: 1,
+          speed: 62,
+          hopperW: 54,
+          bounce: 0
+        },
+        eagle: {
+          active: false,
+          x: -40,
+          y: 360,
+          dir: 1,
+          speed: 95,
+          wingPhase: 0,
+          carryingBag: false
+        },
+        bag: {
+          active: false,
+          x: CONFIG.ORIGIN_X,
+          y: CONFIG.ORIGIN_Y,
+          vx: 0,
+          vy: 0,
+          rot: 0,
+          vrot: 0,
+          trail: []
+        }
+      };
+
+      // ==========================================
+      // Web Audio API 音效與《給愛麗絲》合成器
+      // ==========================================
+      const sound = {
+        ctx: null,
+        bgmTimer: null,
+        bgmStep: 0,
+        chargeOsc: null,
+        chargeGain: null,
+        // 簡化版《給愛麗絲》主旋律（Hz）
+        melody: [
+          659.25, 622.25, 659.25, 622.25, 659.25, 493.88, 587.33, 523.25,
+          440.00, 0, 261.63, 329.63, 440.00, 493.88, 0, 329.63,
+          415.30, 493.88, 523.25, 0
+        ],
+
+        unlock() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state !== 'running') {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+
+        startBgm() {
+          this.stopBgm();
+          if (state.muted || !this.ctx) return;
+          this.bgmStep = 0;
+          this.bgmTimer = setInterval(() => {
+            if (state.muted || !this.ctx || document.hidden || (state.mode !== 'READY' && state.mode !== 'CHARGING' && state.mode !== 'FLYING')) {
+              return;
+            }
+            const freq = this.melody[this.bgmStep % this.melody.length];
+            this.bgmStep++;
+            if (freq > 0) {
+              const now = this.ctx.currentTime;
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, now);
+              gain.gain.setValueAtTime(0.0001, now);
+              gain.gain.linearRampToValueAtTime(0.055, now + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.24);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.25);
+            }
+          }, 260);
+        },
+
+        stopBgm() {
+          if (this.bgmTimer) {
+            clearInterval(this.bgmTimer);
+            this.bgmTimer = null;
+          }
+        },
+
+        startCharge() {
+          if (state.muted || !this.ctx) return;
+          this.stopCharge();
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(220, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.05, now + 0.05);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          this.chargeOsc = osc;
+          this.chargeGain = gain;
+        },
+
+        updateCharge(ratio) {
+          if (this.chargeOsc && this.ctx && !state.muted) {
+            this.chargeOsc.frequency.setTargetAtTime(220 + ratio * 420, this.ctx.currentTime, 0.03);
+          }
+        },
+
+        stopCharge() {
+          if (this.chargeOsc && this.ctx) {
+            try {
+              this.chargeGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.02);
+              this.chargeOsc.stop(this.ctx.currentTime + 0.06);
+            } catch (_) {}
+          }
+          this.chargeOsc = null;
+          this.chargeGain = null;
+        },
+
+        playThrow() {
+          if (state.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(480, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.18);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        },
+
+        playSuccess() {
+          if (state.muted || !this.ctx) return;
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          const now = this.ctx.currentTime;
+          notes.forEach((f, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, now + idx * 0.065);
+            gain.gain.setValueAtTime(0.11, now + idx * 0.065);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.065 + 0.22);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.065);
+            osc.stop(now + idx * 0.065 + 0.24);
+          });
+        },
+
+        playFail(type) {
+          if (state.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          if (type === 'parked_car') {
+            for (let i = 0; i < 3; i++) {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(860, now + i * 0.16);
+              gain.gain.setValueAtTime(0.07, now + i * 0.16);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.16 + 0.11);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now + i * 0.16);
+              osc.stop(now + i * 0.16 + 0.12);
+            }
+            return;
+          }
+          if (type === 'eagle_snatch') {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(1400, now);
+            osc.frequency.exponentialRampToValueAtTime(620, now + 0.28);
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.31);
+            return;
+          }
+          // 漫畫失手滑落音
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(92, now + 0.36);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.4);
+        }
+      };
+
+      // ==========================================
+      // 本機紀錄與工具函式
+      // ==========================================
+      function loadStorage() {
+        try {
+          state.best = parseInt(localStorage.getItem(CONFIG.STORAGE_KEYS.BEST) || '0', 10) || 0;
+          state.zeroStreak = parseInt(localStorage.getItem(CONFIG.STORAGE_KEYS.ZERO_STREAK) || '0', 10) || 0;
+          state.muted = localStorage.getItem(CONFIG.STORAGE_KEYS.MUTED) === '1';
+          const savedNick = localStorage.getItem(CONFIG.STORAGE_KEYS.NICK);
+          if (savedNick) state.nickname = savedNick.slice(0, 12);
+          const savedCodex = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEYS.CODEX) || '[]');
+          if (Array.isArray(savedCodex)) state.codex = [...new Set(savedCodex)].filter((id) => ENDINGS[id]);
+        } catch (_) {}
+        updateStartMeta();
+      }
+
+      function saveStorage() {
+        try {
+          localStorage.setItem(CONFIG.STORAGE_KEYS.BEST, String(state.best));
+          localStorage.setItem(CONFIG.STORAGE_KEYS.ZERO_STREAK, String(state.zeroStreak));
+          localStorage.setItem(CONFIG.STORAGE_KEYS.MUTED, state.muted ? '1' : '0');
+          localStorage.setItem(CONFIG.STORAGE_KEYS.NICK, state.nickname);
+          localStorage.setItem(CONFIG.STORAGE_KEYS.CODEX, JSON.stringify(state.codex));
+        } catch (_) {}
+      }
+
+      function unlockEnding(id) {
+        if (!state.codex.includes(id)) {
+          state.codex.push(id);
+          saveStorage();
+        }
+      }
+
+      function updateStartMeta() {
+        const total = Object.keys(ENDINGS).length;
+        btnOpenCodexStart.textContent = `荒謬結局圖鑑 (${state.codex.length}/${total})`;
+        startBestText.textContent = `最高紀錄：${state.best} 袋`;
+        document.getElementById('sideBest').textContent = state.best;
+        document.getElementById('sideNick').textContent = state.nickname;
+        document.getElementById('sideCodexTitle').textContent = `荒謬結局圖鑑 (${state.codex.length}/${total})`;
+        fillCodex(document.getElementById('sideCodexGrid'));
+      }
+
+      // 電腦版左側的路線進度
+      const routeList = document.getElementById('routeList');
+      STAGES.forEach((st) => {
+        const li = document.createElement('li');
+        const a = document.createElement('span');
+        a.textContent = st.name;
+        const b = document.createElement('span');
+        b.textContent = st.alt;
+        li.append(a, b);
+        routeList.appendChild(li);
+      });
+      function updateRoute() {
+        const cur = Math.min(state.bags, STAGES.length - 1);
+        [...routeList.children].forEach((li, i) => {
+          li.className = i < cur ? 'done' : i === cur ? 'now' : '';
+        });
+      }
+
+      const stageBanner = document.getElementById('stageBanner');
+      function showStageBanner(stage) {
+        stageBanner.children[0].textContent = stage.name;
+        stageBanner.children[1].textContent = `第 ${state.bags + 1} 袋｜距離 ${stage.alt}`;
+        stageBanner.classList.add('show');
+        clearTimeout(showStageBanner._t);
+        showStageBanner._t = setTimeout(() => stageBanner.classList.remove('show'), 1100);
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      function getCurrentStage() {
+        const idx = Math.min(state.bags, STAGES.length - 1);
+        return STAGES[idx];
+      }
+
+      function initClouds() {
+        state.clouds = [];
+        for (let i = 0; i < 8; i++) {
+          state.clouds.push({
+            x: Math.random() * CONFIG.CANVAS_W,
+            y: -70 + i * 76 + Math.random() * 24,
+            w: 52 + Math.random() * 40,
+            speed: 8 + Math.random() * 14
+          });
+        }
+      }
+
+      function spawnParticles(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 45 + Math.random() * 150;
+          state.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 60,
+            size: 3 + Math.random() * 5,
+            color,
+            life: 0.45 + Math.random() * 0.35,
+            maxLife: 0.8
+          });
+        }
+      }
+
+      function addFloatText(x, y, text, color) {
+        state.floatTexts.push({ x, y, text, color, life: 1.05 });
+      }
+
+      // ==========================================
+      // 關卡初始化與核心流程
+      // ==========================================
+      function setupRound() {
+        const stage = getCurrentStage();
+        state.charge = 0;
+        state.chargeDir = 1;
+        state.failFlash = 0;
+        state.carAlarmTimer = 0;
+
+        // 隨機風向
+        if (stage.windMax === 0) {
+          state.windAx = 0;
+        } else {
+          const mag = 22 + Math.random() * (stage.windMax - 22);
+          state.windAx = (Math.random() < 0.5 ? -1 : 1) * mag;
+        }
+
+        // 垃圾車設定
+        state.truck.speed = stage.truckSpeed + Math.max(0, state.bags - 5) * 4;
+        state.truck.hopperW = stage.hopperW;
+        if (state.bags === 0) {
+          state.truck.x = 240;
+          state.truck.dir = 1;
+        }
+
+        // 高空老鷹（第 3 袋起出現）
+        state.eagle.active = stage.eagle;
+        state.eagle.carryingBag = false;
+        if (stage.eagle) {
+          state.eagle.y = 330 + Math.random() * 130;
+          state.eagle.dir = Math.random() < 0.5 ? 1 : -1;
+          state.eagle.x = state.eagle.dir === 1 ? -30 : CONFIG.CANVAS_W + 30;
+          state.eagle.speed = 82 + Math.min(state.bags * 10, 70);
+        }
+
+        // 垃圾袋歸位
+        state.bag.active = false;
+        state.bag.x = CONFIG.ORIGIN_X;
+        state.bag.y = CONFIG.ORIGIN_Y;
+        state.bag.trail = [];
+
+        // 更新 HUD
+        hudBags.textContent = `已投進 ${state.bags} 袋`;
+        hudStage.textContent = stage.name;
+        if (Math.abs(state.windAx) < 1) {
+          hudWind.textContent = '無風';
+        } else {
+          const level = (Math.abs(state.windAx) / 18).toFixed(1);
+          hudWind.textContent = state.windAx > 0 ? `順風 → ${level} 級` : `逆風 ← ${level} 級`;
+        }
+
+        if (state.bags === 0) {
+          touchHint.classList.add('show');
+        } else {
+          touchHint.classList.remove('show');
+        }
+
+        updateRoute();
+        if (state.bags > 0 && state.bags < STAGES.length) showStageBanner(stage);
+        state.mode = 'READY';
+
+        // 換關時已經按住的話，直接開始蓄力
+        if (state.pressBuffered) {
+          state.pressBuffered = false;
+          if (state.activePointerId !== null || state.spaceDown) beginCharge();
+        }
+      }
+
+      function startGame() {
+        sound.unlock();
+        state.bags = 0;
+        state.activePointerId = null;
+        state.spaceDown = false;
+        state.pressBuffered = false;
+        state.particles = [];
+        state.floatTexts = [];
+        startOverlay.classList.add('hidden');
+        resultOverlay.classList.add('hidden');
+        codexOverlay.classList.add('hidden');
+        shareOverlay.classList.add('hidden');
+        if (document.activeElement) document.activeElement.blur(); // 避免空白鍵又按到剛剛的按鈕
+        hud.classList.add('active');
+        setupRound();
+        sound.startBgm();
+      }
+
+      function beginCharge() {
+        if (state.mode !== 'READY') return;
+        sound.unlock();
+        state.mode = 'CHARGING';
+        state.charge = 0.04;
+        state.chargeDir = 1;
+        touchHint.classList.remove('show');
+        sound.startCharge();
+      }
+
+      // 蓄力比例換算成初速；太早放開算手滑，幾乎直直往下掉
+      function throwVelocity(charge) {
+        if (charge < CONFIG.SLIP_CHARGE) return { vx: 0, vy: -20 };
+        const rad = (CONFIG.THROW_ANGLE_DEG * Math.PI) / 180;
+        const speed = CONFIG.MIN_POWER + charge * (CONFIG.MAX_POWER - CONFIG.MIN_POWER);
+        return { vx: Math.cos(rad) * speed, vy: Math.sin(rad) * speed };
+      }
+
+      function cancelCharge() {
+        state.activePointerId = null;
+        state.spaceDown = false;
+        state.pressBuffered = false;
+        sound.stopCharge();
+        if (state.mode === 'CHARGING') {
+          state.mode = 'READY';
+          if (state.bags === 0) touchHint.classList.add('show');
+        }
+      }
+
+      function releaseThrow() {
+        if (state.mode !== 'CHARGING') return;
+        sound.stopCharge();
+        sound.playThrow();
+        const v = throwVelocity(state.charge);
+        state.bag.active = true;
+        state.bag.x = CONFIG.ORIGIN_X + 10;
+        state.bag.y = CONFIG.ORIGIN_Y - 6;
+        state.bag.vx = v.vx;
+        state.bag.vy = v.vy;
+        state.bag.rot = 0;
+        state.bag.vrot = 7 + state.charge * 6;
+        state.bag.trail = [];
+        state.mode = 'FLYING';
+      }
+
+      function getHopperBounds() {
+        // 車尾投入口位置（依行進方向在後方）
+        const halfW = CONFIG.TRUCK_W / 2;
+        const hopperW = state.truck.hopperW;
+        if (state.truck.dir === 1) {
+          // 往右開，車尾在左側
+          const left = state.truck.x - halfW - 6;
+          return { left, right: left + hopperW, center: left + hopperW / 2, top: CONFIG.GROUND_Y - CONFIG.TRUCK_H - 2 };
+        } else {
+          // 往左開，車尾在右側
+          const right = state.truck.x + halfW + 6;
+          return { left: right - hopperW, right, center: right - hopperW / 2, top: CONFIG.GROUND_Y - CONFIG.TRUCK_H - 2 };
+        }
+      }
+
+      function triggerSuccess() {
+        state.mode = 'HIT_SUCCESS';
+        state.stateTimer = 0.85;
+        state.bag.active = false;
+        state.bags += 1;
+        state.zeroStreak = 0;
+        if (state.bags > state.best) {
+          state.best = state.bags;
+        }
+        saveStorage();
+        state.truck.bounce = 1;
+        const hopper = getHopperBounds();
+        spawnParticles(hopper.center, hopper.top, '#F5C438', 16);
+        spawnParticles(hopper.center, hopper.top, '#2B8A57', 10);
+        addFloatText(hopper.center, hopper.top - 24, '漂亮投進！+1 袋', '#2B8A57');
+        sound.playSuccess();
+      }
+
+      function triggerFail(endingId, missPx) {
+        state.mode = 'HIT_FAIL';
+        state.stateTimer = 1.05;
+        state.failFlash = 1;
+        state.shakeTime = 0.35;
+        state.shakeMag = 7;
+        sound.stopBgm();
+        sound.playFail(endingId);
+
+        if (state.bags === 0) {
+          state.zeroStreak += 1;
+        } else {
+          state.zeroStreak = 0;
+        }
+
+        let finalEndingId = endingId;
+        if (state.bags === 0 && state.zeroStreak >= 3) {
+          finalEndingId = 'legend_zero';
+          state.zeroStreak = 0;
+        }
+
+        state.lastOutcome = ENDINGS[finalEndingId];
+        state.lastMissMeters = Math.max(0.2, +(Math.abs(missPx) / 28).toFixed(1));
+        unlockEnding(endingId); // 觸發隱藏彩蛋時，原本的結局也要收進圖鑑
+        unlockEnding(finalEndingId);
+        saveStorage();
+
+        if (endingId === 'parked_car') {
+          state.carAlarmTimer = 1.1;
+          addFloatText(CONFIG.PARKED_CAR_X + 28, CONFIG.GROUND_Y - 46, '逼逼逼！砸到違停！', '#D6453A');
+        } else if (endingId === 'truck_cab') {
+          addFloatText(state.truck.x, CONFIG.GROUND_Y - 68, '喂！！丟車斗啦！', '#D6453A');
+        } else if (endingId === 'rim_bounce') {
+          addFloatText(state.bag.x, CONFIG.GROUND_Y - 70, '差一點點！！', '#D6453A');
+        } else if (endingId === 'eagle_snatch') {
+          addFloatText(Math.min(Math.max(state.eagle.x, 80), 340), state.eagle.y - 26, '老鷹外帶了！', '#D6453A');
+        } else if (endingId === 'too_far') {
+          addFloatText(CONFIG.CANVAS_W - 76, 360, '飛出縣市了！', '#D6453A');
+        } else if (endingId === 'too_short') {
+          addFloatText(92, CONFIG.GROUND_Y - 44, '手滑了！', '#D6453A');
+        } else {
+          addFloatText(Math.min(Math.max(state.bag.x, 70), CONFIG.CANVAS_W - 70), CONFIG.GROUND_Y - 38, '啪嘰！沒進！', '#D6453A');
+        }
+      }
+
+      function showResultScreen() {
+        state.mode = 'RESULT';
+        hud.classList.remove('active');
+        const outcome = state.lastOutcome || ENDINGS.road_splat;
+        const totalCodex = Object.keys(ENDINGS).length;
+
+        resHeadline.textContent = outcome.headline;
+        resStamp.textContent = outcome.stamp;
+        resSubline.textContent = outcome.id === 'too_far'
+          ? '力道破表！垃圾袋已飛出本縣市雷達範圍，環保局決定放棄追蹤。'
+          : outcome.id === 'eagle_snatch'
+            ? '半空遭高空大冠鷲攔胡，你的廚餘正式展開山林自由行。'
+            : outcome.id === 'rim_bounce' || outcome.id === 'too_short' || outcome.id === 'legend_zero'
+              ? outcome.desc
+              : `距離垃圾車投入口偏差 ${state.lastMissMeters} 公尺。${outcome.desc}`;
+
+        resBags.textContent = `${state.bags} 袋`;
+        resBest.textContent = `${state.best} 袋`;
+        resChatSender.textContent = outcome.chatSender;
+        resChatText.textContent = outcome.chatText;
+        resCardTitle.textContent = outcome.title;
+        resCardDesc.textContent = outcome.desc;
+        resCodexCount.textContent = `圖鑑進度 ${state.codex.length} / ${totalCodex}`;
+        nicknameInput.value = state.nickname;
+
+        updateStartMeta();
+        resultOverlay.classList.remove('hidden');
+
+        // 若有設定後端 Apps Script，背景非同步送分（9 秒逾時，失敗不影響遊玩）
+        if (CONFIG.APPS_SCRIPT_URL && state.bags > 0) {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 9000);
+          fetch(CONFIG.APPS_SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            redirect: 'follow',
+            signal: ctrl.signal,
+            body: JSON.stringify({
+              nickname: state.nickname,
+              score: state.bags,
+              ending: outcome.id
+            })
+          }).catch(() => {}).finally(() => clearTimeout(timer));
+        }
+      }
+
+      // ==========================================
+      // 物理與畫面更新
+      // ==========================================
+      function update(dt) {
+        // 雲朵飄動
+        const windDrift = state.windAx * 0.35;
+        state.clouds.forEach((c) => {
+          c.x += (c.speed + windDrift) * dt;
+          if (c.x > view.R + 60) c.x = view.L - c.w - 20;
+          if (c.x < view.L - c.w - 40) c.x = view.R + 40;
+        });
+
+        // 粒子
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 320 * dt;
+          p.life -= dt;
+          if (p.life <= 0) state.particles.splice(i, 1);
+        }
+
+        // 漂浮文字
+        for (let i = state.floatTexts.length - 1; i >= 0; i--) {
+          const f = state.floatTexts[i];
+          f.y -= 36 * dt;
+          f.life -= dt;
+          if (f.life <= 0) state.floatTexts.splice(i, 1);
+        }
+
+        if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
+        if (state.failFlash > 0) state.failFlash = Math.max(0, state.failFlash - dt * 2.2);
+        if (state.carAlarmTimer > 0) state.carAlarmTimer = Math.max(0, state.carAlarmTimer - dt);
+        if (state.truck.bounce > 0) state.truck.bounce = Math.max(0, state.truck.bounce - dt * 4);
+
+        // 垃圾車來回行駛（首頁與遊玩中都會動）
+        if (state.mode === 'START' || state.mode === 'READY' || state.mode === 'CHARGING' || state.mode === 'FLYING') {
+          state.truck.x += state.truck.dir * state.truck.speed * dt;
+          if (state.truck.x >= CONFIG.TRUCK_MAX_X) {
+            state.truck.x = CONFIG.TRUCK_MAX_X;
+            state.truck.dir = -1;
+          } else if (state.truck.x <= CONFIG.TRUCK_MIN_X) {
+            state.truck.x = CONFIG.TRUCK_MIN_X;
+            state.truck.dir = 1;
+          }
+        }
+
+        // 老鷹巡航
+        if (state.eagle.active && (state.mode === 'READY' || state.mode === 'CHARGING' || state.mode === 'FLYING' || state.mode === 'HIT_FAIL')) {
+          state.eagle.x += state.eagle.dir * state.eagle.speed * dt;
+          state.eagle.wingPhase += dt * 11;
+          if (!state.eagle.carryingBag) {
+            if (state.eagle.x > CONFIG.CANVAS_W + 45) state.eagle.dir = -1;
+            if (state.eagle.x < -45) state.eagle.dir = 1;
+          }
+        }
+
+        // 蓄力條擺動
+        if (state.mode === 'CHARGING') {
+          state.charge += state.chargeDir * CONFIG.CHARGE_SPEED * dt;
+          if (state.charge >= 1) {
+            state.charge = 1;
+            state.chargeDir = -1;
+          } else if (state.charge <= 0.04) {
+            state.charge = 0.04;
+            state.chargeDir = 1;
+          }
+          sound.updateCharge(state.charge);
+        }
+
+        // 垃圾袋飛行與碰撞判定
+        if (state.mode === 'FLYING' && state.bag.active) {
+          const prevY = state.bag.y;
+          state.bag.vx += state.windAx * dt;
+          state.bag.vy += CONFIG.GRAVITY * dt;
+          state.bag.x += state.bag.vx * dt;
+          state.bag.y += state.bag.vy * dt;
+          state.bag.rot += state.bag.vrot * dt;
+          state.bag.trail.push({ x: state.bag.x, y: state.bag.y });
+          if (state.bag.trail.length > 18) state.bag.trail.shift();
+
+          // 1. 老鷹攔截判定
+          if (state.eagle.active) {
+            const dx = state.bag.x - state.eagle.x;
+            const dy = state.bag.y - state.eagle.y;
+            if (Math.hypot(dx, dy) < 24) {
+              state.eagle.carryingBag = true;
+              state.eagle.speed = 190;
+              state.bag.active = false;
+              spawnParticles(state.eagle.x, state.eagle.y, '#8B5A2B', 10);
+              triggerFail('eagle_snatch', 120);
+              return;
+            }
+          }
+
+          // 2. 飛出右側邊界（飛越濁水溪）
+          if (state.bag.x > CONFIG.CANVAS_W + 26) {
+            state.bag.active = false;
+            triggerFail('too_far', 400);
+            return;
+          }
+
+          // 貼著大樓外牆往下滑，不會穿進牆裡
+          if (state.bag.x < 74) {
+            state.bag.x = 74;
+            state.bag.vx = Math.max(0, state.bag.vx);
+          }
+
+          // 3. 垃圾車判定：以「穿過車斗開口那一刻」的位置為準，掉幀也不會漏判
+          const hopper = getHopperBounds();
+          const truckLeft = Math.min(hopper.left, state.truck.x - CONFIG.TRUCK_W / 2);
+          const truckRight = Math.max(hopper.right, state.truck.x + CONFIG.TRUCK_W / 2);
+          const bx = state.bag.x;
+          const hitCab = () => {
+            state.bag.active = false;
+            spawnParticles(bx, hopper.top, '#2F7DD1', 14);
+            triggerFail('truck_cab', bx - hopper.center);
+          };
+          const hitRim = () => {
+            state.bag.vy = -190;
+            state.bag.vx = bx < hopper.center ? -95 : 95;
+            spawnParticles(bx, hopper.top, '#2F7DD1', 10);
+            triggerFail('rim_bounce', bx - hopper.center);
+          };
+
+          if (state.bag.vy > 0 && prevY < hopper.top && state.bag.y >= hopper.top) {
+            if (bx >= hopper.left && bx <= hopper.right) {
+              triggerSuccess();
+              return;
+            }
+            if (bx >= hopper.left - CONFIG.RIM_PX && bx <= hopper.right + CONFIG.RIM_PX) {
+              hitRim();
+              return;
+            }
+            if (bx >= truckLeft && bx <= truckRight) {
+              hitCab();
+              return;
+            }
+          } else if (state.bag.y >= hopper.top && bx >= truckLeft - 4 && bx <= truckRight + 4) {
+            // 落到車斗高度以下才被車子撞到：車尾算擦邊，車頭算砸中司機
+            const nearRear = state.truck.dir === 1 ? bx < state.truck.x : bx > state.truck.x;
+            if (nearRear) hitRim(); else hitCab();
+            return;
+          }
+
+          // 4. 違停車車頂
+          const carL = CONFIG.PARKED_CAR_X - 4;
+          const carR = CONFIG.PARKED_CAR_X + CONFIG.PARKED_CAR_W + 6;
+          if (state.bag.y >= CONFIG.GROUND_Y - 38 && bx >= carL && bx <= carR) {
+            state.bag.active = false;
+            spawnParticles(bx, CONFIG.GROUND_Y - 34, '#2F7DD1', 14);
+            triggerFail('parked_car', bx - hopper.center);
+            return;
+          }
+
+          // 5. 落地
+          if (state.bag.y >= CONFIG.GROUND_Y - 10) {
+            state.bag.y = CONFIG.GROUND_Y - 10;
+            state.bag.active = false;
+            spawnParticles(bx, CONFIG.GROUND_Y - 10, '#2F7DD1', 14);
+            triggerFail(bx < carL ? 'too_short' : 'road_splat', bx - hopper.center);
+            return;
+          }
+        }
+
+        // 過場計時
+        if (state.mode === 'HIT_SUCCESS') {
+          state.stateTimer -= dt;
+          if (state.stateTimer <= 0) {
+            setupRound();
+          }
+        } else if (state.mode === 'HIT_FAIL') {
+          if (state.bag.active) {
+            state.bag.vy += CONFIG.GRAVITY * dt;
+            state.bag.x += state.bag.vx * dt;
+            state.bag.y += state.bag.vy * dt;
+            state.bag.rot += 8 * dt;
+            if (state.bag.y >= CONFIG.GROUND_Y - 8) {
+              state.bag.y = CONFIG.GROUND_Y - 8;
+              state.bag.vx *= 0.4;
+              state.bag.vy = 0;
+            }
+          }
+          state.stateTimer -= dt;
+          if (state.stateTimer <= 0) {
+            showResultScreen();
+          }
+        }
+      }
+
+      // ==========================================
+      // 漫畫紙感繪製函式
+      // ==========================================
+      // 畫布依螢幕大小與解析度重設：世界座標固定 420×740，多出來的空間補在天空與兩側，畫面不變形
+      const view = { s: 1, dpr: 1, L: 0, T: 0, R: 420, B: 740 };
+      function resizeCanvas() {
+        const cw = canvas.clientWidth || CONFIG.CANVAS_W;
+        const ch = canvas.clientHeight || CONFIG.CANVAS_H;
+        view.dpr = Math.min(2.5, window.devicePixelRatio || 1);
+        view.s = Math.min(cw / CONFIG.CANVAS_W, ch / CONFIG.CANVAS_H);
+        const vw = cw / view.s;
+        const vh = ch / view.s;
+        const extra = vh - CONFIG.CANVAS_H;
+        const below = Math.max(0, extra - 150);
+        view.L = -(vw - CONFIG.CANVAS_W) / 2;
+        view.R = view.L + vw;
+        view.T = -(extra - below);
+        view.B = view.T + vh;
+        canvas.width = Math.round(cw * view.dpr);
+        canvas.height = Math.round(ch * view.dpr);
+      }
+
+      const INK = '#1C252C';
+      const FONT = '-apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+
+      function poly(points, fill, stroke) {
+        ctx.beginPath();
+        points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); }
+      }
+
+      function box(x, y, w, h, r, fill, stroke) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); }
+      }
+
+      // 各站遠景地標（同色剪影，不干擾垃圾車）
+      const LANDMARKS = {
+        xinyi(g) {
+          [[150, 34, 96], [190, 44, 62], [240, 36, 128], [284, 50, 80], [342, 40, 104]].forEach(([x, w, h]) => ctx.fillRect(x, g - h, w, h));
+          poly([[240, g - 128], [258, g - 152], [276, g - 128]], ctx.fillStyle);
+        },
+        banqiao(g) {
+          // 板橋車站：高塔樓加兩側裙樓
+          ctx.fillRect(170, g - 58, 190, 58);
+          ctx.fillRect(228, g - 150, 76, 150);
+          ctx.fillRect(240, g - 164, 52, 16);
+          ctx.fillRect(140, g - 84, 26, 84);
+          ctx.fillRect(366, g - 100, 30, 100);
+        },
+        taoyuan(g) {
+          // 桃園展演中心：上寬下窄的弧頂量體
+          ctx.beginPath();
+          ctx.moveTo(196, g); ctx.lineTo(166, g - 74);
+          ctx.quadraticCurveTo(262, g - 132, 356, g - 88);
+          ctx.lineTo(330, g); ctx.closePath(); ctx.fill();
+          ctx.fillRect(362, g - 122, 32, 122);
+          ctx.fillRect(140, g - 104, 20, 104);
+        },
+        taichung(g) {
+          // 台中舊火車站：斜屋頂與中央尖塔
+          poly([[160, g - 48], [180, g - 76], [340, g - 76], [360, g - 48]], ctx.fillStyle);
+          ctx.fillRect(168, g - 50, 184, 50);
+          ctx.fillRect(244, g - 116, 32, 116);
+          poly([[240, g - 114], [260, g - 152], [280, g - 114]], ctx.fillStyle);
+        },
+        anping(g) {
+          // 安平古堡：平台、瞭望塔與尖頂
+          ctx.fillRect(170, g - 34, 200, 34);
+          ctx.fillRect(196, g - 62, 150, 30);
+          ctx.fillRect(278, g - 128, 28, 70);
+          poly([[272, g - 126], [292, g - 160], [312, g - 126]], ctx.fillStyle);
+          poly([[204, g - 60], [220, g - 84], [258, g - 84], [270, g - 60]], ctx.fillStyle);
+        },
+        zuoying(g) {
+          // 左營龍虎塔：兩座七層塔
+          [206, 304].forEach((cx) => {
+            for (let i = 0; i < 7; i++) {
+              const w = 50 - i * 4;
+              ctx.fillRect(cx - w / 2 + 5, g - 20 - i * 18, w - 10, 20);
+              poly([[cx - w / 2 - 3, g - 16 - i * 18], [cx - w / 2 + 6, g - 23 - i * 18], [cx + w / 2 - 6, g - 23 - i * 18], [cx + w / 2 + 3, g - 16 - i * 18]], ctx.fillStyle);
+            }
+            poly([[cx - 6, g - 144], [cx, g - 164], [cx + 6, g - 144]], ctx.fillStyle);
+          });
+        }
+      };
+
+      function drawSkyAndPaper(stage) {
+        const { L, T, R } = view;
+        const W = R - L;
+        const G = CONFIG.GROUND_Y;
+        const grad = ctx.createLinearGradient(0, T, 0, G);
+        grad.addColorStop(0, stage.sky[0]);
+        grad.addColorStop(0.6, stage.sky[1]);
+        grad.addColorStop(1, '#FAF6EE');
+        ctx.fillStyle = grad;
+        ctx.fillRect(L - 12, T - 12, W + 24, G - T + 24);
+
+        // 手帳淡網格線
+        ctx.strokeStyle = 'rgba(28, 37, 44, 0.045)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = Math.ceil(L / 28) * 28; x < R; x += 28) { ctx.moveTo(x, T); ctx.lineTo(x, G); }
+        for (let y = Math.ceil(T / 28) * 28; y < G; y += 28) { ctx.moveTo(L, y); ctx.lineTo(R, y); }
+        ctx.stroke();
+
+        // 高空場景的星星與地球
+        if (stage.space) {
+          ctx.fillStyle = 'rgba(28, 37, 44, 0.42)';
+          for (let i = 0; i < 26; i++) {
+            const x = L + ((i * 97 + 31) % 100) / 100 * W;
+            const y = T + ((i * 53 + 17) % 100) / 100 * (330 - T);
+            const r = 1 + (i % 3) * 0.7;
+            ctx.fillRect(x - r, y - 0.5, r * 2, 1);
+            ctx.fillRect(x - 0.5, y - r, 1, r * 2);
+          }
+        }
+        if (stage.origin === 'moon') {
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(326, 128, 34, 0, Math.PI * 2);
+          ctx.fillStyle = '#A9CFE6'; ctx.fill(); ctx.strokeStyle = INK; ctx.stroke();
+          ctx.fillStyle = '#9CC5A1';
+          ctx.beginPath(); ctx.ellipse(316, 118, 13, 8, 0.4, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(338, 140, 9, 6, -0.5, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // 雲朵
+        ctx.lineWidth = 2;
+        state.clouds.forEach((c) => {
+          if (stage.space && c.y < 330) return;
+          ctx.strokeStyle = 'rgba(28, 37, 44, 0.55)';
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.moveTo(c.x + 9, c.y + 18);
+          ctx.arc(c.x + 9, c.y + 10, 8, Math.PI / 2, Math.PI * 1.45);
+          ctx.arc(c.x + c.w * 0.42, c.y + 5, 12, Math.PI * 1.1, Math.PI * 1.85);
+          ctx.arc(c.x + c.w * 0.72, c.y + 7, 9, Math.PI * 1.25, Math.PI * 1.95);
+          ctx.arc(c.x + c.w - 8, c.y + 11, 7, Math.PI * 1.5, Math.PI * 0.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        // 該站地標剪影
+        ctx.fillStyle = '#E5DEC9';
+        ctx.fillRect(R - 30, G - 66, 40, 66);
+        LANDMARKS[stage.landmark](G);
+      }
+
+      function drawWindLines() {
+        if (Math.abs(state.windAx) < 1) return;
+        const t = performance.now() * 0.001;
+        const dir = state.windAx > 0 ? 1 : -1;
+        const span = view.R - view.L + 80;
+        ctx.strokeStyle = 'rgba(47, 125, 209, 0.4)';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 6; i++) {
+          const y = 230 + i * 58;
+          const raw = t * Math.abs(state.windAx) * 1.6 * dir + i * 115;
+          const x = view.L - 40 + (((raw % span) + span) % span);
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + dir * 34, y);
+          ctx.lineTo(x + dir * 27, y - 4);
+          ctx.stroke();
+        }
+        ctx.lineCap = 'butt';
+      }
+
+      // 起點場景：101 大樓、玉山、軌道太空站、月球
+      function drawOrigin(kind) {
+        const L = view.L - 14;
+        const G = CONFIG.GROUND_Y;
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = INK;
+        if (kind === 'tower') {
+          for (let i = 0; i < 6; i++) {
+            const y = 200 + i * 74.7;
+            poly([[L, y], [68, y], [60, y + 74.7], [L, y + 74.7]], '#CFD9D5', INK);
+            ctx.fillStyle = '#9BB8B4';
+            for (let wx = 34; wx > L - 16; wx -= 24) ctx.fillRect(wx, y + 14, 16, 42);
+          }
+          box(L, 186, 70 - L, 14, 0, '#FAF6EE', INK);
+        } else if (kind === 'mountain') {
+          poly([[L, 192], [18, 186], [70, 186], [62, 236], [78, 300], [66, 372], [80, 470], [70, 560], [82, G], [L, G]], '#A9B8A6', INK);
+          poly([[L, 192], [18, 186], [70, 186], [66, 212], [52, 204], [38, 222], [22, 206], [L, 220]], '#FFFFFF', INK);
+          ctx.strokeStyle = 'rgba(28, 37, 44, 0.3)';
+          ctx.beginPath();
+          [[14, 262, 42, 300], [40, 344, 20, 392], [22, 440, 52, 486], [44, 536, 24, 584]].forEach(([a, b, c, d]) => { ctx.moveTo(a, b); ctx.lineTo(c, d); });
+          ctx.stroke();
+          ctx.font = `900 11px ${FONT}`;
+          ctx.textAlign = 'center';
+          box(4, 228, 56, 20, 3, '#FAF6EE', INK);
+          ctx.fillStyle = INK;
+          ctx.fillText('3,952 m', 32, 242);
+        } else if (kind === 'station') {
+          box(L, 186, 72 - L, 40, 8, '#E9EEF2', INK);
+          box(L, 196, 26 - L, 20, 0, '#F5C438', INK);
+          [36, 52].forEach((x) => { ctx.beginPath(); ctx.arc(x, 206, 5, 0, Math.PI * 2); ctx.fillStyle = '#9CC9E0'; ctx.fill(); ctx.strokeStyle = INK; ctx.stroke(); });
+          ctx.beginPath(); ctx.moveTo(30, 226); ctx.lineTo(30, 244); ctx.stroke();
+          for (let i = 0; i < 3; i++) box(4, 244 + i * 26, 52, 24, 2, '#7FA9D6', INK);
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(L, 187);
+          ctx.quadraticCurveTo(20, 182, 70, 188);
+          ctx.quadraticCurveTo(66, 268, L, 300);
+          ctx.closePath();
+          ctx.fillStyle = '#DAD8D2'; ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#BDBAB2';
+          [[18, 212, 10, 5], [46, 226, 7, 4], [14, 252, 8, 5]].forEach(([x, y, a, b]) => { ctx.beginPath(); ctx.ellipse(x, y, a, b, 0, 0, Math.PI * 2); ctx.fill(); });
+        }
+      }
+
+      function drawCharacter(stage) {
+        // 風向旗
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = INK;
+        ctx.beginPath(); ctx.moveTo(14, 186); ctx.lineTo(14, 134); ctx.stroke();
+        const windDir = state.windAx < 0 ? -1 : 1;
+        const flagLen = state.windAx === 0 ? 14 : Math.min(34, 16 + Math.abs(state.windAx) * 0.16);
+        const wave = Math.sin(performance.now() * 0.012) * 3;
+        poly([[14, 136], [14 + windDir * flagLen, 141 + wave], [14, 149]], '#D6453A', INK);
+
+        const lean = state.mode === 'CHARGING' ? -state.charge * 0.45 : (state.mode === 'FLYING' ? 0.25 : 0);
+        const sad = state.mode === 'HIT_FAIL' || state.mode === 'RESULT';
+        const happy = state.mode === 'HIT_SUCCESS';
+        const hop = happy ? Math.abs(Math.sin(performance.now() * 0.014)) * 9 : 0;
+
+        ctx.save();
+        ctx.translate(44, 186 - hop);
+        ctx.rotate(lean);
+
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-4, -14); ctx.lineTo(-6, 0);
+        ctx.moveTo(4, -14); ctx.lineTo(7, 0);
+        ctx.stroke();
+
+        ctx.lineWidth = 2.5;
+        box(-10, -34, 20, 22, 6, '#FFFFFF', INK);
+
+        ctx.beginPath(); ctx.arc(0, -45, 12, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFE0BD'; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, -48, 12, Math.PI, Math.PI * 2);
+        ctx.fillStyle = INK; ctx.fill();
+
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        if (state.mode === 'CHARGING') {
+          ctx.moveTo(3, -47); ctx.lineTo(7, -45); ctx.lineTo(3, -43);
+        } else if (happy) {
+          ctx.arc(5, -44, 3, Math.PI, Math.PI * 2);
+        } else if (sad) {
+          ctx.moveTo(3, -47); ctx.lineTo(7, -43); ctx.moveTo(7, -47); ctx.lineTo(3, -43);
+        } else {
+          ctx.arc(5, -45, 0.9, 0, Math.PI * 2);
+        }
+        ctx.stroke();
+
+        if (stage.space) {
+          ctx.beginPath(); ctx.arc(0, -46, 17, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(169, 207, 230, 0.3)'; ctx.fill(); ctx.stroke();
+        }
+
+        ctx.lineWidth = 3;
+        if (state.mode === 'READY' || state.mode === 'CHARGING' || state.mode === 'START') {
+          const armAngle = state.mode === 'CHARGING' ? -2.2 - state.charge * 0.5 : -0.7;
+          const handX = Math.cos(armAngle) * 16;
+          const handY = -28 + Math.sin(armAngle) * 16;
+          ctx.beginPath(); ctx.moveTo(4, -28); ctx.lineTo(handX, handY); ctx.stroke();
+          drawTrashBag(handX + 4, handY + 5, 0, 0.85);
+        } else {
+          const a = happy ? [[-8, -30, -18, -44], [8, -30, 18, -44]] : sad ? [[-8, -30, -12, -46], [8, -30, 12, -46]] : [[6, -28, 20, -32]];
+          ctx.beginPath();
+          a.forEach(([x1, y1, x2, y2]) => { ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); });
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 蓄力條與短瞄準虛線（只顯示起手一小段，保留挑戰性）
+        if (state.mode === 'CHARGING') {
+          const bx = 12, bw = 126, bh = 16;
+          const by = Math.max(88, view.T + 74 / view.s); // 矮螢幕時讓開上方資訊框
+          box(bx, by, bw, bh, 4, '#FAF6EE');
+          ctx.fillStyle = state.charge < CONFIG.SLIP_CHARGE ? '#B9B2A2' : state.charge > 0.82 ? '#D6453A' : '#F5C438';
+          ctx.fillRect(bx + 2, by + 2, (bw - 4) * state.charge, bh - 4);
+          ctx.strokeStyle = 'rgba(28, 37, 44, 0.45)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          [0.25, 0.5, 0.75].forEach((r) => { ctx.moveTo(bx + 2 + (bw - 4) * r, by + 2); ctx.lineTo(bx + 2 + (bw - 4) * r, by + bh - 2); });
+          ctx.stroke();
+          ctx.lineWidth = 2.4;
+          box(bx, by, bw, bh, 4, null, INK);
+
+          const v = throwVelocity(state.charge);
+          ctx.fillStyle = INK;
+          for (let i = 1; i <= 5; i++) {
+            const t = i * 0.065;
+            ctx.beginPath();
+            ctx.arc(CONFIG.ORIGIN_X + 10 + v.vx * t + 0.5 * state.windAx * t * t,
+              CONFIG.ORIGIN_Y - 6 + v.vy * t + 0.5 * CONFIG.GRAVITY * t * t, 2.8 - i * 0.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      function drawGroundAndStreet(stage) {
+        const { L, R, B } = view;
+        const G = CONFIG.GROUND_Y;
+        ctx.fillStyle = '#D9D2C5';
+        ctx.fillRect(L - 12, G, R - L + 24, 8);
+        ctx.fillStyle = '#4B555E';
+        ctx.fillRect(L - 12, G + 6, R - L + 24, B - G + 12);
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(L - 12, G); ctx.lineTo(R + 12, G); ctx.stroke();
+
+        // 紅線（違停區）
+        ctx.strokeStyle = '#D6453A';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(82, G + 3); ctx.lineTo(144, G + 3); ctx.stroke();
+
+        ctx.strokeStyle = '#FAF6EE';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([18, 16]);
+        ctx.beginPath(); ctx.moveTo(L, G + 48); ctx.lineTo(R, G + 48); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 違停小轎車
+        const px = CONFIG.PARKED_CAR_X;
+        const cw = CONFIG.PARKED_CAR_W;
+        const alarmOn = state.carAlarmTimer > 0 && Math.floor(state.carAlarmTimer * 8) % 2 === 0;
+        const body = alarmOn ? '#D6453A' : '#E9EEF2';
+        ctx.lineWidth = 2.2;
+        box(px + 9, G - 31, 29, 14, 4, body, INK);
+        box(px, G - 20, cw, 16, 4, body, INK);
+        ctx.fillStyle = '#CFE8F5';
+        ctx.fillRect(px + 13, G - 28, 9, 7);
+        ctx.fillRect(px + 25, G - 28, 9, 7);
+        ctx.fillStyle = INK;
+        ctx.beginPath();
+        ctx.arc(px + 11, G - 4, 5.5, 0, Math.PI * 2);
+        ctx.arc(px + cw - 11, G - 4, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 路燈與站名牌
+        const lx = CONFIG.LAMP_X;
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(lx, G); ctx.lineTo(lx, G - 92); ctx.stroke();
+        ctx.font = `900 12px ${FONT}`;
+        ctx.textAlign = 'center';
+        const tw = ctx.measureText(stage.place).width + 14;
+        const sx = Math.min(lx - tw / 2, view.R - tw - 5);
+        ctx.lineWidth = 2;
+        box(sx, G - 108, tw, 22, 4, '#2B8A57', INK);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(stage.place, sx + tw / 2, G - 93);
+      }
+
+      function drawTruck() {
+        const t = state.truck;
+        const halfW = CONFIG.TRUCK_W / 2;
+        const H = CONFIG.TRUCK_H;
+        const hw = t.hopperW;
+
+        ctx.save();
+        ctx.translate(t.x, CONFIG.GROUND_Y - Math.sin(t.bounce * Math.PI) * 5);
+        if (t.dir === -1) ctx.scale(-1, 1);
+        ctx.lineWidth = 2.5;
+
+        // 車身
+        box(-halfW + 2, -H + 12, 78, 32, 3, '#F5C438', INK);
+        // 開口車斗：深色開口的寬度就是實際判定範圍
+        const hx = -halfW - 6;
+        poly([[hx, -H - 2], [hx + hw, -H - 2], [hx + hw - 5, -H + 20], [hx + 6, -H + 20]], '#2A353D', INK);
+        ctx.strokeStyle = '#FAF6EE';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(hx + 1, -H - 2); ctx.lineTo(hx + hw - 1, -H - 2); ctx.stroke();
+        ctx.fillStyle = '#2B8A57';
+        ctx.fillRect(-halfW + 6, -22, 68, 8);
+
+        // 車頭
+        ctx.lineWidth = 2.5;
+        box(halfW - 38, -42, 38, 34, 5, '#F5C438', INK);
+        ctx.lineWidth = 2;
+        box(halfW - 21, -37, 17, 15, 2, '#CFE8F5', INK);
+
+        [-halfW + 22, halfW - 18].forEach((wx) => {
+          ctx.beginPath(); ctx.arc(wx, -8, 10, 0, Math.PI * 2); ctx.fillStyle = INK; ctx.fill();
+          ctx.beginPath(); ctx.arc(wx, -8, 4, 0, Math.PI * 2); ctx.fillStyle = '#FAF6EE'; ctx.fill();
+        });
+        ctx.restore();
+
+        // 投入口提示箭頭
+        const hopper = getHopperBounds();
+        const y = hopper.top - 10 + Math.sin(performance.now() * 0.009) * 4;
+        ctx.lineWidth = 2;
+        poly([[hopper.center, y], [hopper.center - 8, y - 12], [hopper.center + 8, y - 12]], '#2B8A57', INK);
+      }
+
+      function drawEagle() {
+        if (!state.eagle.active) return;
+        const e = state.eagle;
+        const wingY = Math.sin(e.wingPhase) * 10;
+
+        ctx.save();
+        ctx.translate(e.x, e.y);
+        if (e.dir === -1) ctx.scale(-1, 1);
+
+        // 翅膀
+        ctx.strokeStyle = '#1C252C';
+        ctx.fillStyle = '#6E4A2E';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-18, 0);
+        ctx.quadraticCurveTo(-4, -18 + wingY, 10, -2);
+        ctx.quadraticCurveTo(0, 8, -18, 0);
+        ctx.fill();
+        ctx.stroke();
+
+        // 身體與頭
+        ctx.beginPath();
+        ctx.ellipse(2, 2, 15, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 黃嘴喙
+        ctx.fillStyle = '#F5C438';
+        ctx.beginPath();
+        ctx.moveTo(16, 0);
+        ctx.lineTo(24, 3);
+        ctx.lineTo(16, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 眼睛
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(11, 0, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1C252C';
+        ctx.beginPath();
+        ctx.arc(12, 0, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (e.carryingBag) {
+          drawTrashBag(0, 18, 0.2, 0.85);
+        }
+
+        ctx.restore();
+      }
+
+      function drawTrashBag(x, y, rot, scale = 1) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.scale(scale, scale);
+
+        // 雙耳綁結（臺灣專用垃圾袋藍色）
+        ctx.fillStyle = '#2F7DD1';
+        ctx.strokeStyle = '#1C252C';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-3, -10);
+        ctx.lineTo(-9, -18);
+        ctx.lineTo(-1, -14);
+        ctx.lineTo(6, -18);
+        ctx.lineTo(3, -10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 袋身
+        ctx.beginPath();
+        ctx.moveTo(-5, -10);
+        ctx.bezierCurveTo(-15, -4, -14, 13, 0, 13);
+        ctx.bezierCurveTo(14, 13, 15, -4, 5, -10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 反光線
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-6, -2);
+        ctx.quadraticCurveTo(-8, 4, -4, 7);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawBagAndTrail() {
+        if (!state.bag.active) return;
+        // 飛行殘影
+        state.bag.trail.forEach((pt, idx) => {
+          const alpha = (idx / state.bag.trail.length) * 0.35;
+          ctx.fillStyle = `rgba(47, 125, 209, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 2 + (idx / state.bag.trail.length) * 3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        drawTrashBag(state.bag.x, state.bag.y, state.bag.rot, 1);
+      }
+
+      function drawEffects() {
+        state.particles.forEach((p) => {
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.strokeStyle = '#1C252C';
+          ctx.lineWidth = 1.2;
+          ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+          ctx.strokeRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+        });
+        ctx.globalAlpha = 1;
+
+        state.floatTexts.forEach((f) => {
+          ctx.globalAlpha = Math.min(1, f.life * 1.4);
+          ctx.font = `900 18px ${FONT}`;
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#FAF6EE';
+          ctx.strokeText(f.text, f.x, f.y);
+          ctx.fillStyle = f.color;
+          ctx.fillText(f.text, f.x, f.y);
+        });
+        ctx.globalAlpha = 1;
+
+        // 僅於真正失敗瞬間顯示短暫紅框
+        if (state.failFlash > 0) {
+          ctx.strokeStyle = `rgba(214, 69, 58, ${state.failFlash * 0.85})`;
+          ctx.lineWidth = 12;
+          ctx.strokeRect(view.L + 6, view.T + 6, view.R - view.L - 12, view.B - view.T - 12);
+        }
+      }
+
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function render() {
+        const k = view.s * view.dpr;
+        const stage = state.mode === 'START' ? STAGES[0] : getShownStage();
+        ctx.setTransform(k, 0, 0, k, -view.L * k, -view.T * k);
+        ctx.save();
+        if (state.shakeTime > 0 && !reduceMotion) {
+          ctx.translate((Math.random() - 0.5) * state.shakeMag * 2, (Math.random() - 0.5) * state.shakeMag * 2);
+        }
+        drawSkyAndPaper(stage);
+        drawWindLines();
+        drawOrigin(stage.origin);
+        drawGroundAndStreet(stage);
+        drawCharacter(stage);
+        drawTruck();
+        drawEagle();
+        drawBagAndTrail();
+        drawEffects();
+        ctx.restore();
+      }
+
+      // 投進的慶祝畫面還停在原本那一站，下一回合才換景
+      function getShownStage() {
+        const n = state.mode === 'HIT_SUCCESS' ? state.bags - 1 : state.bags;
+        return STAGES[Math.min(Math.max(n, 0), STAGES.length - 1)];
+      }
+
+      // ==========================================
+      // 圖鑑與 9:16 限動戰績圖生成
+      // ==========================================
+      function openCodex() {
+        codexProgress.textContent = `荒謬結局圖鑑 (${state.codex.length}/${Object.keys(ENDINGS).length})`;
+        fillCodex(codexGrid);
+        codexOverlay.classList.remove('hidden');
+      }
+
+      function fillCodex(grid) {
+        grid.textContent = '';
+        Object.values(ENDINGS).forEach((item) => {
+          const unlocked = state.codex.includes(item.id);
+          const card = document.createElement('div');
+          card.className = unlocked ? 'codex-item' : 'codex-item locked';
+          const nameEl = document.createElement('div');
+          nameEl.className = 'codex-item-name';
+          nameEl.textContent = unlocked ? item.title : '？？？';
+          const descEl = document.createElement('div');
+          descEl.className = 'codex-item-desc';
+          descEl.textContent = unlocked ? item.desc : '尚未觸發此荒謬結局';
+          card.appendChild(nameEl);
+          card.appendChild(descEl);
+          grid.appendChild(card);
+        });
+      }
+
+      function generateShareImage() {
+        const sc = document.createElement('canvas');
+        sc.width = 1080;
+        sc.height = 1920;
+        const sctx = sc.getContext('2d');
+        sctx.scale(1.5, 1.5); // 版面以 720×1280 計算，輸出 1080×1920
+        const outcome = state.lastOutcome || ENDINGS.road_splat;
+
+        // 紙感底色
+        sctx.fillStyle = '#FAF6EE';
+        sctx.fillRect(0, 0, 720, 1280);
+
+        // 方格底紋
+        sctx.strokeStyle = 'rgba(28, 37, 44, 0.05)';
+        sctx.lineWidth = 2;
+        for (let x = 0; x < 720; x += 40) {
+          sctx.beginPath(); sctx.moveTo(x, 0); sctx.lineTo(x, 1280); sctx.stroke();
+        }
+        for (let y = 0; y < 1280; y += 40) {
+          sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(720, y); sctx.stroke();
+        }
+
+        // 外框海報線
+        sctx.strokeStyle = '#1C252C';
+        sctx.lineWidth = 6;
+        sctx.strokeRect(36, 48, 648, 1184);
+
+        // 頂部標籤
+        sctx.fillStyle = '#F5C438';
+        sctx.fillRect(72, 92, 310, 48);
+        sctx.strokeRect(72, 92, 310, 48);
+        sctx.fillStyle = '#1C252C';
+        sctx.font = `900 24px ${FONT}`;
+        sctx.fillText('臺灣跨縣市環保局通知單', 92, 124);
+
+        // 主標
+        sctx.font = `900 58px ${FONT}`;
+        sctx.fillText('跨縣市丟垃圾', 72, 224);
+
+        // 市民代號
+        sctx.fillStyle = '#54616C';
+        sctx.font = `800 28px ${FONT}`;
+        sctx.fillText(`投遞市民：${state.nickname}`, 72, 276);
+
+        // 成績大卡
+        sctx.fillStyle = '#FFFFFF';
+        sctx.fillRect(72, 320, 576, 240);
+        sctx.lineWidth = 5;
+        sctx.strokeRect(72, 320, 576, 240);
+
+        sctx.fillStyle = '#54616C';
+        sctx.font = `800 26px ${FONT}`;
+        sctx.fillText('連續精準投進', 110, 384);
+
+        sctx.fillStyle = '#1C252C';
+        sctx.font = `900 108px ${FONT}`;
+        sctx.fillText(`${state.bags} 袋`, 110, 504);
+
+        // 印章
+        sctx.save();
+        sctx.translate(520, 435);
+        sctx.rotate(0.14);
+        sctx.strokeStyle = '#D6453A';
+        sctx.lineWidth = 5;
+        sctx.strokeRect(-92, -38, 184, 76);
+        sctx.fillStyle = '#D6453A';
+        sctx.font = `900 30px ${FONT}`;
+        sctx.textAlign = 'center';
+        sctx.fillText(outcome.stamp, 0, 12);
+        sctx.restore();
+
+        // 案發結果區
+        sctx.textAlign = 'left';
+        sctx.fillStyle = '#1C252C';
+        sctx.font = `900 36px ${FONT}`;
+        sctx.fillText(`結局：${outcome.title}`, 72, 650);
+
+        sctx.fillStyle = '#54616C';
+        sctx.font = `700 28px ${FONT}`;
+        wrapCanvasText(sctx, outcome.headline + '。' + outcome.desc, 72, 710, 576, 44);
+
+        // 社區群組對話框
+        sctx.fillStyle = '#EEF4EC';
+        sctx.fillRect(72, 875, 576, 175);
+        sctx.strokeStyle = '#1C252C';
+        sctx.lineWidth = 4;
+        sctx.strokeRect(72, 875, 576, 175);
+
+        sctx.fillStyle = '#2B8A57';
+        sctx.font = `900 24px ${FONT}`;
+        sctx.fillText('【社區管委會緊急通報】', 98, 922);
+        sctx.fillStyle = '#1C252C';
+        sctx.font = `700 26px ${FONT}`;
+        wrapCanvasText(sctx, `${outcome.chatSender}${outcome.chatText}`, 98, 968, 524, 38);
+
+        // 底部頁尾
+        sctx.fillStyle = '#54616C';
+        sctx.font = `800 24px ${FONT}`;
+        sctx.fillText(`歷史最高紀錄：${state.best} 袋 ｜ 圖鑑 ${state.codex.length}/${Object.keys(ENDINGS).length}`, 72, 1140);
+        sctx.fillStyle = '#1C252C';
+        sctx.font = `900 26px ${FONT}`;
+        sctx.fillText('不服來戰，看你能跨幾個縣市！', 72, 1188);
+
+        const dataUrl = sc.toDataURL('image/png');
+        shareImgPreview.src = dataUrl;
+        shareOverlay.classList.remove('hidden');
+      }
+
+      function wrapCanvasText(context, text, x, y, maxWidth, lineHeight) {
+        let line = '';
+        let curY = y;
+        for (let i = 0; i < text.length; i++) {
+          const testLine = line + text[i];
+          if (context.measureText(testLine).width > maxWidth && line.length > 0 && !'，。、；：！？）」』…,.!?)'.includes(text[i])) {
+            context.fillText(line, x, curY);
+            line = text[i];
+            curY += lineHeight;
+          } else {
+            line = testLine;
+          }
+        }
+        if (line) context.fillText(line, x, curY);
+      }
+
+      // ==========================================
+      // 事件綁定（手機單指追蹤、防長按選單、桌機空白鍵）
+      // ==========================================
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (state.mode !== 'READY' && state.mode !== 'HIT_SUCCESS') return;
+        if (state.activePointerId !== null) return;
+        e.preventDefault();
+        state.activePointerId = e.pointerId;
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        if (state.mode === 'HIT_SUCCESS') state.pressBuffered = true;
+        else beginCharge();
+      });
+
+      function handlePointerEnd(e) {
+        if (state.activePointerId === null || e.pointerId !== state.activePointerId) return;
+        state.activePointerId = null;
+        if (state.mode === 'CHARGING') releaseThrow();
+      }
+
+      canvas.addEventListener('pointerup', handlePointerEnd);
+      canvas.addEventListener('pointercancel', cancelCharge);
+      window.addEventListener('blur', cancelCharge);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          cancelCharge();
+          if (sound.ctx) sound.ctx.suspend().catch(() => {});
+        } else if (sound.ctx) {
+          sound.ctx.resume().catch(() => {});
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Escape') {
+          codexOverlay.classList.add('hidden');
+          shareOverlay.classList.add('hidden');
+          return;
+        }
+        // 焦點在輸入框或按鈕上時，空白鍵維持原本的功能
+        if (/^(INPUT|BUTTON)$/.test(document.activeElement.tagName)) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (e.repeat) return;
+          if (state.mode === 'READY' && !state.spaceDown) {
+            state.spaceDown = true;
+            beginCharge();
+          } else if (state.mode === 'HIT_SUCCESS') {
+            state.spaceDown = true;
+            state.pressBuffered = true;
+          } else if (state.mode === 'START' && codexOverlay.classList.contains('hidden')) {
+            startGame();
+          } else if (state.mode === 'RESULT' && codexOverlay.classList.contains('hidden') && shareOverlay.classList.contains('hidden')) {
+            startGame();
+          }
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'Space' && state.spaceDown) {
+          e.preventDefault();
+          state.spaceDown = false;
+          if (state.mode === 'CHARGING') releaseThrow();
+        }
+      });
+
+      btnStart.addEventListener('click', startGame);
+      btnRetry.addEventListener('click', startGame);
+
+      btnMute.addEventListener('click', () => {
+        sound.unlock();
+        state.muted = !state.muted;
+        updateMuteIcon();
+        saveStorage();
+        btnMute.blur();
+        if (state.muted) {
+          sound.stopBgm();
+          sound.stopCharge();
+        } else if (state.mode === 'READY' || state.mode === 'CHARGING' || state.mode === 'FLYING') {
+          sound.startBgm();
+        }
+      });
+
+      function updateMuteIcon() {
+        iconSoundOn.style.display = state.muted ? 'none' : 'block';
+        iconSoundOff.style.display = state.muted ? 'block' : 'none';
+      }
+
+      function saveNickname() {
+        state.nickname = nicknameInput.value.trim().slice(0, 12) || '高空市民';
+        nicknameInput.value = state.nickname;
+        saveStorage();
+        updateStartMeta();
+      }
+
+      nicknameInput.addEventListener('change', saveNickname); // 沒按儲存就再玩一局也會記住
+      btnSaveNick.addEventListener('click', () => {
+        saveNickname();
+        showToast('市民代號已更新');
+      });
+
+      btnShareImg.addEventListener('click', () => {
+        saveNickname();
+        generateShareImage();
+      });
+
+      btnDownloadShare.addEventListener('click', async () => {
+        const name = `跨縣市丟垃圾_${state.bags}袋.png`;
+        // 手機先開系統分享選單（可存到照片），不支援才用下載
+        if (window.matchMedia('(pointer: coarse)').matches && navigator.canShare) {
+          try {
+            const bin = atob(shareImgPreview.src.split(',')[1]);
+            const file = new File([Uint8Array.from(bin, (c) => c.charCodeAt(0))], name, { type: 'image/png' });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file] });
+              return;
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        const link = document.createElement('a');
+        link.download = name;
+        link.href = shareImgPreview.src;
+        link.click();
+      });
+
+      btnCopyText.addEventListener('click', async () => {
+        const outcome = state.lastOutcome || ENDINGS.road_splat;
+        const link = location.protocol === 'https:' ? '\n' + location.href.split(/[?#]/)[0] : '';
+        const text = `【跨縣市丟垃圾】我連續投進 ${state.bags} 袋！最後觸發結局「${outcome.title}」：${outcome.headline}。你也來試試看能不能丟進垃圾車！${link}`;
+        let ok = false;
+        try {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        } catch (_) {
+          // LINE 內建瀏覽器備援
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+          document.body.appendChild(ta);
+          ta.select();
+          try { ok = document.execCommand('copy'); } catch (_) {}
+          ta.remove();
+        }
+        showToast(ok ? '已複製戰績文案' : '複製失敗，請改用戰績圖分享');
+      });
+
+      btnOpenCodexStart.addEventListener('click', openCodex);
+      btnOpenCodexResult.addEventListener('click', openCodex);
+      btnCloseCodex.addEventListener('click', () => codexOverlay.classList.add('hidden'));
+      btnCloseShare.addEventListener('click', () => shareOverlay.classList.add('hidden'));
+
+      // 主迴圈
+      let lastTime = performance.now();
+      const STEP = 1 / 120; // 固定步長：不論螢幕更新率或掉幀，手感都一致
+      let acc = 0;
+      function loop(now) {
+        acc += Math.min(0.1, (now - lastTime) / 1000);
+        lastTime = now;
+        while (acc >= STEP) {
+          update(STEP);
+          acc -= STEP;
+        }
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      // 舊版 Safari 沒有 roundRect
+      if (!ctx.roundRect) {
+        CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+          const q = Math.min(r || 0, w / 2, h / 2);
+          this.moveTo(x + q, y);
+          this.arcTo(x + w, y, x + w, y + h, q);
+          this.arcTo(x + w, y + h, x, y + h, q);
+          this.arcTo(x, y + h, x, y, q);
+          this.arcTo(x, y, x + w, y, q);
+          this.closePath();
+        };
+      }
+
+      loadStorage();
+      updateMuteIcon();
+      updateRoute();
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+      if (window.ResizeObserver) new ResizeObserver(resizeCanvas).observe(canvas);
+      initClouds();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
