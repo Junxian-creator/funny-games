@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<!--
+  靈魂畫師抓通緝犯｜單檔網頁小遊戲
+  使用者：朋友群組，手機為主、電腦也能玩；可一支手機輪流玩。主要動作：看嫌犯幾秒，憑記憶用手指畫出來，看警察照畫抓回什麼。
+  不蒐集任何個資；紀錄只存在自己的裝置（localStorage）。角色與對話全為虛構。
+-->
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>靈魂畫師抓通緝犯</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#DCE8EA">
+<meta property="og:type" content="website">
+<meta property="og:title" content="靈魂畫師抓通緝犯">
+<meta property="og:description" content="看嫌犯幾秒，憑記憶畫出來，警察照你的畫抓人。">
+<meta property="og:url" content="https://junxian-creator.github.io/funny-games/soul-sketch/">
+<meta property="og:image" content="https://junxian-creator.github.io/funny-games/soul-sketch/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+:root{--ink:#2F2A28;--ink2:#6E5E58;--paper:#FFFBF2;--soft:#F5ECDC;--red:#2B5876;--me:#CFE0EA;--font:"Huninn","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#DCE8EA;color:var(--ink);font:16px/1.5 var(--font)}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;border-radius:14px;min-height:44px;padding:0 16px;background:var(--soft);cursor:pointer;white-space:nowrap;transition:transform .15s}
+button:active{transform:scale(.97)}button:focus-visible{outline:3px solid #3E7FA6;outline-offset:2px}
+@media(hover:hover){button:hover{filter:brightness(.96)}}
+.go{background:var(--red);color:#fff;font-size:20px;min-height:58px;border-radius:18px;padding:0 28px}
+[hidden]{display:none!important}h1,h2,h3,b{font-weight:400}
+#top{position:fixed;inset:calc(10px + env(safe-area-inset-top)) 12px auto;display:flex;gap:6px;pointer-events:none;z-index:3}
+#top button{pointer-events:auto;font-size:14px;padding:0 11px;background:#FFFBF2E8;border-radius:12px}
+#line{margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:15px;background:#FFFBF2E8;border-radius:12px;padding:0 12px;line-height:44px;white-space:nowrap}.home #line{visibility:hidden}
+#home,#sheet{visibility:hidden;opacity:0;transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1)}#home.on,#sheet.on{visibility:visible;opacity:1;transform:none}
+#bar{position:fixed;top:calc(60px + env(safe-area-inset-top));left:12px;right:12px;height:26px;border-radius:9px;background:#FFFBF2E8;overflow:hidden;font-size:15px;line-height:26px;z-index:2;pointer-events:none;visibility:hidden;font-variant-numeric:tabular-nums}#bar.on{visibility:visible}
+#fill{position:absolute;inset:0;background:#F2C14E;transform-origin:0 0;transform:scaleX(0)}#bar span{position:absolute;left:12px}#bar b{position:absolute;right:12px}
+#home{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(68px + env(safe-area-inset-top)) 24px calc(16px + env(safe-area-inset-bottom));pointer-events:none;z-index:2;background:linear-gradient(#FFFBF2FA 0,#FFFBF2F0 30%,#FFFBF200 33%,#FFFBF200 70%,#FFFBF2F0 76%)}
+#home>*{pointer-events:auto}h1{font-size:clamp(44px,13.4vw,60px);line-height:1.08;margin:0 0 8px;color:var(--red)}h1 span{display:block}#home p{margin:0;font-size:18px;line-height:1.5}
+.act{display:grid;gap:8px}.act small{font-size:13px;color:var(--ink2);text-align:center}
+#stops{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-size:14px}#stops button{font-size:14px;padding:0 10px;background:#FFFBF2D9}#stops:empty,#best:empty{display:none}#best{text-align:center;font-size:15px}
+#party{background:#F2C14E;font-size:17px;min-height:50px}#again{background:#FFFBF2D9}#perf{background:none;font-size:13px;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;padding:0;justify-self:center}
+#rep{white-space:pre-wrap;font-size:15px;line-height:1.7;margin:10px 0}#dev{font-size:13px;color:var(--ink2)}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:62%;overflow-y:auto;background:var(--paper);border-radius:24px 24px 0 0;padding:18px 20px calc(14px + env(safe-area-inset-bottom));transform:translateY(40px);z-index:4;box-shadow:0 -8px 32px #2f2a2818}
+#tools{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));display:none;gap:8px;z-index:3}#tools.on{display:flex}#tools button{min-height:56px;background:#FFFBF2;padding:0 14px}#tools .go{flex:1;background:var(--red)}#tools button:disabled{color:#9a8d86;cursor:default;filter:none}
+#bar.hot #fill{background:#E58C7A}
+#marks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 10px;font-size:14px}#marks[hidden]{display:none}#marks div{display:grid;grid-template-columns:1fr auto;gap:3px 2px}#marks b{font-variant-numeric:tabular-nums;font-size:13px;line-height:21px}#marks u{grid-column:1/-1;height:8px;border-radius:4px;background:#E7DFD0;overflow:hidden}#marks s{display:block;height:100%;background:#5E8F6B;border-radius:4px}#marks .low s{background:#D9705F}#marks .na{opacity:.55}
+#sub{font-size:15px;color:var(--ink2)}#sub em{font-style:normal;background:#F2C14E;color:var(--ink);border-radius:99px;padding:1px 9px;margin-left:7px;font-size:13px}
+h2{font-size:29px;line-height:1.25;margin:2px 0 10px;text-wrap:balance}
+#chat{background:#DCE7EA;border-radius:16px;padding:12px;display:grid;gap:9px}#chat>div{display:grid;grid-template-columns:36px 1fr;gap:0 8px;animation:in .25s both}#chat canvas{width:36px;height:36px;grid-row:1/3}#chat i{font-style:normal;font-size:13px;line-height:1.3;color:var(--ink2)}#chat p{margin:2px 0 0;background:#FFF;border-radius:4px 15px 15px 15px;padding:5px 12px;justify-self:start}
+#chat>.me{display:flex}#chat .me p{background:var(--me);border-radius:15px 15px 4px 15px;font-size:17px}#chat>.sys{display:block;text-align:center;font-size:14px;color:var(--ink2)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+#top button{flex:none}#chat{margin-bottom:12px}#pa{white-space:pre-line;margin:10px 0 12px;font-size:16px}#pa:empty,#sub:empty{display:none}
+.btns{display:flex;gap:8px;position:sticky;bottom:0;background:var(--paper)}.btns .go{flex:1;min-height:52px;padding:0 12px}.btns button{min-height:52px}
+#rank{margin:0 0 12px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}#rank:empty{display:none}#rank button{width:100%;height:100%;white-space:normal;padding:6px;display:grid;text-align:center;justify-items:center;align-content:start}#rank canvas{width:100%;aspect-ratio:1;border-radius:9px}#rank b{font-size:14px;line-height:1.35;margin-top:4px;font-variant-numeric:tabular-nums}#rank small{font-size:13px;color:var(--ink2);line-height:1.3}#rank .last button{background:#F6D3CB}
+#zc{width:100%;max-height:60dvh;object-fit:contain;display:block;border-radius:12px;background:#FFF}#zs{margin:10px 0 0}
+dialog{border:0;border-radius:24px;padding:18px;width:min(620px,calc(100vw - 24px));max-height:88dvh;background:var(--paper);color:var(--ink);font:inherit;overflow-y:auto}
+dialog::backdrop{background:#2f2a2877}dialog header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}dialog h2{margin:0}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:14px 8px;text-align:center;margin-top:12px}#grid h3{grid-column:1/-1;margin:6px 0 -4px;font-size:18px;text-align:left}#grid button{background:none;padding:0;white-space:normal;min-width:0}#grid button:disabled{cursor:default;filter:none}#bookn{min-height:4.6em}#bookn b{display:block;font-size:20px;color:var(--red)}#grid canvas{width:72px;height:72px;display:block;margin:0 auto 4px}#grid b{text-wrap:balance;display:block;font-size:15px;line-height:1.3}
+#pic{width:100%;max-height:58dvh;object-fit:contain;display:block;border-radius:12px}#dshare p{margin:8px 0;text-align:center;font-size:14px;color:var(--ink2)}.row{display:flex;gap:8px}.row button{flex:1}
+.num{display:flex;align-items:center;justify-content:center;gap:20px;margin:14px 0}.num b{font-size:44px;min-width:64px;text-align:center}.num button{font-size:26px;width:56px;min-height:56px;padding:0}#dparty p{margin:0 0 8px}#dparty .go{width:100%}
+@media(max-width:380px){#top{inset-inline:8px;gap:5px}#top button{padding:0 8px}#line{padding:0 9px}}
+@media(max-height:700px) and (max-width:899px){#home{padding-top:60px}h1{font-size:38px}#home p{font-size:16px}h2{font-size:23px;margin-bottom:7px}#chat{padding:9px;gap:6px}#chat p{padding:3px 11px}#pa{margin:7px 0 9px}#sheet{padding-top:12px}.go{min-height:50px}.act{gap:6px}}
+@media(min-width:900px){
+ dialog#dbook{width:min(860px,calc(100vw - 80px))}#grid{grid-template-columns:repeat(5,1fr)}#grid canvas{width:80px;height:80px}#top{inset:20px 28px auto}#top button,#line{font-size:16px}#bar{top:20px;left:50%;right:auto;width:min(420px,40vw);transform:translateX(-50%);height:44px;line-height:44px;border-radius:12px;font-size:17px}
+ #home{padding:12vh 0 5vh max(5vw,40px);width:60vw;background:linear-gradient(90deg,#FFFBF2FA 0,#FFFBF2EE 52%,#FFFBF200)}h1{font-size:clamp(60px,6.6vw,96px)}#home p{font-size:22px}.act{justify-items:start;width:max-content;max-width:50vw}.act small{text-align:left}.go,#party,#again{min-width:270px}#sheet .go{min-width:0}#stops{justify-content:flex-start}#perf{justify-self:start}
+ #tools{flex-direction:column;bottom:auto;width:150px}#tools .go{order:-1;flex:none;min-height:64px}#marks{gap:14px}
+ #sheet{left:auto;right:28px;bottom:auto;top:50%;width:430px;max-height:calc(100% - 150px);border-radius:24px;padding:28px;transform:translate(40px,-50%)}#sheet.on{transform:translate(0,-50%)}h2{font-size:36px;margin-bottom:16px}#pa{margin:14px 0 20px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#sheet{padding-bottom:0}.btns{padding:6px 0 calc(14px + env(safe-area-inset-bottom))}@media(min-width:900px){.btns{padding-bottom:28px}}
+#lobby{display:none;position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:4;font-size:14px;line-height:44px;padding:0 13px;background:#FFFBF2E8;border-radius:12px;color:inherit;text-decoration:none}
+.home #lobby{display:block}.home #homeb{display:none}#lobby:focus-visible{outline:3px solid #3E7FA6;outline-offset:2px}
+@media(min-width:900px){#lobby{top:20px;left:28px;font-size:16px}}
+</style>
+</head>
+<body class="home">
+<canvas id="cv" aria-label="遊戲畫面。看完嫌犯後，用手指或滑鼠把長相畫在紙上"></canvas>
+<div id="top"><div id="line"></div><button id="book">名冊</button><button id="snd" aria-pressed="true">聲音開</button><button id="homeb">首頁</button></div>
+<div id="bar"><div id="fill"></div><span id="pct"></span><b id="sec"></b></div>
+<div id="tools"><button id="undo">擦掉一筆</button><button id="wipe">全部重畫</button><button id="done" class="go">畫好了</button></div>
+<a id="lobby" href="../" onkeydown="event.stopPropagation()">回大廳</a>
+<main id="home">
+  <div><h1><span>靈魂畫師</span><span>抓通緝犯</span></h1><p>你畫什麼，警察就抓什麼。</p></div>
+  <div class="act"><div id="best"></div><button class="go" id="start">開始辦案</button><button id="party">一支手機，大家畫同一個人</button><button id="again" hidden>從頭來過</button><div id="stops"></div><small>看幾秒，憑記憶畫。畫不像就抓錯人。</small><button id="perf"></button></div>
+</main>
+<section id="sheet" aria-live="polite"><div id="sub"></div><h2 id="ttl"></h2><div id="marks" hidden></div><div id="chat"></div><p id="pa"></p><ol id="rank"></ol><div class="btns"><button class="go" id="next"></button><button id="share">分享</button></div></section>
+<dialog id="dbook"><header><h2>警局名冊</h2><button data-x>關閉</button></header><div id="bookn"></div><div id="grid"></div></dialog>
+<dialog id="dparty"><header><h2>大家畫同一個人</h2><button data-x>關閉</button></header><p>每個人看同一個嫌犯，輪流憑記憶畫。全部畫完才一起公布，最不像的人接受處分。</p><div class="num"><button id="less" aria-label="減少一人">－</button><b id="pn">6</b><button id="more" aria-label="增加一人">＋</button></div><button class="go" id="pgo">開始，第 1 位拿好手機</button></dialog>
+<dialog id="dshare"><header><h2>戰績圖</h2><button data-x>關閉</button></header><img id="pic" alt="這一次的戰績圖"><p>手機長按圖片可以儲存</p><div class="row"><button id="copy">複製戰績文字</button><button id="send" class="go" hidden>傳給朋友</button></div></dialog>
+<dialog id="dzoom"><header><h2 id="zt"></h2><button data-x>關閉</button></header><canvas id="zc"></canvas><p id="zs"></p></dialog>
+<dialog id="dperf"><header><h2>順暢度紀錄</h2><button data-x>關閉</button></header><div>覺得卡的時候，截圖這一頁給我就好。</div><div id="rep"></div><div id="dev"></div></dialog>
+<script>
+{
+/* ===== 造型：每張臉、每樣東西都由「形狀清單」組成 =====
+   同一份清單拿來上色顯示，也拿來和玩家的畫比對，所以看到什麼就比什麼 */
+const TAU = Math.PI * 2, INK = '#2F2A28', SKIN = '#F6CDA8', HAIRC = '#3E332F';
+const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, pickOne = a => a[Math.random() * a.length | 0], rnd = (a, b) => a + Math.random() * (b - a);
+/* 點列工具：全部回傳 [[x,y],…] */
+const ell = (x, y, a, b = a, s = 0, e = TAU, rot = 0) => { const n = Math.max(20, Math.round((Math.abs(a) + Math.abs(b)) * Math.abs(e - s) / 14)), q = []; for (let i = 0; i <= n; i++) { const t = s + (e - s) * i / n, u = Math.cos(t) * a, v = Math.sin(t) * b; q.push([x + u * Math.cos(rot) - v * Math.sin(rot), y + u * Math.sin(rot) + v * Math.cos(rot)]); } return q; };
+const sup = (x, y, a, b, p = 4) => { const q = []; for (let i = 0; i < 48; i++) { const t = i / 48 * TAU, c = Math.cos(t), s = Math.sin(t); q.push([x + a * Math.sign(c) * Math.abs(c) ** (2 / p), y + b * Math.sign(s) * Math.abs(s) ** (2 / p)]); } return q; };
+const smo = (q, closed) => { const r = [], n = q.length, at = i => closed ? q[(i + n) % n] : q[cl(i, 0, n - 1)]; for (let i = 0; i < (closed ? n : n - 1); i++) { const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)]; for (let k = 0; k < 6; k++) { const t = k / 6, f = j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3); r.push([f(0), f(1)]); } } if (!closed) r.push(q[n - 1]); return r; };
+const flip = q => q.map(([x, y]) => [-x, y]);
+const spikes = (x, y, r1, r2, n, s = 0, e = TAU) => { const q = []; for (let i = 0; i <= n * 2; i++) { const t = s + (e - s) * i / (n * 2), r = i % 2 ? r2 : r1; q.push([x + Math.cos(t) * r, y + Math.sin(t) * r]); } return q; };
+const cloud = (x, y, a, b, n, d = 14, s = 0, e = TAU) => { const q = [], m = Math.round(n * 9); for (let i = 0; i <= m; i++) { const t = s + (e - s) * i / m, r = 1 + Math.abs(Math.sin(i / 9 * Math.PI)) * d / 100; q.push([x + Math.cos(t) * a * r, y + Math.sin(t) * b * r]); } return q; };
+const inside = (q, x, y) => { let c = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) if ((q[i][1] > y) !== (q[j][1] > y) && x < (q[j][0] - q[i][0]) * (y - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) c = !c; return c; };
+/* 形狀：k 部位代號、f 填色、w 線寬、dark 裡面塗滿也算對、t:0 不列入比對、back 在臉後面 */
+const S = (k, q, f, o = {}) => ({ k, q, f, z: !!f, w: 5, ...o });
+
+/* ---- 臉型 ---- */
+const FACE = {
+  round: () => ell(0, 10, 94, 96), long: () => ell(0, 8, 70, 116), wide: () => ell(0, 14, 118, 80), square: () => sup(0, 10, 90, 94, 6),
+  egg: () => smo([[0, -98], [46, -74], [74, -20], [90, 40], [66, 92], [0, 108], [-66, 92], [-90, 40], [-74, -20], [-46, -74]], 1),
+  tri: () => smo([[0, -104], [26, -84], [66, -12], [108, 66], [96, 100], [40, 106], [-40, 106], [-96, 100], [-108, 66], [-66, -12], [-26, -84]], 1),
+  inv: () => smo([[0, -82], [62, -80], [100, -52], [88, 2], [44, 74], [0, 118], [-44, 74], [-88, 2], [-100, -52], [-62, -80]], 1),
+};
+const FACEN = { round: '圓臉', long: '長臉', wide: '扁臉', square: '方臉', egg: '蛋形臉', tri: '飯糰臉', inv: '尖下巴' };
+const halfW = (q, y) => { let m = 0; for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length]; if ((a[1] - y) * (b[1] - y) <= 0 && a[1] !== b[1]) m = Math.max(m, Math.abs(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]))); } return m; };
+/* 沿著頭頂的一片頭髮：y0 是髮際高度，line 是瀏海的形狀 */
+const capOf = (q, y0, ex, line) => { const w = halfW(q, y0), up = q.filter(p => p[1] < y0 - 2).sort((a, b) => Math.atan2(a[1] - y0, a[0]) - Math.atan2(b[1] - y0, b[0])), out = ([x, y]) => { const d = Math.hypot(x, y - y0) || 1; return [x + x / d * ex, y + (y - y0) / d * ex]; }; return [[-w - ex, y0], ...up.map(out), [w + ex, y0], ...line(w + ex - 3, y0)]; };
+const HAIRN = { none: '光頭', three: '三根毛', bowl: '西瓜皮', afro: '爆炸頭', mohawk: '龐克頭', buns: '兩顆丸子頭', part: '中分頭', flat: '平頭', long: '長頭髮', oneeye: '遮住眼睛的瀏海', knot: '沖天炮', spiky: '刺蝟頭', comb: '條碼頭', perm: '阿嬤捲', cop: '大盤帽', cone: '三角錐', beanie: '毛帽' };
+function hair(id, q, hc) {
+  const T = Math.min(...q.map(p => p[1])), H = (p, o) => S('hair', p, hc, { dark: 1, ...o }), bow = d => (w, y) => ell(0, y, w, d, 0, Math.PI), flat = () => [];
+  switch (id) {
+    case 'three': return [-24, 0, 24].map((x, i) => S('hair', smo([[x * .7, T + 6], [x - 4, T - 22], [x + (i - 1) * 12 + 6, T - 46]]), null, { w: 7 }));
+    case 'bowl': return [H(capOf(q, -34, 16, flat))];
+    case 'afro': return [H(cloud(0, T + 44, 122, 104, 13, 11), { back: 1 }), H(capOf(q, -34, 4, bow(-14)), { t: 0 })];
+    case 'mohawk': return [H([[-30, T + 12], [-46, T - 34], [-24, T - 22], [-22, T - 66], [0, T - 34], [22, T - 66], [24, T - 22], [46, T - 34], [30, T + 12]])];
+    case 'buns': return [H(ell(-72, T + 2, 34), { back: 1 }), H(ell(72, T + 2, 34), { back: 1 }), H(capOf(q, -40, 5, bow(-12)))];
+    case 'part': return [H(capOf(q, 16, 12, (w, y) => smo([[w - 14, y], [w - 18, y - 34], [38, y - 72], [0, T + 14], [-38, y - 72], [-w + 18, y - 34], [-w + 14, y]])))];
+    case 'flat': { const w = halfW(q, -40) + 6; return [H([[-w, -40], [-w - 4, T - 26], [w + 4, T - 26], [w, -40], [w - 18, -46], [-w + 18, -46]])]; }
+    case 'long': return [H(smo([[0, T - 18], [70, T], [112, -20], [118, 70], [122, 158], [60, 166], [-60, 166], [-122, 158], [-118, 70], [-112, -20], [-70, T]], 1), { back: 1 }), H(capOf(q, -40, 4, (w, y) => [[w * .5, y - 10], [w * .2, y + 6], [0, y - 12], [-w * .3, y + 6], [-w * .6, y - 8]]))];
+    case 'oneeye': return [H(smo([[0, T - 16], [72, T + 2], [108, -20], [110, 60], [92, 128], [-92, 128], [-110, 60], [-108, -20], [-72, T + 2]], 1), { back: 1 }), H(smo([[70, -38], [40, T - 8], [-40, T - 8], [-96, -30], [-100, 40], [-78, 88], [-30, 60], [-4, 0], [20, -40]], 1))];
+    case 'knot': return [S('hair', [[-13, T - 14], [-40, T - 60], [-16, T - 48], [0, T - 74], [16, T - 48], [40, T - 60], [13, T - 14]], hc, { dark: 1 }), S('hair', sup(0, T - 8, 17, 9), '#D9576B')];
+    case 'spiky': return [H(spikes(0, -10, 100, 140, 11, Math.PI * .97, Math.PI * 2.03).concat([[60, -44], [30, -36], [0, -48], [-30, -36], [-60, -44]]), { dark: 1 })];
+    case 'comb': return [0, 1, 2, 3].map(i => S('hair', smo([[-halfW(q, T + 26 + i * 9) + 2, T + 26 + i * 9], [0, T + 10 + i * 11], [halfW(q, T + 26 + i * 9) - 2, T + 26 + i * 9]]), null, { w: 5 })).concat([-1, 1].map(s => H(ell(s * (halfW(q, -10) + 2), -10, 11, 24))));
+    case 'perm': { const r = []; for (let i = 0; i < 9; i++) { const a = Math.PI * (1 + i / 8), w = halfW(q, -20); r.push(H(ell(Math.cos(a) * (w + 4), -26 + Math.sin(a) * (-26 - T + 2), 27))); } return r; }
+    case 'cop': return [S('hair', smo([[-104, T - 6], [-116, T - 40], [-50, T - 62], [0, T - 74], [50, T - 62], [116, T - 40], [104, T - 6]]), '#3D5A80', { dark: 1 }), S('hair', [[-90, T - 8], [90, T - 8], [88, T + 24], [-88, T + 24]], '#2F4562', { dark: 1 }), S('hair', ell(0, T + 24, 84, 20, 0, Math.PI), INK, { dark: 1 }), S('hair', spikes(0, T - 34, 17, 8, 5, -Math.PI / 2, Math.PI * 1.5), '#F2C14E', { t: 0, w: 3 })];
+    case 'cone': return [S('hair', [[-78, T + 26], [0, T - 92], [78, T + 26]], '#E9743B', { dark: 1 }), S('hair', [[-46, T - 20], [46, T - 20]], null, { w: 13, s: '#FFF' }), S('hair', sup(0, T + 28, 98, 11, 5), '#E9743B', { dark: 1 })];
+    case 'beanie': return [S('hair', capOf(q, -44, 12, flat), '#5E8F6B', { dark: 1 }), S('hair', sup(0, -42, halfW(q, -42) + 18, 15, 5), '#7FB08B', { dark: 1 }), S('hair', cloud(0, T - 26, 19, 19, 7), '#F5ECDC')];
+  } return [];
+}
+const EYEN = { dot: '眼睛', big: '大圓眼', line: '瞇瞇眼', shades: '墨鏡', glass: '圓眼鏡', odd: '大小眼', sleepy: '死魚眼', spiral: '蚊香眼' };
+function eyes(id) {
+  const two = f => [-1, 1].flatMap(f), k = 'eye';
+  switch (id) {
+    case 'big': return two(s => [S(k, ell(s * 37, -8, 24), '#FFF', { dark: 1 }), S(k, ell(s * 37, -5, 7), INK, { t: 0 })]);
+    case 'line': return two(s => [S(k, smo([[s * 18, -6], [s * 37, -12], [s * 56, -4]]), null, { w: 7 })]);
+    case 'shades': return [...two(s => [S(k, sup(s * 38, -8, 32, 21, 4), '#3B3634', { dark: 1 }), S(k, [[s * 48, -20], [s * 34, 0]], null, { t: 0, s: '#FFFFFF66', w: 5 })]), S(k, [[-8, -14], [8, -14]], null, { w: 7 })];
+    case 'glass': return [...two(s => [S(k, ell(s * 38, -8, 28), '#FFFFFFBB', { dark: 1 }), S(k, ell(s * 38, -6, 5), INK, { t: 0 })]), S(k, [[-10, -10], [10, -10]], null)];
+    case 'odd': return [S(k, ell(-38, -10, 28), '#FFF', { dark: 1 }), S(k, ell(-36, -8, 7), INK, { t: 0 }), S(k, ell(38, -6, 12), '#FFF', { dark: 1 }), S(k, ell(38, -5, 4), INK, { t: 0 })];
+    case 'sleepy': return two(s => [S(k, ell(s * 37, -10, 23, 20, 0, Math.PI), '#FFF', { dark: 1 }), S(k, ell(s * 37, -3, 6), INK, { t: 0 })]);
+    case 'spiral': return two(s => { const q = []; for (let i = 0; i < 40; i++)q.push([s * 37 + Math.cos(i * .42) * i * .58, -8 + Math.sin(i * .42) * i * .58]); return [S(k, q, null, { w: 4 })]; });
+  } return two(s => [S(k, ell(s * 34, -6, 6.5, 8), INK)]);
+}
+const BROWN = { thick: '粗眉毛', uni: '一字眉', angry: '倒八字眉', sad: '八字眉' };
+const brow = id => id === 'uni' ? [S('brow', smo([[-62, -36], [-30, -44], [0, -38], [30, -44], [62, -36]]), null, { w: 13 })] : [-1, 1].map(s => S('brow', id === 'angry' ? [[s * 14, -28], [s * 60, -50]] : id === 'sad' ? [[s * 16, -50], [s * 60, -32]] : smo([[s * 14, -38], [s * 36, -47], [s * 62, -38]]), null, { w: id === 'thick' ? 14 : 9 }));
+const NOSEN = { garlic: '蒜頭鼻', pig: '豬鼻子', long: '長鼻子', red: '大圓鼻' };
+const nose = id => id === 'pig' ? [S('nose', ell(0, 26, 27, 19), '#F0A9A0', { dark: 1 }), S('nose', ell(-9, 26, 4, 7), INK), S('nose', ell(9, 26, 4, 7), INK)] : id === 'long' ? [S('nose', smo([[-6, -6], [-14, 34], [2, 46], [16, 36]]), null)] : id === 'red' ? [S('nose', ell(0, 22, 20), '#E58C7A', { dark: 1 })] : [S('nose', smo([[-10, 10], [-30, 26], [-20, 40], [0, 36], [20, 40], [30, 26], [10, 10]]), null)];
+const MOUTHN = { smile: '微笑', frown: '嘴角往下', lips: '香腸嘴', teeth: '露出一排牙', wavy: '波浪嘴', o: '圓圓的嘴', gap: '缺牙的大笑', tongue: '吐舌頭', buck: '兔寶寶牙' };
+function mouth(id) {
+  const k = 'mouth';
+  switch (id) {
+    case 'frown': return [S(k, ell(0, 84, 34, 22, Math.PI * 1.12, Math.PI * 1.88), null, { w: 6 })];
+    case 'lips': return [S(k, smo([[-42, 66], [-20, 52], [0, 58], [20, 52], [42, 66], [22, 84], [0, 88], [-22, 84]], 1), '#D9576B', { dark: 1 }), S(k, smo([[-40, 67], [0, 71], [40, 67]]), null, { w: 4 })];
+    case 'teeth': return [S(k, sup(0, 68, 40, 16, 5), '#FFF', { dark: 1 }), S(k, [[-38, 68], [38, 68]], null, { w: 3 }), ...[-20, 0, 20].map(x => S(k, [[x, 53], [x, 83]], null, { w: 3 }))];
+    case 'wavy': return [S(k, smo([[-42, 68], [-28, 58], [-14, 74], [0, 60], [14, 74], [28, 58], [42, 68]]), null, { w: 6 })];
+    case 'o': return [S(k, ell(0, 68, 16, 19), '#8E332C', { dark: 1 })];
+    case 'gap': return [S(k, [[-46, 54], ...ell(0, 54, 46, 38, Math.PI, 0)], '#8E332C', { dark: 1 }), S(k, [[-14, 54], [-14, 68], [6, 68], [6, 54]], '#FFF', { t: 0, w: 3 })];
+    case 'tongue': return [S(k, smo([[-36, 58], [0, 66], [36, 58]]), null, { w: 6 }), S(k, smo([[2, 66], [2, 88], [14, 98], [27, 86], [26, 62]]), '#E9766A', { dark: 1 })];
+    case 'buck': return [S(k, smo([[-32, 60], [0, 68], [32, 60]]), null, { w: 6 }), S(k, [[-15, 67], [-15, 92], [15, 92], [15, 67]], '#FFF', { dark: 1 }), S(k, [[0, 67], [0, 92]], null, { w: 3 })];
+  } return [S(k, ell(0, 54, 34, 20, Math.PI * .1, Math.PI * .9), null, { w: 6 })];
+}
+const EXTRAN = { mole: '長毛的大痣', stache: '八字鬍', curl: '翹起來的鬍子', beard: '大鬍子', scar: '臉上的疤', freck: '雀斑', snot: '鼻涕', ring: '鼻環', ear: '大耳環', blush: '腮紅', patch: 'OK 繃', chin: '雙下巴', eyep: '眼罩', cross: '額頭青筋', cig: '嘴裡的牙籤', ears: '招風耳', goatee: '山羊鬍', flower: '頭上的花' };
+function extra(id, q, hc) {
+  const k = 'x' + id, w = halfW(q, 10);
+  switch (id) {
+    case 'mole': return [S(k, ell(50, 44, 10), INK), S(k, smo([[52, 50], [62, 64], [58, 80]]), null, { w: 4 }), S(k, smo([[56, 46], [72, 54], [76, 68]]), null, { w: 4 })];
+    case 'stache': return [-1, 1].map(s => S(k, smo([[s * 2, 40], [s * 26, 40], [s * 58, 62], [s * 24, 56], [s * 2, 50]], 1), hc, { dark: 1 }));
+    case 'curl': return [-1, 1].map(s => S(k, smo([[0, 46], [s * 24, 40], [s * 50, 50], [s * 70, 36], [s * 62, 18], [s * 52, 28]]), null, { w: 10 }));
+    case 'beard': return [S(k, [...ell(0, 20, halfW(q, 30) + 6, Math.max(...q.map(p => p[1])) - 2, 0, Math.PI), ...smo([[-halfW(q, 30) + 12, 34], [-48, 40], [0, 34], [48, 40], [halfW(q, 30) - 12, 34]])], hc, { dark: 1 })];
+    case 'goatee': return [S(k, smo([[-22, 94], [22, 94], [14, 128], [0, 150], [-14, 128]], 1), hc, { dark: 1 })];
+    case 'scar': return [S(k, [[-72, 16], [-32, 54]], null, { w: 5, s: '#A94842' }), ...[0, 1, 2].map(i => S(k, [[-70 + i * 14, 34 + i * 12], [-54 + i * 14, 20 + i * 12]], null, { w: 4, s: '#A94842' }))];
+    case 'freck': return [-1, 1].flatMap(s => [[30, 30], [46, 24], [60, 32], [40, 42], [54, 44]].map(([x, y]) => S(k, ell(s * x, y, 3.6), '#B5764A', { w: 0 })));
+    case 'snot': return [S(k, smo([[8, 34], [8, 60], [15, 72], [23, 60], [20, 34]]), '#A9D8C0', { dark: 1 })];
+    case 'ring': return [S(k, ell(0, 44, 13, 13, -.5, Math.PI + .5), null, { w: 6, s: '#C79A2E' })];
+    case 'ear': return [-1, 1].map(s => S(k, ell(s * (w + 6), 66, 17), null, { w: 7, s: '#C79A2E' }));
+    case 'blush': return [-1, 1].map(s => S(k, ell(s * 58, 36, 17, 14), '#EE8F7E', { dark: 1 }));
+    case 'patch': return [S(k, sup(54, 40, 25, 10, 5).map(([x, y]) => rot(x, y, 54, 40, -.6)), '#EBC08A', { dark: 1 }), S(k, sup(54, 40, 25, 10, 5).map(([x, y]) => rot(x, y, 54, 40, .8)), '#EBC08A', { dark: 1 })];
+    case 'chin': { const b = Math.max(...q.map(p => p[1])); return [S(k, ell(0, b - 12, 62, 34, Math.PI * .08, Math.PI * .92), SKIN, { z: false })]; }
+    case 'eyep': return [S(k, smo([[14, -26], [62, -26], [58, 6], [38, 18], [18, 6]], 1), INK, { dark: 1 }), S(k, [[-halfW(q, -48) + 4, -56], [16, -24]], null), S(k, [[60, -24], [halfW(q, -34), -36]], null)];
+    case 'cross': return [S(k, [[36, -72], [48, -58], [38, -44]], null, { s: '#C9402F' }), S(k, [[70, -72], [58, -58], [68, -44]], null, { s: '#C9402F' })];
+    case 'cig': return [S(k, [[22, 68], [84, 50]], null, { w: 7, s: '#A97842' })];
+    case 'ears': return [-1, 1].map(s => S(k, ell(s * (w + 14), 6, 27, 34), SKIN, { back: 1, dark: 1 }));
+    case 'flower': return [S(k, cloud(66, -78, 21, 21, 5, 40), '#F3A6B4', { dark: 1 }), S(k, ell(66, -78, 9), '#F2C14E')];
+  } return [];
+}
+const rot = (x, y, a, b, r) => [a + (x - a) * Math.cos(r) - (y - b) * Math.sin(r), b + (x - a) * Math.sin(r) + (y - b) * Math.cos(r)];
+/* 一個人：{f 臉型, h 髮型, e 眼睛, b 眉毛, n 鼻子, m 嘴, x:[特徵], hc 髮色, sh 衣服} */
+function human(o) {
+  if (o._) return o._; const q = FACE[o.f](), hc = o.hc || HAIRC, hr = hair(o.h, q, hc), ex = (o.x || []).flatMap(x => extra(x, q, hc)), bot = Math.max(...q.map(p => p[1]));
+  const ears = (o.x || []).includes('ears') ? [] : [-1, 1].map(s => S('ear', ell(s * (halfW(q, 6) + 1), 6, 12, 17), o.sk || SKIN, { t: 0, back: 1 }));
+  const list = [...hr.filter(s => s.back), S('body', smo([[-30, 92], [-94, 122], [-116, 206], [116, 206], [94, 122], [30, 92]]), o.sh || '#7FA7B8', { t: 0, body: 1 }), ...ears, ...ex.filter(s => s.back), S('face', q, o.sk || SKIN), ...(o.b ? brow(o.b) : []), ...((o.x || []).includes('beard') ? ex.filter(s => s.k === 'xbeard') : []), ...eyes(o.e), ...(o.n ? nose(o.n) : []), ...mouth(o.m), ...ex.filter(s => !s.back && s.k !== 'xbeard' && s.k !== 'xflower'), ...hr.filter(s => !s.back), ...ex.filter(s => s.k === 'xflower')];
+  const part = [{ k: 'face', g: 0, w: 1.7, n: FACEN[o.f] }]; if (o.h !== 'none') part.push({ k: 'hair', g: 1, w: 2.4, n: HAIRN[o.h] }); part.push({ k: 'eye', g: 2, w: 1.2, n: EYEN[o.e] }); if (o.b) part.push({ k: 'brow', g: 2, w: .8, n: BROWN[o.b] }); if (o.n) part.push({ k: 'nose', g: 2, w: .9, n: NOSEN[o.n] }); part.push({ k: 'mouth', g: 2, w: 1.1, n: MOUTHN[o.m] }); for (const x of o.x || []) part.push({ k: 'x' + x, g: 3, w: 1.6, n: EXTRAN[x] });
+  return Object.defineProperty(o, '_', { value: { list, part, bot, human: 1 }, enumerable: false })._;
+}
+/* 畫出來。t 只用來讓東西微微晃動 */
+function paint(c, list) { c.lineCap = c.lineJoin = 'round'; for (const s of list) { c.beginPath(); s.q.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); if (s.z !== false && s.f) c.closePath(); if (s.f) { c.fillStyle = s.f; c.fill(); } if (s.w) { c.lineWidth = s.w; c.strokeStyle = s.s || INK; c.stroke(); } } }
+
+/* ---- 會被抓錯的東西 ---- */
+const O = (q, f, o) => S('b', q, f, o), Df = (x = 0, y = 0, d = 30, m = 1) => [-1, 1].map(s => O(ell(x + s * d, y, 6, 8), INK, { k: 'eye' })).concat(m ? [O(m === 2 ? ell(x, y + 34, 11, 13) : ell(x, y + (m === 3 ? 42 : 22), 20, 13, Math.PI * (m === 3 ? 1.15 : .1), Math.PI * (m === 3 ? 1.85 : .9)), m === 2 ? '#8E332C' : null, { k: 'mouth' })] : []);
+const PASSER = { f: 'round', h: 'bowl', e: 'dot', m: 'smile', sh: '#A8B8A0' };
+const THING = {
+  passer: () => human(PASSER).list,
+  potato: () => [O(smo([[-20, -92], [50, -84], [92, -20], [80, 60], [30, 100], [-50, 92], [-96, 30], [-80, -50]], 1), '#D9B074'), ...[[-50, -40], [54, -46], [-56, 56], [48, 62]].map(([x, y]) => O(ell(x, y, 9, 5), '#A97F48', { t: 0, w: 0 })), ...Df(0, -4, 28, 3)],
+  egg: () => [O(ell(0, 4, 78, 100), '#A8693C'), O(ell(-30, -50, 12, 22, 0, TAU, .5), '#CF9563', { t: 0, w: 0 }), ...Df(0, 6, 26, 2)],
+  balloon: () => [O(ell(0, -36, 88, 96), '#E58C7A'), O([[-12, 72], [12, 72], [0, 58]], '#D06F5E'), O(smo([[0, 74], [16, 104], [-12, 134], [6, 168]]), null), ...Df(0, -40, 30)],
+  socket: () => [O(sup(0, 0, 92, 104, 7), '#F7F3EA'), O(sup(0, 0, 66, 76, 7), '#FFF'), ...[-1, 1].map(s => O(sup(s * 26, -20, 7, 22, 6), INK, { k: 'eye' })), O(ell(0, 34, 13, 15), INK, { k: 'mouth' })],
+  toast: () => [O(smo([[-76, 98], [-78, 0], [-98, -30], [-84, -80], [0, -96], [84, -80], [98, -30], [78, 0], [76, 98], [0, 100]], 1), '#C98B4C'), O(smo([[-60, 82], [-62, -6], [-78, -34], [-66, -66], [0, -78], [66, -66], [78, -34], [62, -6], [60, 82], [0, 84]], 1), '#F6DDAA', { t: 0, w: 0 }), ...Df(0, 0, 28)],
+  onigiri: () => [O(FACE.tri(), '#FFFDF6'), O([[-46, 40], [46, 40], [46, 106], [-46, 106]], '#3B4A3E', { dark: 1 }), ...Df(0, -12, 28, 1)],
+  cactus: () => [O(sup(0, 0, 48, 110, 3), '#7FB07A'), O(smo([[46, 30], [92, 24], [96, -36], [74, -38], [72, 0], [46, 2]]), '#7FB07A'), O(smo([[-46, 10], [-90, 2], [-94, -56], [-72, -58], [-70, -22], [-46, -20]]), '#7FB07A'), ...[[-20, -70], [14, -60], [22, 60], [-22, 70], [0, 88]].map(([x, y]) => O([[x - 6, y - 6], [x, y], [x + 6, y - 6]], null, { t: 0, w: 3 })), ...Df(0, -20, 19)],
+  pineapple: () => [O(spikes(0, -76, 26, 92, 6, Math.PI, TAU).concat([[0, -60]]), '#6FA56B', { dark: 1 }), O(ell(0, 32, 72, 88), '#EDBE4F'), ...[-40, 0, 40].flatMap(d => [O([[d - 34, -30], [d + 34, 92]], null, { t: 0, w: 2.5, s: '#B9852A' }), O([[d + 34, -30], [d - 34, 92]], null, { t: 0, w: 2.5, s: '#B9852A' })]), ...Df(0, 20, 27, 2)],
+  urchin: () => [O(spikes(0, 0, 74, 138, 18), '#4B4058', { dark: 1 }), ...[-1, 1].flatMap(s => [O(ell(s * 25, -6, 15), '#FFF', { k: 'eye' }), O(ell(s * 25, -4, 5), INK, { t: 0 })]), O(ell(0, 40, 14, 10, Math.PI, TAU), null, { s: '#FFF', k: 'mouth' })],
+  mop: () => [O([[-9, -140], [9, -140], [9, -40], [-9, -40]], '#C99A5B'), O(sup(0, -34, 52, 13, 5), '#6E9CC4'), O(smo([[-50, -24], [-92, 60], [-100, 116], [-60, 104], [-34, 122], [0, 106], [34, 122], [60, 104], [100, 116], [92, 60], [50, -24]]), '#F3EBDB', { dark: 1 }), ...[-54, -20, 20, 54].map(x => O(smo([[x * .7, -18], [x, 40], [x * 1.1, 100]]), null, { w: 3 })), ...Df(0, 36, 26, 1)],
+  cat: () => [O([[-84, -40], [-78, -118], [-26, -80]], '#E9A55B'), O([[84, -40], [78, -118], [26, -80]], '#E9A55B'), O(ell(0, 4, 98, 86), '#F1B56E'), ...Df(0, -10, 36, 0), O([[-9, 14], [9, 14], [0, 24]], '#D9576B'), O(smo([[-24, 30], [-12, 40], [0, 26], [12, 40], [24, 30]]), null), ...[-1, 1].flatMap(s => [O([[s * 46, 18], [s * 116, 6]], null, { w: 3 }), O([[s * 46, 28], [s * 118, 30]], null, { w: 3 }), O([[s * 46, 38], [s * 112, 54]], null, { w: 3 })])],
+  fan: () => [O([[-9, 70], [9, 70], [9, 142], [-9, 142]], '#DCE7EA'), O(sup(0, 148, 56, 11, 5), '#8FB3C8'), O(ell(0, -20, 100), '#EAF3F5'), ...[0, 1, 2].map(i => O(ell(Math.cos(i * 2.094 - 1.57) * 42, -20 + Math.sin(i * 2.094 - 1.57) * 42, 40, 25, 0, TAU, i * 2.094 - 1.57), '#8FB3C8')), O(ell(0, -20, 15), '#FFF')],
+  clock: () => [O(ell(0, 0, 104), '#E58C7A'), O(ell(0, 0, 84), '#FFFDF6'), O([[0, 0], [0, -56]], null, { w: 7 }), O([[0, 0], [38, 20]], null, { w: 7 }), ...[0, 1, 2, 3].map(i => O([[Math.cos(i * 1.571) * 68, Math.sin(i * 1.571) * 68], [Math.cos(i * 1.571) * 80, Math.sin(i * 1.571) * 80]], null)), O(ell(-40, -106, 24, 18, 0, TAU, -.5), '#F2C14E'), O(ell(40, -106, 24, 18, 0, TAU, .5), '#F2C14E')],
+  pan: () => [O(ell(-30, 0, 96), '#5B5653', { dark: 1 }), O(ell(-30, 0, 72), '#77716D', { t: 0 }), O([[66, -12], [156, -20], [156, 20], [66, 12]], '#A9743F'), O(cloud(-30, 0, 46, 40, 6), '#FFF', {}), O(ell(-26, 0, 17), '#F2C14E')],
+  helmet: () => [O([...ell(0, 20, 104, 110, Math.PI, TAU), [104, 46], [-104, 46]], '#D9576B', { dark: 1 }), O(smo([[-88, 6], [0, -22], [88, 6], [78, 52], [-78, 52]], 1), '#CFE6EE'), O(smo([[-80, 50], [-40, 104], [40, 104], [80, 50]]), null)],
+  noodle: () => [O([[-104, -10], [104, -10], [72, 100], [-72, 100]], '#D9576B'), O(ell(0, -10, 104, 30), '#F6DDAA'), ...[0, 1, 2, 3, 4].map(i => O(smo(Array.from({ length: 9 }, (_, j) => [-80 + j * 20, -14 + i * 6 - 12 + (j % 2 ? 10 : -10)])), null, { w: 4, s: '#C98B2E' })), O(ell(34, -16, 22, 12), '#FFF'), O(ell(34, -16, 9, 6), '#F2A33A', { w: 0 })],
+  yarn: () => [O(ell(0, 0, 98), '#8D9BC0', { dark: 1 }), ...[0, .5, 1, 1.5, 2, 2.5].flatMap(r => [O(ell(0, 0, 96, 38, 0, TAU, r), null, { w: 3.5 })]), O(smo([[70, 68], [110, 100], [70, 120], [120, 146]]), null)],
+  octopus: () => [O(smo([[-70, 40], [-86, -40], [0, -108], [86, -40], [70, 40], [96, 104], [58, 82], [42, 122], [16, 82], [-6, 124], [-26, 82], [-52, 120], [-62, 80], [-102, 98]], 1), '#E58C7A'), ...Df(0, -14, 30, 2)],
+  broccoli: () => [O([[-28, 20], [28, 20], [36, 118], [-36, 118]], '#BFD59A'), O(cloud(0, -36, 100, 78, 11, 14), '#6FA56B', { dark: 1 }), ...Df(0, -30, 30)],
+  watermelon: () => [O(ell(0, 0, 112, 100), '#6FA56B'), ...[-66, -24, 24, 66].map(x => O(smo([[x * .6, -86], [x - 8, -40], [x + 10, 0], [x - 8, 40], [x * .6, 86]]), null, { w: 8, s: '#38663E' })), O(smo([[0, -98], [6, -120], [26, -122]]), null, { w: 6 })],
+  moon: () => [O([...ell(0, 0, 104, 104, Math.PI * .32, Math.PI * 1.68), ...ell(50, 0, 74, 84, Math.PI * 1.55, Math.PI * .45)], '#F5D77A'), O(ell(-54, -18, 6, 8), INK), O(ell(-46, 26, 16, 10, 0, Math.PI), null)],
+  snowman: () => [O(ell(0, 70, 78, 70), '#FFFFFF'), O(ell(0, -50, 58, 56), '#FFFFFF'), O([[0, -46], [44, -36], [0, -32]], '#EE8A3B'), O(sup(0, -108, 44, 9, 5), INK, { dark: 1 }), O([[-28, -110], [28, -110], [24, -152], [-24, -152]], INK, { dark: 1 }), ...Df(0, -58, 20, 0), ...[40, 70, 100].map(y => O(ell(0, y, 5), INK))],
+  ghost: () => [O(smo([[-62, 20], [-70, -60], [0, -118], [70, -60], [62, 20], [104, 104], [56, 90], [30, 116], [0, 92], [-30, 116], [-56, 90], [-104, 104]], 1), '#FFFFFF'), O(smo([[-60, 18], [0, 30], [60, 18]]), null, { s: '#D9576B', w: 8 }), ...Df(0, -46, 26)],
+  bulb: () => [O(smo([[-32, 62], [-44, 30], [-82, -10], [-76, -78], [0, -112], [76, -78], [82, -10], [44, 30], [32, 62]]), '#F9E49A'), O(sup(0, 86, 32, 25, 5), '#B8BBB3'), O([[-30, 80], [30, 74]], null, { w: 4 }), O([[-30, 96], [30, 90]], null, { w: 4 }), ...Df(0, -42, 27)],
+  bear: () => [O(ell(-70, -74, 34), '#A9743F'), O(ell(70, -74, 34), '#A9743F'), O(ell(0, 6, 98, 94), '#C28F56'), O(ell(0, 38, 38, 30), '#F0DCB6'), O(ell(0, 24, 12, 8), INK), O(smo([[-16, 46], [0, 54], [16, 46]]), null), ...Df(0, -14, 38, 0)],
+  rabbit: () => [O(ell(-36, -108, 21, 62, 0, TAU, -.1), '#FFF'), O(ell(36, -108, 21, 62, 0, TAU, .1), '#FFF'), O(ell(0, 14, 88, 82), '#FFF'), ...Df(0, 0, 32, 0), O([[-7, 22], [7, 22], [0, 30]], '#E9899A'), O([[-12, 40], [-12, 62], [12, 62], [12, 40]], '#FFF'), O([[0, 40], [0, 62]], null, { w: 3 })],
+  tv: () => [O([[-46, -128], [0, -84], [46, -128]], null), O(sup(0, 6, 116, 90, 7), '#9A7A60'), O(sup(-20, 6, 78, 68, 6), '#CFE6E7'), O(ell(84, -24, 11), '#F5ECDC'), O(ell(84, 14, 11), '#F5ECDC'), ...Df(-20, -6, 28)],
+  garlic: () => [O(smo([[-12, -120], [12, -120], [18, -70], [84, -10], [88, 60], [40, 100], [-40, 100], [-88, 60], [-84, -10], [-18, -70]], 1), '#FBF6EC'), O(smo([[-8, -70], [-40, 10], [-24, 98]]), null, { w: 3 }), O(smo([[8, -70], [40, 10], [24, 98]]), null, { w: 3 }), ...Df(0, 20, 30, 3)],
+  fish: () => [O([[78, 0], [136, -58], [128, 0], [136, 58]], '#6E9CC4'), O(ell(-16, 0, 100, 62), '#8FB9CC'), O(smo([[-52, -50], [-34, 0], [-52, 50]]), null), O(ell(-78, -14, 11), '#FFF'), O(ell(-79, -14, 4), INK, { t: 0 }), O(smo([[-114, 14], [-96, 22], [-84, 16]]), null)],
+  dumpling: () => [O(smo([[-24, -76], [24, -76], [74, -30], [108, 46], [70, 92], [-70, 92], [-108, 46], [-74, -30]], 1), '#FBF3E3'), ...[-52, -26, 0, 26, 52].map(x => O(smo([[x * .3, -72], [x * .8, -40], [x * 1.1, -8]]), null, { w: 4 })), O(ell(0, -80, 24, 13), '#FBF3E3'), ...Df(0, 34, 30)],
+  umbrella: () => [O([...ell(0, 0, 124, 104, Math.PI, TAU), ...ell(82, 0, 41, 14, 0, -Math.PI), ...ell(0, 0, 41, 14, 0, -Math.PI), ...ell(-82, 0, 41, 14, 0, -Math.PI)], '#D9576B'), O(smo([[0, 0], [0, 100], [14, 124], [34, 110]]), null, { w: 7 })],
+  pudding: () => [O([[-70, -60], [70, -60], [98, 86], [-98, 86]], '#F7D67C'), O(smo([[-74, -62], [74, -62], [80, -30], [50, -10], [24, -34], [-6, -8], [-40, -34], [-80, -28]], 1), '#9A5A2C', { dark: 1 }), ...Df(0, 26, 30)],
+  broom: () => [O([[-7, -148], [7, -148], [7, 10], [-7, 10]], '#C99A5B'), O([[-34, 10], [34, 10], [70, 126], [-70, 126]], '#E9C46A', { dark: 1 }), ...[-36, -12, 12, 36].map(x => O([[x * .6, 20], [x * 1.3, 120]], null, { w: 3 }))],
+  sun: () => [O(spikes(0, 0, 84, 124, 12), '#F2A33A', { dark: 1 }), O(ell(0, 0, 78), '#F9D75E'), ...Df(0, -4, 28)],
+  bun: () => [O(ell(0, 16, 106, 72), '#FFF7E6'), O(ell(0, -2, 46, 18, Math.PI, TAU), null, { w: 3 }), O(ell(0, 18, 10), '#D9576B')],
+  mask: () => [O(FACE.inv(), '#D8432F'), O(ell(-38, -14, 24, 13, 0, TAU, .3), '#FFF'), O(ell(38, -14, 24, 13, 0, TAU, -.3), '#FFF'), ...[-1, 1].map(s => O([[s * 12, -34], [s * 68, -60]], null, { w: 12 })), O(smo([[-44, 48], [0, 40], [44, 48], [0, 74]], 1), INK), O([[-60, -78], [-84, -128], [-30, -84]], '#F2C14E'), O([[60, -78], [84, -128], [30, -84]], '#F2C14E')],
+  sesame: () => [O(ell(0, 60, 9, 14, 0, TAU, .5), '#4A3B32')],
+  air: () => [],
+  pole: () => [O(sup(0, 10, 13, 146, 8), '#9FC08A'), ...[-60, 20, 90].map(y => O([[-13, y], [13, y]], null, { w: 5 }))],
+};
+const things = {}, thing = id => things[id] || (things[id] = { list: THING[id](), human: id === 'passer' });
+
+/* ===== 規則：把玩家的畫和造型比對。和畫面無關，模擬測試也用這一份 =====
+   座標：紙是 -180～180 的正方形。畫大畫小、畫歪都沒關係，會先自動對齊 */
+const STEP = 6;
+/* 線條變成等距離的點，o 是線條的方向（0～π） */
+function sample(q, closed, out = []) { let rest = 0; const n = q.length; for (let i = 0; i < (closed ? n : n - 1); i++) { const a = q[i], b = q[(i + 1) % n], d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d < 1e-6) continue; const o = (Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI) % Math.PI; let s = rest; for (; s < d; s += STEP) out.push({ x: a[0] + (b[0] - a[0]) * s / d, y: a[1] + (b[1] - a[1]) * s / d, o }); rest = s - d; } if (!out.length && n) out.push({ x: q[0][0], y: q[0][1], o: 0 }); return out; }
+const box = a => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of a) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); } return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: Math.max(20, x1 - x0), h: Math.max(20, y1 - y0) }; };
+const gap = (a, b) => { let d = Math.abs(a.o - b.o); if (d > Math.PI / 2) d = Math.PI - d; return Math.hypot(a.x - b.x, a.y - b.y) + d * 9; };
+const near = (p, A) => { let m = 1e9; for (const q of A) { const dx = Math.abs(q.x - p.x); if (dx < m) { const d = gap(p, q); if (d < m) m = d; } } return m; };
+/* 造型 → 比對用的線條。被臉或頭髮蓋住的部分看不到，就不比 */
+function outline(M) {
+  if (M.tpl) return M.tpl; const L = M.list, face = L.find(s => s.k === 'face'), pts = []; L.forEach((s, i) => { if (s.t === 0) return; for (const p of sample(s.q, !!s.f && s.z !== false)) { let hide = s.back && face && inside(face.q, p.x, p.y); for (let j = i + 1; !hide && j < L.length; j++) if (L[j].f && L[j].z !== false && L[j].t !== 0 && inside(L[j].q, p.x, p.y)) hide = true; if (!hide) { p.k = s.k; pts.push(p); } } });
+  return M.tpl = { pts, box: box(pts.length ? pts : [{ x: 0, y: 0 }]), dark: L.filter(s => s.dark).map(s => s.q), body: L.filter(s => s.body).map(s => s.q), len: pts.reduce((s, p) => s + (p.k === 'hair' ? .3 : 1), 0) * STEP + 260, all: pts.length * STEP };
+}
+/* 玩家的筆畫：[[ [x,y],… ],…]。太短的點也算一點 */
+const inkOf = strokes => { const a = []; for (const s of strokes) sample(s, false, a); const b = thin(a, 900); b.step = STEP * a.length / Math.max(1, b.length); return b; };
+const thin = (a, n) => a.length <= n ? a : a.filter((_, i) => i % Math.ceil(a.length / n) === 0);
+/* 粗略對齊用的距離表 */
+const GN = 60, CELL = 8, OFF = 240;
+function field(ink) { const F = new Float32Array(GN * GN).fill(99); for (const p of ink) { const gx = (p.x + OFF) / CELL | 0, gy = (p.y + OFF) / CELL | 0; for (let y = Math.max(0, gy - 6); y <= Math.min(GN - 1, gy + 6); y++)for (let x = Math.max(0, gx - 6); x <= Math.min(GN - 1, gx + 6); x++) { const d = Math.hypot(x * CELL - OFF + 4 - p.x, y * CELL - OFF + 4 - p.y), i = y * GN + x; if (d < F[i]) F[i] = d; } } return F; }
+function align(ink, F, T, fine = 1) {
+  const ib = box(ink), b = T.box, P = T.pts.length > 160 ? T.pts.filter((_, i) => i % 3 === 0) : T.pts, sc = t => { let s = 0; for (const p of P) { const x = (p.x * t[0] + t[2] + OFF) / CELL | 0, y = (p.y * t[1] + t[3] + OFF) / CELL | 0; s += x < 0 || y < 0 || x >= GN || y >= GN ? 0 : Math.max(0, 1 - F[y * GN + x] / (30 * t[0])); } return s / P.length; };
+  const fit = (w, h, x, y) => { let sx = ib.w / w, sy = ib.h / h; const m = Math.sqrt(sx * sy); sx = cl(sx, m * .88, m * 1.13); sy = m * m / sx; const c = cl(m, .4, 1.5) / m; sx *= c; sy *= c; return [sx, sy, ib.x - x * sx, ib.y - y * sy]; };
+  const C = [fit(b.w, b.h, b.x, b.y), [1, 1, 0, 0]], f = T.pts.filter(p => p.k === 'face'); if (f.length) { const g = box(f); C.push(fit(g.w, g.h, g.x, g.y)); }
+  let best = null, bs = -1; for (const c of C) { let t = c, s = sc(t); for (let r = 0, st = 16; r < (fine ? 6 : 2); r++, st *= .68) for (const [i, d] of [[2, st], [2, -st], [3, st], [3, -st], [0, st / 200], [0, -st / 200], [1, st / 200], [1, -st / 200], [4, st / 160], [4, -st / 160]]) { const u = [...t]; if (i === 4) { u[0] *= 1 + d; u[1] *= 1 + d; } else u[i] += d; if (u[0] < .35 || u[1] < .35 || u[0] / u[1] > 1.2 || u[1] / u[0] > 1.2) continue; const v = sc(u); if (v > s) { s = v; t = u; } } if (s > bs) { bs = s; best = t; } } return { t: best, s: bs };
+}
+/* 和嫌犯比：每個部位各自找最像的位置，用過的線條不能重複算 */
+function judge(strokes, o) {
+  const M = human(o), T = outline(M), raw = inkOf(strokes); if (raw.length < 6) return { s: 0, bars: [0, 0, 0, 0], part: M.part.map(p => ({ ...p, r: 0 })) };
+  const { t } = align(raw, field(raw), T), all = raw.map(p => ({ x: (p.x - t[2]) / t[0], y: (p.y - t[3]) / t[1], o: p.o })), k = raw.step / Math.sqrt(t[0] * t[1]); let ink = all;
+  const part = M.part.map(p => ({ ...p, pts: T.pts.filter(q => q.k === p.k) })).filter(p => p.pts.length), big = p => p.k === 'face' || p.k === 'hair', used = new Set();
+  for (const p of [...part].sort((a, b) => (big(b) - big(a)) || b.pts.length - a.pts.length)) {
+    const P = p.pts.length > 70 ? p.pts.filter((_, i) => i % Math.ceil(p.pts.length / 70) === 0) : p.pts, B = box(p.pts), R = big(p) ? 10 : CONFIG.slack, tol = big(p) ? 24 : cl(Math.min(B.w, B.h) * .5 + 10, 14, 22); let br = -1, bo = [0, 0, 1];
+    const loc = ink.filter(q => Math.abs(q.x - B.x) < B.w / 2 + R + 26 && Math.abs(q.y - B.y) < B.h / 2 + R + 26);
+    if (loc.length) for (let dy = -R; dy <= R; dy += R / 2) for (let dx = -R; dx <= R; dx += R / 2) for (const z of big(p) ? [1] : [.8, 1, 1.25]) { let s = 0; for (const q of P) s += Math.max(0, 1 - Math.max(0, near({ x: (q.x - B.x) * z + B.x + dx, y: (q.y - B.y) * z + B.y + dy, o: q.o }, loc) - 4) / tol); s = s / P.length - Math.hypot(dx, dy) / 300; if (s > br) { br = s; bo = [dx, dy, z]; } }
+    p.r = cl(br); if (p.r > .15) { const Q = p.pts.map(q => ({ x: (q.x - B.x) * bo[2] + B.x + bo[0], y: (q.y - B.y) * bo[2] + B.y + bo[1], o: q.o })); ink = ink.filter(q => { const hit = near(q, Q) < (big(p) ? 17 : 13); if (hit) used.add(q); return !hit; }); }
+  }
+  /* 多畫的線要扣分；塗滿頭髮、畫脖子和衣服不扣 */
+  const extra = ink.filter(q => !T.dark.some(d => inside(d, q.x, q.y)) && !(q.y > M.bot - 6)).length, ex = extra * k / T.len, over = used.size * k / T.all;
+  const W = part.reduce((s, p) => s + p.w, 0), base = part.reduce((s, p) => s + p.w * p.r, 0) / W, s = cl(base - Math.max(0, ex - .1) * CONFIG.extra - Math.max(0, over - 1.5) * .4);
+  const bars = [0, 1, 2, 3].map(g => { const a = part.filter(p => p.g === g), w = a.reduce((s, p) => s + p.w, 0); return w ? a.reduce((s, p) => s + p.w * p.r, 0) / w : null; }), low = bars.some(b => b !== null && b < .25); return { s: low ? Math.min(s, .52) : s, low, base, ex, over, bars, part, t };
+}
+/* 分數換成大家看的百分比：及格線永遠是 60% */
+const pctOf = (s, pass) => Math.round(s < pass ? s / pass * 59.4 : 60 + (s - pass) / (.94 - pass) * 40 > 100 ? 100 : s < pass ? s / pass * 59.4 : 60 + (s - pass) / (.94 - pass) * 40);
+/* 越後面的案件越嚴格；同一個人一直抓錯會偷偷放寬 */
+const passOf = (fails, stage = 0) => CONFIG.pass + CONFIG.rise * stage - (CONFIG.mercy.find(m => fails >= m[0]) || [0, 0])[1];
+/* 沒抓對時，找一樣最像這張畫的東西。抓過的扣一點分，名冊才會越來越多 */
+function lookalike(strokes, seen = {}) {
+  const ink = inkOf(strokes); if (ink.length < 3) return 'air'; const b = box(ink), len = ink.length * ink.step; if (b.w < 46 && b.h < 46) return 'sesame'; if (Math.min(b.w, b.h) < 26 || Math.max(b.w, b.h) / Math.min(b.w, b.h) > 4.5) return 'pole';
+  const F = field(ink), I = thin(ink, 220), r = []; if (len / (b.w + b.h) > 9) return seen.noodle ? 'yarn' : 'noodle';
+  for (const id in THING) { if (['air', 'sesame', 'pole', 'noodle', 'yarn'].includes(id)) continue; const T = outline(thing(id)), { t, s } = align(ink, F, T, 0), Q = thin(T.pts, 130).map(p => ({ x: p.x * t[0] + t[2], y: p.y * t[1] + t[3], o: p.o })); let a = 0; for (const p of I) a += Math.max(0, 1 - near(p, Q) / 34); r.push([s * .5 + a / I.length * .5 - (seen[id] ? CONFIG.again + (id === 'passer' ? .1 : 0) : 0), id]); }
+  r.sort((a, b) => b[0] - a[0]); return r[0][1];
+}
+
+/* ===== 案件、嫌犯、台詞、難度：要改內容只動這個檔 ===== */
+const CONFIG = {
+  draw: 28, partyDraw: 22, partyLook: 4, // 畫畫秒數、輪流玩看嫌犯的秒數
+  pass: .62, rise: .01, // 及格線與每案變嚴多少（畫面上一律顯示成 60%）
+  slack: 24,     // 五官可以畫歪多遠還算對
+  extra: 1.1,    // 多畫的線扣多少
+  again: .15,    // 抓過的東西再被抓的機率降低多少
+  mercy: [[6, .12, 2], [4, .08, 1.3], [2, .04, .7]], // 同一個人連續抓錯幾次後：及格線降多少、多看幾秒
+};
+const CHIEF = { f: 'wide', h: 'cop', e: 'line', b: 'thick', m: 'smile', x: ['curl', 'chin'], hc: '#5A5450', sh: '#8FB3D0' };
+const ROOKIE = { f: 'egg', h: 'cop', e: 'dot', m: 'smile', x: ['blush'], sh: '#8FB3D0' };
+/* 每案兩名嫌犯。o 是長相；open 開場；who、say 是抓對時本人的話 */
+const CASES = [
+  { id: 'show', name: '布丁失竊案', look: 4.5, tip: '記住長相，再憑記憶畫出來', tip2: '像 60% 才抓得到本人。每個特徵都要畫，隨便畫一張臉會抓錯人。', open: [['局長', '有人偷吃我寫了名字的布丁'], ['菜鳥小陳', '畫師請假，只剩你了']],
+    two: [{ n: '布丁大盜阿全', o: { f: 'round', h: 'three', e: 'line', m: 'lips', x: ['mole'], sh: '#F2C14E' }, say: '上面寫局長，我以為是口味' }, { n: '共犯飯糰哥', o: { f: 'tri', h: 'bowl', e: 'big', b: 'thick', m: 'o', x: [], sh: '#6FA56B' }, say: '我只負責舔蓋子' }] },
+  { id: 'crowd', name: '夜市套圈圈案', look: 5, tip: '夜市人很多，會擋到鏡頭', tip2: '嫌犯一直都在，路人走開的時候看仔細。', open: [['老闆', '他手臂三公尺，直接用放的'], ['局長', '這算天賦，還是算犯法']],
+    two: [{ n: '長手阿耀', o: { f: 'long', h: 'afro', e: 'shades', m: 'smile', x: ['ear'], sh: '#D9576B' }, say: '我沒有作弊，我只是比較靠近' }, { n: '套圈圈女王', o: { f: 'round', h: 'buns', e: 'big', n: 'red', m: 'gap', x: ['freck'], sh: '#8D7BA8' }, say: '我家有四百隻陶瓷招財貓，救救我' }] },
+  { id: 'scan', name: '集點貼紙案', look: 5.5, tip: '監視器壞了，一次只看得到一條', tip2: '畫面會從頭掃到腳，把看到的在腦中拼起來。', open: [['店員', '他撕走了一整年的點數'], ['菜鳥小陳', '監視器是民國 88 年買的']],
+    two: [{ n: '集點狂人老周', o: { f: 'long', h: 'part', e: 'glass', m: 'frown', x: ['stache'], sh: '#4E8C86' }, say: '還差一點就能換到鍋子' }, { n: '龐克小鐘', o: { f: 'square', h: 'mohawk', e: 'sleepy', b: 'angry', m: 'teeth', x: ['ring'], hc: '#C9402F', sh: '#4A4540' }, say: '貼紙是要貼在機車上的' }] },
+  { id: 'dark', name: '深夜按鈴案', look: 6, tip: '停電了，只有一支手電筒', tip2: '光會慢慢照過整張臉，亮到哪裡記到哪裡。', open: [['住戶', '每天凌晨三點，叮咚就跑'], ['局長', '我也被按過，我還去開門']],
+    two: [{ n: '叮咚男', o: { f: 'square', h: 'flat', e: 'dot', b: 'uni', n: 'garlic', m: 'wavy', x: ['beard'], sh: '#E9A23B' }, say: '我只是想確認大家都平安' }, { n: '門口的長髮女子', o: { f: 'egg', h: 'oneeye', e: 'odd', m: 'smile', x: ['blush'], sh: '#F5ECDC' }, say: '我是送掛號的，沒有人要簽收' }] },
+  { id: 'words', name: '阿嬤的證詞', look: 8, tip: '這次沒有照片，只有阿嬤的形容', tip2: '一句一個特徵，照她說的畫。', open: [['阿嬤', '我有看到，看得很清楚'], ['菜鳥小陳', '阿嬤，你眼鏡在頭上']],
+    two: [{ n: '偷摘芒果的人', o: { f: 'square', h: 'knot', e: 'glass', n: 'garlic', m: 'lips', x: [], sh: '#6FA56B' }, words: ['臉四四方方，像一塊豆腐', '頭上插一根沖天炮', '戴兩個圓圓的眼鏡', '鼻子像蒜頭', '嘴巴像兩條香腸'], say: '樹枝長到我家，芒果就姓我' }, { n: '偷挽蔥的人', o: { f: 'inv', h: 'afro', e: 'line', n: 'pig', m: 'tongue', x: [], sh: '#F2C14E' }, words: ['下巴尖尖，像倒過來的飯糰', '頭髮蓬得像花椰菜', '眼睛瞇成兩條線', '鼻子跟豬一樣，兩個洞', '一直對我吐舌頭'], say: '我只挽三根，煮麵剛好' }] },
+  { id: 'flip', name: '倒立逃逸案', look: 6, tip: '嫌犯倒立逃走，請畫成正的', tip2: '看到的是上下顛倒的臉，警察要的是正常的方向。', open: [['路人', '他用手跑，還比我快'], ['局長', '那他的腳印要怎麼採']],
+    two: [{ n: '倒立健將阿翻', o: { f: 'egg', h: 'beanie', e: 'odd', m: 'buck', x: ['patch'], sh: '#5E8F6B' }, say: '倒立的時候，血比較會到腦' }, { n: '體操教練', o: { f: 'inv', h: 'comb', e: 'big', b: 'sad', m: 'frown', x: ['goatee'], sh: '#D9576B' }, say: '落地沒站穩，扣零點五分' }] },
+  { id: 'dress', name: '百變怪盜案', look: 6.6, tip: '他會一直變裝，畫最後的樣子', tip2: '前兩個造型是騙你的，最後那個才算。', open: [['店長', '他試穿了四十件，一件都沒買'], ['局長', '這個不犯法，但是很過分']],
+    two: [{ n: '怪盜試穿俠', o: { f: 'round', h: 'cone', e: 'spiral', m: 'gap', x: ['snot'], sh: '#E9743B' }, fake: [{ f: 'round', h: 'afro', e: 'shades', m: 'frown', x: ['stache'], sh: '#8D7BA8' }, { f: 'round', h: 'buns', e: 'big', m: 'lips', x: ['blush'], sh: '#F3A6B4' }], say: '三角錐是我自己的，有發票' }, { n: '怪盜的媽媽', o: { f: 'wide', h: 'perm', e: 'shades', m: 'teeth', x: ['flower'], hc: '#8D7BA8', sh: '#D9576B' }, fake: [{ f: 'wide', h: 'bowl', e: 'dot', b: 'uni', m: 'o', x: ['beard'], sh: '#4E8C86' }, { f: 'wide', h: 'beanie', e: 'glass', n: 'red', m: 'smile', x: ['scar'], sh: '#F2C14E' }], say: '兒子不接電話，我只好自己來' }] },
+  { id: 'drive', name: '布丁真相案', look: 5.4, tip: '嫌犯開車經過，只看得到兩眼', tip2: '車子會來回各開一次，眼睛跟緊。', open: [['菜鳥小陳', '布丁案，主謀還沒抓到'], ['局長', '那個，不用再查了吧']],
+    two: [{ n: '接應的司機', o: { f: 'inv', h: 'spiky', e: 'shades', n: 'long', m: 'teeth', x: ['scar'], sh: '#4A4540' }, say: '是局長叫我開的，啊，說溜嘴了' }, { n: '主謀：局長本人', o: CHIEF, say: '布丁是我自己吃的，我忘了', chief: 1 }] },
+];
+/* 抓錯的東西：名稱、警察的說法、它的反應、後續 */
+const WRONG = {
+  passer: ['路人甲', '全臺灣有八百萬人長這樣', '我只是出來倒垃圾', '倒垃圾沒倒成，垃圾車已經開走了。'], potato: ['馬鈴薯', '拒絕回答任何問題', '……', '關了三天，在拘留室發芽了。'], egg: ['滷蛋', '一進警局就很香', '我在鍋子裡，有四顆蛋可以作證', '證人當天中午就被吃掉了。'],
+  balloon: ['氣球', '上手銬的時候差點飛走', '別拿筆錄的筆靠近我', '做筆錄時太緊張，破了。'], socket: ['插座', '眼神很空洞', '你們不要把手指伸過來', '小陳伸了，現在頭髮是直的。'], toast: ['吐司', '有點焦慮', '我烤太久了，不是曬黑', '局長說沒收，然後配奶油沒收了。'],
+  onigiri: ['御飯糰', '衣服照順序拉開才肯配合', '請從 1 號開始撕', '保存期限到今晚，只好先放人。'], cactus: ['仙人掌', '雙手一直舉著', '我從出生就投降了', '三位同仁手指受傷。'], pineapple: ['鳳梨', '一來警局就旺起來', '不要說我旺，拜託', '當晚接到兩百通報案電話。'],
+  urchin: ['海膽', '沒有人敢搜身', '你們先擦藥，我等', '目前由兩支夾子戒護。'], mop: ['拖把', '頭髮很久沒洗', '我昨天才拖完三樓', '順便把警局拖了一遍，獲頒獎狀。'], cat: ['橘貓', '把手銬當玩具', '喵', '現在牠是副局長。'],
+  fan: ['電風扇', '一直搖頭否認', '不是我，不是我，不是我', '轉到第三段，筆錄全飛了。'], clock: ['鬧鐘', '問什麼都只說時間', '六點半了，起床', '拘留室的人每天準時起床。'], pan: ['平底鍋', '不沾鍋，什麼都沾不上', '這件事跟我無關', '果然找不到任何指紋。'],
+  helmet: ['安全帽', '裡面沒有人', '我主人把我忘在機車上', '主人騎回家才發現頭很涼。'], noodle: ['一碗泡麵', '你的線條太豐富了', '再不吃我就要爛了', '證物在三分鐘後消失。'], yarn: ['毛線球', '越問越亂', '我不知道從哪裡說起', '橘貓申請把它列為私人財產。'],
+  octopus: ['章魚', '手銬不夠用', '我八隻手都沒有碰', '借了隔壁分局的四副。'], broccoli: ['花椰菜', '小朋友都很怕它', '我對身體很好', '沒有人願意吃，只好釋放。'], watermelon: ['西瓜', '敲起來聲音很清脆', '你們不要一直拍我', '拍了十二個人，都說甜。'],
+  moon: ['月亮', '晚上變得很暗', '我每天都有不在場證明', '潮汐停了，漁民集體來抗議。'], snowman: ['雪人', '偵訊室冷氣開到 16 度', '可以把燈關掉嗎', '現在是一杯水和一根紅蘿蔔。'], ghost: ['晴天娃娃', '掛在門口好幾天了', '抓我，明天就下雨', '下了九天的雨。'],
+  bulb: ['電燈泡', '出現在一對情侶中間', '我也不想在場', '情侶寫了感謝狀給警方。'], bear: ['玩具熊', '抱起來意外舒服', '你抱我，我就說', '小陳抱著睡著了。'], rabbit: ['兔子', '耳朵比證詞還長', '我聽得到你們在講我', '進來一隻，出去十四隻。'],
+  tv: ['老電視', '要拍一下才肯說話', '訊號不好，你再說一次', '大家看完八點檔才放它走。'], garlic: ['大蒜', '訊問的人都在哭', '我是有層次的', '那天晚上沒有吸血鬼報案。'], fish: ['吳郭魚', '離開水就不說話', '嘴巴一直開開合合', '市場阿姨說可以幫忙殺。'],
+  dumpling: ['小籠包', '一碰就流湯', '小心燙，裡面有湯', '十八個摺，少一個都不肯走。'], umbrella: ['雨傘', '被丟在便利商店門口', '拿走我的才是賊', '隔天又被別人拿走了。'], pudding: ['布丁', '這是被害人', '我是證物，不是犯人', '局長堅持由他保管。'],
+  broom: ['掃把', '有人騎過的痕跡', '我不會飛，她騙你的', '它的主人從窗戶來接它。'], sun: ['太陽', '全身發燙', '你們戴墨鏡再來問', '整條街停電，因為它在這裡。'], bun: ['紅點包子', '白白胖胖很老實', '我是初一十五的', '普渡那天申請外出。'],
+  mask: ['廟口的面具', '表情很兇，態度很好', '我只是長這樣', '廟方來要人，還請大家吃平安粥。'], sesame: ['一粒芝麻', '用鑷子才抓到', '你畫得太小了', '小陳打噴嚏，嫌犯失蹤。'], air: ['空氣', '你什麼都沒畫', '（一片安靜）', '手銬掉在地上，現場一片安靜。'], pole: ['一根竹竿', '倒車入庫才帶回來', '我是曬衣服的', '警車天窗到現在關不起來。'],
+};
+/* 貼出通緝令時，路人的反應：不像、有點像、很像 */
+const PASSBY = [['這是……人嗎', '媽媽，我怕', '好像我家的菜', '通緝的是一種感覺吧'], ['像我國中導師', '等一下，這是我先生', '左眼蠻像的', '看久了會習慣'], ['這是用拍的吧', '我昨天看過他', '畫得比證件照好看', '他欠我三百塊']];
+const HINT = ['證人：「再兇一點」', '證人：「眉毛沒有那麼開心」', '證人：「我記得他有特徵」', '證人：「頭髮不是這樣吧」', '證人：「你畫的是我嗎」', '證人：「有像，又不太像」', '局長：「快一點，便當要涼了」'];
+const RANKS = [[0, '人體影印機', '警方考慮把印表機賣掉'], [5, '靈魂畫師', '畫的是靈魂，抓到的是本人'], [12, '抽象派大師', '作品已被美術館和看守所同時收藏'], [24, '亂抓一通', '全市的蔬菜看到你都會躲'], [1e9, '冤獄製造機', '國賠的公文已經排到明年']];
+const FORFEIT = ['用非慣用手畫一張右邊的人，送給他', '擺出嫌犯的表情，讓大家拍一張', '用局長的語氣說「這個不用查了」', '幫全部的人倒飲料，一人一句「請配合調查」', '讓大家用手指在你背上畫圖，猜對才能停', '當嫌犯站在牆邊，左右轉各三秒'];
+/* 輪流玩：隨機長相 */
+function randomFace() { const x = [...'mole stache curl beard scar freck snot ring ear blush patch eyep cig ears goatee flower'.split(' ')].sort(() => Math.random() - .5).slice(0, 2); return { f: pickOne(Object.keys(FACE)), h: pickOne(['three', 'bowl', 'afro', 'mohawk', 'buns', 'part', 'flat', 'long', 'knot', 'spiky', 'comb', 'perm', 'cone', 'beanie']), e: pickOne(x.includes('eyep') ? ['big', 'dot', 'glass'] : ['big', 'line', 'shades', 'glass', 'odd', 'sleepy', 'spiral']), b: Math.random() < .4 ? pickOne(['thick', 'uni', 'angry', 'sad']) : undefined, n: Math.random() < .5 ? pickOne(['garlic', 'pig', 'long', 'red']) : undefined, m: pickOne(Object.keys(MOUTHN)), x, hc: pickOne(['#3E332F', '#6B3A2E', '#C9402F', '#8D7BA8', '#C9A24A']), sh: pickOne(['#7FA7B8', '#D9576B', '#6FA56B', '#F2C14E']) }; }
+
+/* ===== 場景：全部用 canvas 畫，沒有外部圖檔 ===== */
+const FONT = '"Huninn","PingFang TC","Microsoft JhengHei",sans-serif', RED = '#C9402F', YEL = '#F2C14E', PAPER = '#FFFBF2';
+const el = (c, x, y, rx, ry, f, r = 0) => { c.beginPath(); c.ellipse(x, y, Math.abs(rx), Math.abs(ry), r, 0, TAU); c.fillStyle = f; c.fill(); };
+const rr = (c, x, y, w, h, r, f) => { c.beginPath(); c.roundRect(x, y, w, h, r); if (f) { c.fillStyle = f; c.fill(); } };
+const ln = (c, p, w, s) => { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.lineWidth = w; c.strokeStyle = s; c.lineCap = c.lineJoin = 'round'; c.stroke(); };
+const tx = (c, s, x, y, size, f, al = 'center') => { c.font = `400 ${size}px ${FONT}`; c.textAlign = al; c.textBaseline = 'middle'; c.fillStyle = f; c.fillText(s, x, y); };
+const label = (c, s, x, y, f, fill, bg) => { c.font = `400 ${f}px ${FONT}`; const w = c.measureText(s).width + f * 1.3; rr(c, x - w / 2, y - f * .95, w, f * 1.9, f * .5, bg); tx(c, s, x, y + 1, f, fill); };
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+let DPR = Math.min(2.5, window.devicePixelRatio || 1), layers = {};
+/* 不會動的背景先畫好，之後直接貼上，比較不會卡 */
+function layer(key, w, h, f) { const k = `${key}|${Math.round(w)}|${Math.round(h)}`; let c = layers[k]; if (!c) { if (Object.keys(layers).length > 14) layers = {}; c = layers[k] = mk(w * DPR, h * DPR); const x = c.getContext('2d'); x.scale(DPR, DPR); f(x); } return c; }
+const stamp = (c, img, w, h) => c.drawImage(img, 0, 0, w, h);
+const easeO = u => 1 - Math.pow(1 - cl(u), 3);
+
+/* 警局的身高牆。fy 是地板的位置 */
+const wall = (c, W, H, fy) => stamp(c, layer('wall' + Math.round(fy), W, H, x => {
+  x.fillStyle = '#DCE8EA'; x.fillRect(0, 0, W, H); const g = Math.max(34, Math.min(58, H * .062)); for (let i = 1, y = fy - g; y > 0; i++, y -= g) { const big = i % 2 === 0; x.fillStyle = big ? '#A9C0C8' : '#C6D6DA'; x.fillRect(0, y, W, big ? 3 : 2); if (big) { tx(x, `${60 + i * 10}`, 12, y - 11, 15, '#54707B', 'left'); tx(x, `${60 + i * 10}`, W - 12, y - 11, 15, '#54707B', 'right'); } }
+  x.fillStyle = '#8FA9B1'; x.fillRect(0, fy, W, H - fy); x.fillStyle = '#7D99A2'; x.fillRect(0, fy, W, 7);
+}), W, H);
+/* 畫圖用的桌面 */
+const desk = (c, W, H, R) => stamp(c, layer(`desk${R.x | 0},${R.y | 0},${R.w | 0}`, W, H, x => {
+  x.fillStyle = '#D9B98E'; x.fillRect(0, 0, W, H); for (let i = 0; i < H / 74; i++) { x.fillStyle = i % 2 ? '#D3B184' : '#DDBF96'; x.fillRect(0, i * 74, W, 72); }
+  if (R.x > 230) { // 電腦版：桌上放便當、咖啡和檔案夾
+    x.save(); x.translate(R.x * .46, H * .3); x.rotate(-.12); rr(x, -92, -112, 184, 224, 10, '#C79A5B'); rr(x, -82, -96, 164, 200, 6, PAPER); tx(x, '偵查不公開', 0, -58, 24, RED); for (let i = 0; i < 5; i++) rr(x, -60, -20 + i * 24, [120, 104, 116, 70, 96][i], 8, 4, '#E3D9C6'); x.restore();
+    x.save(); x.translate(R.x * .5, H * .7); el(x, 5, 8, 74, 74, '#B8946355'); el(x, 0, 0, 70, 70, '#FFF'); el(x, 0, 0, 54, 54, '#7A4B2E'); x.lineWidth = 15; x.strokeStyle = '#FFF'; x.beginPath(); x.arc(78, 0, 24, -1.4, 1.4); x.stroke(); x.restore();
+    const r = R.x + R.w + (W - R.x - R.w) / 2; x.save(); x.translate(r, H * .8); x.rotate(.1); rr(x, -86, -56, 172, 112, 12, '#C9743F'); rr(x, -78, -48, 90, 96, 6, '#FFF'); rr(x, 18, -48, 60, 44, 6, '#7FB07A'); rr(x, 18, 4, 60, 44, 6, '#F2C14E'); for (let i = 0; i < 9; i++) el(x, -62 + i % 3 * 30, -30 + (i / 3 | 0) * 30, 4, 7, '#EDE7DC', i); x.restore();
+  }
+  rr(x, R.x + 5, R.y + 8, R.w, R.h, 8, '#7a583033'); rr(x, R.x, R.y, R.w, R.h, 8, PAPER); x.save(); x.globalAlpha = .5; for (let y = R.y + 40; y < R.y + R.h - 10; y += 40) { x.fillStyle = '#EFE6D3'; x.fillRect(R.x + 14, y, R.w - 28, 1.5); } x.restore();
+  const cx = R.x + R.w / 2; rr(x, cx - 44, R.y - 13, 88, 26, 7, '#6E8790'); rr(x, cx - 18, R.y - 21, 36, 16, 8, '#54707B');
+}), W, H);
+const street = (c, W, H) => stamp(c, layer('street', W, H, x => {
+  x.fillStyle = '#E7D7B8'; x.fillRect(0, 0, W, H); const h = 54, w = 128; for (let j = 0; j * h < H; j++)for (let i = -1; i * w < W; i++)rr(x, i * w + (j % 2 ? w / 2 : 0) + 2, j * h + 2, w - 4, h - 4, 5, (i * 7 + j * 5) % 4 ? '#E2CFAB' : '#DCC69E');
+  x.fillStyle = '#9AA6A2'; x.fillRect(W / 2 - 46, 0, 92, H); x.fillStyle = '#8A9793'; x.fillRect(W / 2 + 16, 0, 30, H); for (let i = 0; i < 9; i++) { x.fillStyle = i % 2 ? '#3B3634' : YEL; x.fillRect(W / 2 - 46, H - 40 - i * 24, 92, 24); }
+}), W, H);
+
+/* 玩家的筆畫。座標是紙的 -180～180 */
+function strokePath(c, s) { c.beginPath(); c.moveTo(s[0][0], s[0][1]); if (s.length === 1) c.lineTo(s[0][0] + .1, s[0][1]); for (let i = 1; i < s.length - 1; i++) c.quadraticCurveTo(s[i][0], s[i][1], (s[i][0] + s[i + 1][0]) / 2, (s[i][1] + s[i + 1][1]) / 2); if (s.length > 1) c.lineTo(...s[s.length - 1]); }
+function sketch(c, strokes, w = 6.5) { c.lineCap = c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = w; for (const s of strokes) if (s.length) { strokePath(c, s); c.stroke(); } }
+/* 把畫縮放到剛好放滿一個框 */
+function sketchIn(c, strokes, w, h) { const a = strokes.flat(); if (!a.length) return; const xs = a.map(p => p[0]), ys = a.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), k = Math.min(w / Math.max(90, x1 - x0 + 16), h / Math.max(90, y1 - y0 + 16)); c.save(); c.scale(k, k); c.translate(-(x0 + x1) / 2, -(y0 + y1) / 2); sketch(c, strokes, Math.max(6.5, 2.2 / k)); c.restore(); }
+/* 通緝令，中心在原點，寬 240 高 320 */
+function poster(c, strokes) { rr(c, -116, -152, 240, 320, 4, '#5a432022'); rr(c, -120, -160, 240, 320, 4, '#FFF6DF'); tx(c, '通緝', 0, -126, 46, RED); rr(c, -100, -96, 200, 196, 3, '#FFFFFF'); c.save(); c.translate(0, 2); sketchIn(c, strokes, 184, 180); c.restore(); tx(c, '看到請報警', 0, 118, 21, INK); tx(c, '賞金 300 元', 0, 143, 19, '#6E5E58'); }
+const sealOf = (c, s, col, u) => { const k = 1 + (1 - cl(u)) * 1.6; c.save(); c.globalAlpha = cl(u * 2); c.rotate(-.22); c.scale(k, k); c.lineWidth = 6; c.strokeStyle = col; rr(c, -74, -31, 148, 62, 9, '#FFFBF2D9'); c.stroke(); tx(c, s, 0, 2, 42, col); c.restore(); };
+
+/* 被抓回來的人或東西，腳底在原點，高約 330 */
+function caught(c, who, t, no) {
+  const o = who.o || (who.id === 'passer' ? PASSER : null), M = o ? human(o) : thing(who.id), H = !!o; c.save(); c.translate(0, -8);
+  if (!H) for (const s of [-1, 1]) { ln(c, [s * 24, -70, s * 26, -6], 8, INK); el(c, s * 33, -3, 19, 9, INK); } else for (const s of [-1, 1]) { rr(c, s * 32 - 20, -60, 40, 56, 6, '#54616B'); el(c, s * 36, -3, 25, 10, INK); }
+  if (H) { c.save(); c.translate(0, -190); rr(c, -76, 120, 152, 36, 14, '#54616B'); paint(c, M.list.map(s => s.body ? { ...s, q: smo([[-30, 92], [-88, 118], [-92, 146], [92, 146], [88, 118], [30, 92]]) } : s)); c.restore(); }
+  else if (who.id === 'air') { c.setLineDash([12, 13]); c.lineWidth = 5; c.strokeStyle = '#6E8790'; rr(c, -72, -274, 144, 190, 70); c.stroke(); c.setLineDash([]); tx(c, '？', 0, -180, 70, '#6E8790'); }
+  else if (who.id === 'sesame') { el(c, 0, -180, 84, 84, '#6E8790'); el(c, 0, -180, 70, 70, '#F4FAFA'); c.save(); c.translate(0, -180); c.scale(2.7, 2.7); c.translate(0, -60); paint(c, M.list); c.restore(); }
+  else { const b = who.b || (who.b = (a => ({ y1: Math.max(...a.map(p => p[1])), y0: Math.min(...a.map(p => p[1])) }))(M.list.flatMap(s => s.q))), k = Math.min(1, 236 / (b.y1 - b.y0)); c.save(); c.translate(0, -76); c.scale(k, k); c.translate(0, -b.y1); paint(c, M.list); c.restore(); }
+  for (const s of [-1, 1]) { ln(c, [s * (H ? 74 : 52), -104, s * 98, -70, s * 62, -52], H ? 17 : 8, H ? o.sh || '#7FA7B8' : INK); }
+  rr(c, -66, -76, 132, 48, 5, INK); rr(c, -62, -72, 124, 40, 3, '#FFF'); tx(c, no, 0, -51, 24, INK); for (const s of [-1, 1]) { el(c, s * 66, -52, 12, 12, H ? o.sk || SKIN : '#FFF'); c.lineWidth = 3; c.strokeStyle = INK; c.stroke(); c.lineWidth = 5; c.strokeStyle = '#8A9793'; c.beginPath(); c.arc(s * 78, -58, 11, 0, TAU); c.stroke(); } c.restore();
+}
+
+/* ---- 看嫌犯：每案一種搗蛋。u 是 0～1 的進度，box 是臉的位置與大小 ---- */
+const hole = (c, W, H, f, path) => { c.beginPath(); c.rect(0, 0, W, H); path(c); c.fillStyle = f; c.fill('evenodd'); };
+const FX = {
+  crowd(c, B, W, H, t, u, G) { const L = G.crowd || (G.crowd = Array.from({ length: 5 }, (_, i) => ({ o: i % 5 === 3 ? null : randomFace(), id: 'balloon', d: i % 2 ? 1 : -1, s: rnd(.85, 1.05), at: i * .19 - .06 + rnd(-.02, .02) }))); for (const p of L) { const k = (u - p.at) / .3; if (k < 0 || k > 1) continue; const x = lerp(-170 * B.k, W + 170 * B.k, p.d > 0 ? k : 1 - k); const y = B.y + 40 * B.k + Math.abs(Math.sin(k * 16)) * -10, z = B.k * p.s * 1.3; if (p.o) bust(c, p.o, x, y, z, passerby); else { c.save(); c.translate(x, y); c.scale(z, z); paint(c, thing(p.id).list); c.restore(); } } },
+  scan(c, B, W, H, t, u) { const v = u * 2 % 1, h = 62 * B.k, y = lerp(B.y - 190 * B.k, B.y + 135 * B.k, v); hole(c, W, H, '#38464CF7', q => q.rect(0, y, W, h)); c.fillStyle = '#FFFFFF10'; for (let i = 0; i < 26; i++) c.fillRect((i * 97 + t * 900 * (i % 3 + 1)) % W, (i * 53 + t * 340) % H, 50 + i * 3, 2); ln(c, [0, y, W, y], 2, '#9FE0C8'); ln(c, [0, y + h, W, y + h], 2, '#9FE0C8'); label(c, '監視器 03　訊號不良', B.x, Math.max(124, B.y - 226 * B.k), 16, '#CFF3E4', '#22302F'); },
+  dark(c, B, W, H, t, u) { const P = [[-60, -120], [60, -110], [70, -10], [-60, -10], [-50, 60], [60, 70], [0, 110], [0, -60]], a = u * (P.length - 1) * .999, i = a | 0, f = a - i, s = f * f * (3 - 2 * f), x = B.x + lerp(P[i][0], P[i + 1][0], s) * B.k, y = B.y + lerp(P[i][1], P[i + 1][1], s) * B.k, r = 66 * B.k; hole(c, W, H, '#1B2530FA', q => { q.moveTo(x + r, y); q.arc(x, y, r, 0, TAU); }); c.lineWidth = 12; c.strokeStyle = '#FFF3C433'; c.beginPath(); c.arc(x, y, r + 5, 0, TAU); c.stroke(); },
+};
+/* 嫌犯上半身，box.k 是倍率 */
+const bustRaw = (c, o, k) => { c.save(); c.scale(k, k); paint(c, human(o).list); c.fillStyle = o.sh || '#7FA7B8'; c.fillRect(-113, 203, 226, 900); ln(c, [-115.5, 200, -115.5, 1100], 5, INK); ln(c, [115.5, 200, 115.5, 1100], 5, INK); c.restore(); };
+/* 先畫成一張圖再貼，比每一格重畫順很多 */
+let bid = 0; const idOf = o => o._id || (Object.defineProperty(o, '_id', { value: ++bid, enumerable: false }), bid);
+function bust(c, o, x, y, k, f = bustRaw) { const w = 330 * k, up = 215 * k, h = up + H * .62; c.drawImage(layer((f === bustRaw ? 'b' : 'g') + idOf(o), w, h, q => { q.translate(w / 2, up); f(q, o, k); }), x - w / 2, y - up, w, h); }
+const passerby = (c, o, k) => { c.scale(k, k); paint(c, human(o).list.filter(s => 'body hair face ear xears'.includes(s.k)).map(s => ({ ...s, f: s.f && (s.k === 'body' ? '#54707B' : '#6E8790'), s: '#54707B' }))); c.fillStyle = '#54707B'; c.fillRect(-116, 196, 232, 700); };
+function car(c, o, x, y, k, d) { c.save(); c.translate(x, y); c.scale(k, k); el(c, 0, 216, 330, 16, '#54707B55'); c.beginPath(); c.moveTo(-190, 100); c.lineTo(-150, -150); c.quadraticCurveTo(-140, -196, -90, -196); c.lineTo(90, -196); c.quadraticCurveTo(140, -196, 150, -150); c.lineTo(190, 100); c.closePath(); c.fillStyle = '#C9402F'; c.fill(); c.lineWidth = 5; c.strokeStyle = INK; c.stroke(); rr(c, -140, -178, 280, 270, 26, '#E6F3F4'); c.save(); c.clip(); c.translate(0, 4); c.scale(.93, .93); paint(c, human(o).list); c.restore(); rr(c, -140, -178, 280, 270, 26); c.stroke(); rr(c, -320, 88, 640, 104, 34, '#C9402F'); c.stroke(); rr(c, -26, 116, 52, 10, 5, '#8E2C20'); for (const s of [-1, 1]) { el(c, s * 196, 190, 46, 46, INK); el(c, s * 196, 190, 20, 20, '#C6D6DA'); } el(c, d * 300, 124, 14, 18, '#FFF3C4'); c.restore(); }
+
+/* ===== 聲音：全部用 Web Audio 合成 ===== */
+const Snd = {
+  ac: null, on: true,
+  init() { if (!this.ac) { try { this.ac = new (window.AudioContext || window.webkitAudioContext)(); const n = this.ac.sampleRate * 2, b = this.ac.createBuffer(1, n, this.ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; this.buf = b; } catch (e) { return; } } if (this.ac.state !== 'running') this.ac.resume().catch(() => { }); },
+  ok() { return this.on && this.ac; },
+  tone(f, at, len, type = 'sine', v = .2, f2, lp) { if (!this.ok()) return; const a = this.ac, t = a.currentTime + at, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + len); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + len); let n = o; if (lp) { const b = a.createBiquadFilter(); b.type = 'lowpass'; b.frequency.value = lp; o.connect(b); n = b; } n.connect(g).connect(a.destination); o.start(t); o.stop(t + len + .05); return g; },
+  noise(at, len, f, v = .3, q = 1, f2, type = 'bandpass') { if (!this.ok()) return; const a = this.ac, t = a.currentTime + at, s = a.createBufferSource(), b = a.createBiquadFilter(), g = a.createGain(); s.buffer = this.buf; s.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (f2) b.frequency.exponentialRampToValueAtTime(f2, t + len); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + Math.min(.04, len * .3)); g.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(b).connect(g).connect(a.destination); s.start(t, Math.random()); s.stop(t + len + .05); return g; },
+  /* 鉛筆在紙上的沙沙聲：畫得越快越大聲 */
+  pen(v) { if (!this.ok() || this.ac.state !== 'running') return; if (!this.p) { const x = this.ac, s = x.createBufferSource(), f = x.createBiquadFilter(), g = x.createGain(); s.buffer = this.buf; s.loop = true; f.type = 'bandpass'; f.frequency.value = 3200; f.Q.value = .8; g.gain.value = .0001; s.connect(f).connect(g).connect(x.destination); s.start(); this.p = { f, g }; } this.p.g.gain.setTargetAtTime(Math.min(.1, v * .012), this.ac.currentTime, .03); },
+  tick(hot) { this.tone(hot ? 990 : 660, 0, .06, 'triangle', hot ? .16 : .08); },
+  look() { this.noise(0, .12, 1800, .4, 1, 700); this.tone(120, 0, .1, 'sine', .4, 70); },
+  hide() { this.noise(0, .22, 700, .5, .8, 240); },
+  slap() { this.noise(0, .1, 1400, .8, .7, 300); this.tone(150, 0, .16, 'sine', .7, 60); },
+  siren() { for (let i = 0; i < 3; i++) { this.tone(660, i * .34, .17, 'triangle', .1, 880); this.tone(880, i * .34 + .17, .17, 'triangle', .1, 660); } },
+  thud() { this.tone(140, 0, .3, 'sine', .8, 42); this.noise(0, .25, 380, .7, .7, 90); },
+  stamp(ok) { this.tone(ok ? 200 : 110, 0, .14, 'sine', .8, 50); this.noise(0, .08, 900, .7, .7, 200); if (ok) [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .14 + i * .09, i === 3 ? .6 : .18, 'triangle', .18)); else [330, 311, 294, 247].forEach((f, i) => this.tone(f, .16 + i * .2, i === 3 ? .6 : .2, 'triangle', .13)); },
+  scrub() { this.noise(0, .3, 2400, .25, .8, 1200); },
+  win() { [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, .1 + i * .1, i === 4 ? .8 : .2, 'triangle', .18)); },
+};
+
+/* ===== 遊戲流程 ===== */
+const VER = 'v1.0', $ = i => document.getElementById(i), cv = $('cv'), ctx = cv.getContext('2d', { alpha: false });
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, LAST = CASES.length, KEY = 'soul_sketch_v1', PEOPLE = CASES.flatMap(c => c.two), TOTAL = PEOPLE.length + Object.keys(WRONG).length;
+const FRESH = { stage: 0, item: 0, fails: 0, falls: 0 };
+let save = { ...FRESH, seen: {}, art: {}, top: 0, best: null, n: 6 };
+try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } };
+let W = 0, H = 0, R = { x: 0, y: 0, w: 1, h: 1 }, G = { phase: 'none' }, practice = -1, pItem = 0, party = null, strokes = [], pen = null, ink = null;
+const wide = () => W >= 900, cur = () => CASES[party ? 0 : practice >= 0 ? practice : Math.min(save.stage, LAST - 1)], who = () => party ? party.who : cur().two[practice >= 0 ? pItem : save.item];
+const got = () => Object.keys(save.seen).length, stageNo = () => CASES.indexOf(cur());
+/* 紙的位置：手機放中間，下面留給按鈕；電腦按鈕在右邊 */
+function paper() { const w = wide(), top = w ? 104 : 128, bot = w ? 44 : 92, pw = Math.min(W - 24, w ? 620 : 520, (H - top - bot) / (w ? 1 : 1.0)), ph = w ? pw : Math.min(pw * 1.16, H - top - bot); return { x: (W - pw) / 2, y: top + (H - top - bot - ph) / 2, w: pw, h: ph, k: pw / 360 }; }
+function resize() { W = innerWidth; H = innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); layers = {}; R = paper(); repaint(); $('tools').style.cssText = wide() ? `left:${R.x + R.w + 22}px;top:${R.y}px` : `left:${R.x}px;width:${R.w}px`; G.sh = $('sheet').offsetHeight; G.box = null; }
+addEventListener('resize', resize);
+const show = (id, on) => { $(id).classList.toggle('on', on); if (id === 'home') document.body.classList.toggle('home', on); };
+const make = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+function hud() { $('line').textContent = party ? `第 ${Math.min(party.k + 1, party.n)} 位／${party.n} 人` : `${stageNo() + 1}/${LAST}　${cur().name}`; $('book').textContent = `名冊 ${got()}/${TOTAL}`; }
+function arena(phase, more) { Snd.pen(0); pen = null; G = { phase, C: cur(), P: who(), t: 0, puff: [], ...more }; show('bar', phase === 'look' || phase === 'draw'); show('tools', phase === 'draw'); show('sheet', false); show('home', phase === 'home'); hud(); }
+const HOMECAST = ['potato', 'pineapple', 'cactus', 'cat', 'octopus', 'garlic', 'bear', 'socket'];
+function goHome() {
+  document.activeElement?.blur(); practice = -1; party = null; strokes = []; arena('home'); const on = save.stage || save.item || save.falls; $('start').textContent = on ? '繼續辦案' : '開始辦案'; $('again').hidden = !on;
+  $('stops').innerHTML = save.top ? '<span>練習：</span>' + CASES.slice(0, Math.min(LAST, save.top + 1)).map((s, i) => `<button data-p="${i}" aria-label="練習${s.name}">${i + 1}</button>`).join('') : '';
+  $('best').textContent = save.best != null ? `最佳紀錄：八案全破，只抓錯 ${save.best} 次` : '';
+}
+
+/* ---- 對話與面板 ---- */
+const FACES = { 局長: CHIEF, 菜鳥小陳: ROOKIE, 阿嬤: { f: 'round', h: 'perm', e: 'line', m: 'smile', x: ['blush'], hc: '#B9B2AC', sh: '#8D7BA8' }, 老闆: { f: 'square', h: 'flat', e: 'dot', m: 'frown', x: ['stache'], sh: '#F2C14E' }, 店員: { f: 'long', h: 'beanie', e: 'sleepy', m: 'frown', x: [], sh: '#6FA56B' }, 住戶: { f: 'egg', h: 'three', e: 'spiral', m: 'wavy', x: [], sh: '#7FA7B8' }, 路人: { f: 'round', h: 'bowl', e: 'big', m: 'o', x: [], sh: '#A8B8A0' }, 店長: { f: 'inv', h: 'buns', e: 'glass', m: 'frown', x: [], sh: '#D9576B' } };
+function avatar(c, name) { const x = c.getContext('2d'); c.width = c.height = 80; el(x, 40, 40, 40, 40, '#E3ECEE'); x.save(); x.beginPath(); x.arc(40, 40, 40, 0, TAU); x.clip(); x.translate(40, 44); const h = name === '局長' || name === '菜鳥小陳'; x.scale(h ? .26 : .3, h ? .26 : .3); paint(x, human(FACES[name] || PEOPLE.find(p => p.n === name)?.o || ROOKIE).list); x.restore(); }
+function line(name, text, k) { const d = make('div'), c = make('canvas'); d.style.animationDelay = k + 's'; avatar(c, name); d.append(c, make('i', name), make('p', text)); return d; }
+/* 標題在標點後才換行，不把詞拆開 */
+const seg = (id, s) => $(id).replaceChildren(...s.split(/(?<=[，：])/).map(x => { const e = make('span', x); e.style.display = 'inline-block'; return e; }));
+function fill(sub, ttl, chat, pa, btn, o = {}) { $('sub').textContent = sub; seg('ttl', ttl); $('chat').replaceChildren(...chat.map((l, i) => line(l[0], l[1], i * .35 + .1))); $('chat').hidden = !chat.length; $('rank').replaceChildren(); $('rank').className = ''; $('marks').hidden = !o.bars; if (o.bars) $('marks').replaceChildren(...['臉型', '頭髮', '五官', '特徵'].map((n, i) => { const v = o.bars[i], e = make('div', null, v == null ? 'na' : v < .45 ? 'low' : ''), b = make('u'), f = make('s'), p = v == null ? 0 : Math.round(cl(v / .92) * 100); f.style.width = p + '%'; b.append(f); e.append(make('span', n), make('b', v == null ? '無' : p + '%'), b); return e; })); $('pa').textContent = pa; $('next').textContent = btn; $('share').hidden = !o.share; show('sheet', true); $('sheet').scrollTop = 0; G.sheet = performance.now(); G.sh = $('sheet').offsetHeight; }
+function brief() { arena('brief'); const C = cur(); fill(`第 ${stageNo() + 1} 案　${C.name}`, C.tip, C.open, C.tip2, '看嫌犯', {}); }
+
+/* ---- 看嫌犯 → 畫 ---- */
+const lookTime = () => party ? CONFIG.partyLook : cur().look + (practice >= 0 ? 0 : (CONFIG.mercy.find(m => save.fails >= m[0]) || [0, 0, 0])[2]);
+function look() { strokes = []; arena('look', { len: lookTime() }); G.fx = party ? '' : G.C.id; $('pct').textContent = '記住這張臉'; human(G.P.o); Snd.look(); }
+function begin() { arena('draw', { len: party ? CONFIG.partyDraw : CONFIG.draw, hints: [...HINT].sort(() => Math.random() - .5) }); repaint(); tools(); $('pct').textContent = '憑記憶畫出來'; Snd.hide(); }
+const tools = () => { $('undo').disabled = $('wipe').disabled = !strokes.length; };
+/* 已經畫好的線放在另一張圖上，每一格只要補新的線，不會越畫越卡 */
+function repaint() { ink = mk(R.w * DPR, R.h * DPR); const c = ink.getContext('2d'); c.scale(DPR * R.k, DPR * R.k); c.translate(180, R.h / R.k / 2); ink.c = c; sketch(c, strokes); }
+const toPaper = e => [Math.round(cl((e.clientX - R.x) / R.k - 180, -180, 180) * 10) / 10, Math.round(cl((e.clientY - R.y - R.h / 2) / R.k, -R.h / R.k / 2, R.h / R.k / 2) * 10) / 10];
+function penEnd() { if (!pen) return; pen = null; Snd.pen(0); const s = strokes[strokes.length - 1]; ink.c.lineCap = ink.c.lineJoin = 'round'; ink.c.lineWidth = 6.5; ink.c.strokeStyle = INK; strokePath(ink.c, s); ink.c.stroke(); tools(); }
+cv.addEventListener('pointerdown', e => { Snd.init(); if (G.phase !== 'draw') return skip(); if (pen || e.button > 0) return; const m = 14; if (e.clientX < R.x - m || e.clientX > R.x + R.w + m || e.clientY < R.y - m || e.clientY > R.y + R.h + m) return; pen = { id: e.pointerId }; strokes.push([toPaper(e)]); try { cv.setPointerCapture(e.pointerId); } catch (_) { } });
+cv.addEventListener('pointermove', e => { if (!pen || pen.id !== e.pointerId) return; const s = strokes[strokes.length - 1], L = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const q of L.length ? L : [e]) { const p = toPaper(q), a = s[s.length - 1], d = Math.hypot(p[0] - a[0], p[1] - a[1]); if (d > 1.6) { s.push(p); pen.v = d; } } });
+addEventListener('pointerup', e => pen && pen.id === e.pointerId && penEnd()); addEventListener('pointercancel', e => pen && pen.id === e.pointerId && penEnd()); addEventListener('blur', penEnd); document.addEventListener('visibilitychange', () => document.hidden && penEnd());
+cv.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); cv.addEventListener('contextmenu', e => e.preventDefault());
+$('undo').onclick = () => { penEnd(); strokes.pop(); repaint(); tools(); Snd.scrub(); };
+$('wipe').onclick = () => { penEnd(); G.old = strokes; strokes = []; repaint(); tools(); Snd.scrub(); };
+$('done').onclick = () => G.phase === 'draw' && G.t > .4 && submit();
+addEventListener('keydown', e => {
+  if (document.querySelector('dialog[open]')) return; if (G.phase === 'draw') { if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); $('undo').click(); } else if (e.key === 'Enter' && !document.activeElement?.closest('button') && !e.repeat) $('done').click(); return; }
+  if ((e.key !== ' ' && e.key !== 'Enter') || document.activeElement?.closest('button')) return; e.preventDefault(); if (e.repeat) return; if (G.phase === 'home') $('start').click(); else if (G.sheet) next(); else skip();
+});
+
+/* ---- 交件：貼通緝令 → 抓回來 ---- */
+const plate = () => `115-${String(party ? 100 + party.k : stageNo() * 2 + (practice >= 0 ? pItem : save.item) + 1).padStart(3, '0')}`;
+function verdict() { const P = who(), pass = passOf(party || practice >= 0 ? 0 : save.fails, party ? 3 : stageNo()), j = judge(strokes, P.o), ok = j.s >= pass; return { ...j, ok, pct: pctOf(j.s, pass), who: ok ? P : { id: lookalike(strokes, save.seen) } }; }
+function submit() {
+  penEnd(); if (party) { const J = verdict(); party.got.push({ art: strokes, J }); if (!J.ok) save.seen[J.who.id] = 1; store(); return turn(); }
+  /* 先切到街景再比對，慢的手機才不會看起來卡住 */
+  const art = strokes, P = who(), C = G.C, no = plate(); arena('post', { P, C, no, art }); Snd.hide(); const me = G; setTimeout(() => {
+    if (G !== me) return; const J = G.J = verdict(), id = J.ok ? P.n : J.who.id; J.fresh = !save.seen[id]; save.seen[id] = 1; if (practice >= 0) pItem += J.ok ? 1 : 0; else if (J.ok) { save.fails = 0; save.item++; save.art[P.n] = slim(art); } else { save.fails++; save.falls++; } store(); hud();
+    G.say = [...PASSBY[J.pct < 35 ? 0 : J.pct < 60 ? 1 : 2]].sort(() => Math.random() - .5).slice(0, 2); G.t = 0;
+  }, 40);
+}
+/* 存檔用：點少一點，才不會佔空間 */
+const slim = a => a.map(s => s.filter((p, i) => i % 3 === 0 || i === s.length - 1).map(p => p.map(Math.round)));
+function reveal() { G.phase = 'show'; G.t = 0; G.hit = 0; }
+function skip() { if (G.sheet) return; if (G.phase === 'post' && G.J && G.t > .5) reveal(); else if (G.phase === 'show' && G.t > .9) showResult(); }
+function showResult() {
+  if (G.sheet) return; const { J, P } = G, more = J.part.filter(p => p.r < .45).sort((a, b) => a.r * 2 - b.w - (b.r * 2 - a.w)).slice(0, 2).map(p => p.n);
+  if (J.ok) { const end = practice >= 0 ? pItem >= 2 : save.item >= 2; G.end = end; fill(`相似度 ${J.pct}%${J.pct >= 90 ? '，像到可以拿去辦證件' : ''}`, P.chief ? '抓到了，主謀就是局長本人' : `抓到了：${P.n}`, [[P.chief ? '局長' : P.n, P.say]], '', end ? practice >= 0 ? '再練一次' : save.stage + 1 >= LAST ? '宣布破案' : '接下一案' : '下一名嫌犯', { bars: J.bars, share: 1 }); }
+  else { const w = WRONG[J.who.id]; fill(`相似度 ${J.pct}%，要 60% 才抓得到本人`, `抓錯了：${w[0]}`, [], `${w[1]}，${J.who.id === 'passer' ? '他' : '它'}說：「${w[2]}」\n${!strokes.length ? '至少要動筆，警察才有得抓。' : J.low ? `你少畫了一整類，${['臉型', '頭髮', '五官', '特徵'].filter((_, i) => J.bars[i] != null && J.bars[i] < .25).join('、')}都要有。` : more.length ? `最不像的地方：${more.join('、')}。` : J.ex > .3 ? '多畫了很多他沒有的東西。' : ''}`, '再看一次，重畫', { bars: J.bars, share: 1 }); }
+}
+function ending() {
+  const n = save.falls, r = RANKS.find(r => n <= r[0]); if (save.best == null || n < save.best) save.best = n; store(); arena('end', { r, n }); Snd.win();
+  fill(`八案全破，抓錯 ${n} 次`, `稱號：${r[1]}`, [['菜鳥小陳', '局長，布丁是你自己吃的'], ['局長', '那我報的案，要算我的業績']], `${r[2]}。你畫的十六張肖像，已經掛在警局走廊。`, '從頭再辦一次', { share: 1 });
+}
+/* ---- 輪流玩：大家畫同一個人，最後一起看 ---- */
+function newParty(n) { save.n = n; store(); practice = -1; party = { n, k: 0, got: [], who: { n: '神秘嫌犯', o: randomFace() }, f: pickOne(FORFEIT) }; hand(); }
+function hand() { strokes = []; arena('hand'); fill('大家畫同一個嫌犯，全部畫完才公布', `手機交給第 ${party.k + 1} 位`, [], `其他人先不要偷看。看 ${CONFIG.partyLook} 秒，畫 ${CONFIG.partyDraw} 秒。`, '我接好了，看嫌犯', {}); }
+function turn() {
+  party.k++; if (party.k < party.n) { arena('hand'); fill('已經收件，先不要說你畫了什麼', '畫好了，傳給下一位', [], `還有 ${party.n - party.k} 位要畫。`, `傳給第 ${party.k + 1} 位`, {}); G.phase = 'turn'; return; }
+  const ord = party.ord = party.got.map((_, i) => i).sort((a, b) => party.got[b].J.s - party.got[a].J.s), l = ord[ord.length - 1]; arena('rank'); Snd.stamp(1); fill('嫌犯本人在畫面上，點圖可以放大', `第 ${l + 1} 位接受處分`, [], `處分：${party.f}`, '換一個嫌犯，再畫一輪', { share: 1 });
+  $('rank').replaceChildren(...ord.map((i, k) => { const g = party.got[i], e = make('li', null, k === ord.length - 1 ? 'last' : ''), b = make('button'), c = make('canvas'), x = c.getContext('2d'); c.width = c.height = 220; x.fillStyle = '#FFF'; x.fillRect(0, 0, 220, 220); x.translate(110, 110); sketchIn(x, g.art, 204, 204); b.append(c, make('b', `${k + 1}. 第 ${i + 1} 位　${g.J.pct}%`), make('small', g.J.ok ? '抓到本人' : `抓回${WRONG[g.J.who.id][0]}`)); b.onclick = () => zoom(`第 ${i + 1} 位畫的`, g.art, g.J.ok ? `相似度 ${g.J.pct}%，警察照著抓，抓到本人。` : `相似度 ${g.J.pct}%，警察照著抓，抓回${WRONG[g.J.who.id][0]}。${WRONG[g.J.who.id][3]}`); e.append(b); return e; })); G.sh = $('sheet').offsetHeight;
+}
+function zoom(t, art, s) { const c = $('zc'), x = c.getContext('2d'); c.width = c.height = 720; x.fillStyle = '#FFF'; x.fillRect(0, 0, 720, 720); x.translate(360, 360); sketchIn(x, art, 660, 660); $('zt').textContent = t; $('zs').textContent = s; $('dzoom').showModal(); }
+function next() {
+  if (!G.sheet || performance.now() - G.sheet < 250) return; const f = G.phase; G.sheet = 0;
+  if (f === 'end') { Object.assign(save, FRESH); store(); return brief(); } if (f === 'brief' || f === 'hand') return look(); if (f === 'turn') return hand(); if (f === 'rank') return newParty(party.n);
+  if (!G.J.ok || !G.end) return look(); if (practice >= 0) { pItem = 0; return brief(); } save.stage++; save.item = 0; save.top = Math.max(save.top, save.stage); store(); save.stage >= LAST ? ending() : brief();
+}
+
+/* ---- 每一格畫面 ---- */
+let prev = performance.now();
+const px = c => c.setTransform(DPR, 0, 0, DPR, 0, 0);
+/* 沒有被面板蓋住的範圍 */
+const room = () => G.sheet && !wide() ? { x: 0, y: 62, w: W, h: H - G.sh - 62 } : { x: 0, y: wide() ? 80 : 62, w: wide() && G.sheet ? W - 470 : W, h: H - (wide() ? 80 : 62) };
+const talk = (c, s, x, y, f, a = 1) => { c.font = `400 ${f}px ${FONT}`; const w = c.measureText(s).width + f * 1.6, X = cl(x, w / 2 + 10, W - w / 2 - 10); c.globalAlpha = a; ln(c, [x, y + f * .8, x, y + f * 1.7], 9, PAPER); rr(c, X - w / 2, y - f, w, f * 2, f, PAPER); tx(c, s, X, y + 1, f, INK); c.globalAlpha = 1; };
+function sceneLook(c, t) {
+  const u = cl(G.t / G.len), fx = G.fx, o = G.P.o; if (fx === 'words') { wall(c, W, H, H * .84); const f = Math.min(wide() ? 34 : 24, W / 15.5), L = G.P.words, g = f * 2.5, y0 = Math.max(130, H * .4 - L.length * g / 2); bust(c, FACES.阿嬤, W / 2, H - 118 * (wide() ? 1.1 : .85), wide() ? 1.1 : .85); L.forEach((s, i) => { const k = cl((G.t - i * .75) * 5); if (k) { c.globalAlpha = k; label(c, s, W / 2, y0 + i * g + (1 - k) * 10, f, INK, PAPER); c.globalAlpha = 1; } }); return; }
+  const k = Math.min(W / 300, (H - 170) / 400, 1.75), B = { x: W / 2, y: H - 128 * k - (wide() ? 40 : 60) - Math.max(0, (H - 170 - 400 * k) * .42), k };
+  if (fx === 'drive') { street(c, W, H); const v = u * 2 % 1, d = u < .5 ? 1 : -1, z = Math.min(k * .82, W / 420), m = 340 * z, e = v < .5 ? .5 - Math.pow(1 - v * 2, 1.5) / 2 : .5 + Math.pow(v * 2 - 1, 1.5) / 2, y = H * .56; c.fillStyle = '#7D8A8C'; c.fillRect(0, y + 150 * z, W, H); for (let i = 0; i < W / 110 + 1; i++) rr(c, i * 110, y + 260 * z, 62, 9, 4, '#EDEBDD'); car(c, o, lerp(-m, W + m, d > 0 ? e : 1 - e), y + (calm ? 0 : Math.sin(t * 22) * 1.6), z, d); return; }
+  wall(c, W, H, H - 40); let p = o; const alt = fx === 'dress' && G.P.fake; if (alt) { const i = u < .27 ? 0 : u < .54 ? 1 : 2; if (G.lk !== i) { if (G.lk != null) Snd.hide(); G.lk = i; } p = i < 2 ? alt[i] : o; }
+  if (fx === 'flip') { c.save(); c.translate(B.x, H * .46); c.rotate(Math.PI + (calm ? 0 : Math.sin(t * 2.2) * .05)); bust(c, p, 0, -10 * k, k); c.restore(); } else bust(c, p, B.x, B.y, k);
+  if (alt) { const q = Math.min(...[0, .27, .54].map(a => Math.abs(u - a))), z = cl(1 - q / .045); if (z) for (const s of [-1, 1]) { const w = (W / 2 + 20) * z; c.fillStyle = '#B5483E'; c.fillRect(s < 0 ? 0 : W - w, 0, w, H); for (let i = 0; i < 6; i++) { c.fillStyle = '#9C3B32'; c.fillRect(s < 0 ? w * (i + .6) / 6 : W - w * (i + .7) / 6, 0, w / 24, H); } } label(c, ['造型一', '造型二', '最後的造型'][G.lk], W / 2, wide() ? 116 : 130, wide() ? 26 : 21, INK, G.lk === 2 ? YEL : PAPER); }
+  if (FX[fx]) FX[fx](c, B, W, H, t, u, G);
+}
+function sceneDraw(c) {
+  desk(c, W, H, R); c.drawImage(ink, R.x, R.y, R.w, R.h); if (pen) { c.save(); c.translate(R.x + R.w / 2, R.y + R.h / 2); c.scale(R.k, R.k); sketch(c, [strokes[strokes.length - 1]]); c.restore(); }
+  if (!strokes.length) { const a = cl(G.t * 3) * .55; c.globalAlpha = a; tx(c, '用手指畫在這裡', R.x + R.w / 2, R.y + R.h / 2 - 14, 23, '#6E5E58'); tx(c, '臉型、頭髮、五官、特徵都要有', R.x + R.w / 2, R.y + R.h / 2 + 20, 16, '#6E5E58'); c.globalAlpha = 1; }
+  const u = G.t / G.len, i = u > .28 && u < .46 ? 0 : u > .62 && u < .8 ? 1 : -1; if (i >= 0 && !party) label(c, G.hints[i], W / 2, wide() ? 82 : 108, 15, INK, '#FFFBF2E8');
+}
+function scenePost(c, t) {
+  street(c, W, H); if (!G.J) return; const k = Math.min(W / 330, H / 620, 1.5), u = easeO(G.t / .2), z = 1 + (1 - u) * 1.4, j = !calm && G.t > .18 && G.t < .4 ? Math.sin(t * 90) * 4 : 0; if (!G.hit && G.t > .16) { G.hit = 1; Snd.slap(); } if (!G.sir && G.t > .9) { G.sir = 1; Snd.siren(); }
+  c.save(); c.translate(W / 2 + j, H * .47); c.rotate(-.03 - (1 - u) * .3); c.scale(k * z, k * z); c.globalAlpha = u; poster(c, G.art); for (const [x, y] of [[-104, -146], [104, -146], [-104, 146], [104, 146]]) el(c, x, y, 6, 6, RED); c.restore(); c.globalAlpha = 1; const f = wide() ? 24 : 19;
+  if (G.t > .55) talk(c, G.say[0], W / 2 - 92 * k, H * .47 + 206 * k, f, cl((G.t - .55) * 6)); if (G.t > 1.1) talk(c, G.say[1], W / 2 + 84 * k, H * .47 + 206 * k + f * 3, f, cl((G.t - 1.1) * 6)); if (G.t > 2.2) reveal();
+}
+/* 左邊是畫，右邊是抓回來的 */
+function sceneShow(c, t, dt) {
+  const J = G.J, r = room(), fy = r.y + r.h - (G.sheet && !wide() ? 24 : Math.max(40, r.h * .15)), k = Math.min((r.w - 26) / 500, (fy - r.y - 6) / 352, 1.7), cx = r.x + r.w / 2, x1 = cx - 122 * k, x2 = cx + 122 * k, g = Math.max(0, G.t); G.fy = G.fy == null || calm ? fy : G.fy + (fy - G.fy) * Math.min(1, dt * 12); const F = G.fy;
+  if (!G.hit && g > .34) { G.hit = 1; Snd.thud(); for (let i = 0; i < (calm ? 6 : 18); i++) G.puff.push({ x: x2 + rnd(-60, 60), y: F, vx: rnd(-220, 220), vy: rnd(-200, -30), r: rnd(6, 16), a: 1 }); } if (!G.st && g > .85) { G.st = 1; Snd.stamp(J.ok); if (J.ok && !calm) for (let i = 0; i < 34; i++) G.puff.push({ x: x2 + rnd(-90, 90), y: r.y + 20, vx: rnd(-130, 130), vy: rnd(-60, 160), r: rnd(4, 7), a: 2.2, f: [YEL, RED, '#7FB07A', '#6E9CC4'][i % 4] }); }
+  const sh = !calm && g > .34 && g < .6 ? (.6 - g) * 40 : 0; c.save(); c.translate(Math.sin(t * 80) * sh, Math.cos(t * 97) * sh * .6); wall(c, W, H, fy); if (Math.abs(F - fy) > 1) { c.fillStyle = '#8FA9B1'; c.fillRect(0, F, W, H); }
+  if (J.ok && g > .85) { c.save(); c.beginPath(); c.moveTo(x2 - 40 * k, 0); c.lineTo(x2 + 40 * k, 0); c.lineTo(x2 + 130 * k, F); c.lineTo(x2 - 130 * k, F); c.fillStyle = '#FFF8D899'; c.fill(); c.restore(); }
+  c.save(); c.translate(x1, F - 178 * k); c.scale(k * .96, k * .96); c.rotate(-.035); poster(c, G.art); if (g > .85) { c.translate(34, 116); c.scale(.86, .86); sealOf(c, J.ok ? '抓到了' : '抓錯了', J.ok ? '#487444' : RED, (g - .85) / .16); } c.restore();
+  const d = g < .34 ? -(1 - (g / .34) ** 2) * (F + 60) : 0, q = g > .34 && !calm ? Math.exp(-(g - .34) * 7) * Math.cos((g - .34) * 26) * .2 : 0; el(c, x2, F + 3, 86 * k, 9 * k, '#54707B55'); c.save(); c.translate(x2, F + d); c.scale(k * (1 + q), k * (1 - q)); if (g > 1.4 && !calm) c.rotate(Math.sin(t * 2.4) * .018); caught(c, J.who, t, G.no); c.restore(); c.restore();
+  for (const p of G.puff) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.f ? 420 : 160) * dt; p.a -= dt * 1.5; if (p.a > 0) { c.globalAlpha = cl(p.a); if (p.f) { c.save(); c.translate(p.x, p.y); c.rotate(p.x * .05); c.fillStyle = p.f; c.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); c.restore(); } else el(c, p.x, p.y, p.r, p.r * .8, '#FFFFFF'); } } c.globalAlpha = 1; G.puff = G.puff.filter(p => p.a > 0);
+  if (J.fresh && G.st && !G.sheet) label(c, '名冊新增一筆', x2, F + 30, 15, INK, YEL); if (!G.sheet && g > 1.9) showResult();
+}
+function sceneIdle(c, t) {
+  const r = room(), ph = G.phase; if (ph === 'home') {
+    const w = wide(); if (!G.box && !w) G.box = [$('home').firstElementChild.getBoundingClientRect().bottom, $('best').parentNode.getBoundingClientRect().top]; const fy = w ? H * .82 : G.box[1] - 20, top = w ? 110 : G.box[0] + 14, k = Math.min((fy - top) / 356, w ? 1.6 : 1.3, (W - 20) / 330), cx = w ? W * .72 : W / 2; wall(c, W, H, fy); const n = t / 2.6 | 0, id = HOMECAST[n % HOMECAST.length], v = t % 2.6, d = v < .25 && !calm ? -(1 - (v / .25) ** 2) * 60 : 0; c.save(); c.translate(cx + (w ? 40 : 58) * k, fy + d * k); c.scale(k, k); if (G.hc !== id) { G.hc = id; G.hw = { id }; } caught(c, G.hw, t, '115-007'); c.restore(); c.save(); c.translate(cx - (w ? 190 : 100) * k, fy - 142 * k); c.rotate(-.06); c.scale(k * .7, k * .7); poster(c, HOMEART); c.restore(); return;
+  }
+  if (ph === 'end') { const fy = r.y + r.h - 26; wall(c, W, H, fy); const a = PEOPLE.map(p => save.art[p.n]).filter(Boolean), n = 8, s = (r.w - 24) / n, rows = Math.ceil(a.length / n), k = Math.min(1.5, (r.h - 40) / 350, r.w / 330); a.forEach((art, i) => { const x = 12 + (i % n + .5) * s, y = r.y + 8 + ((i / n | 0) + .5) * s; if (y + s / 2 > fy) return; rr(c, x - s * .45, y - s * .45, s * .9, s * .9, 4, '#A9743F'); rr(c, x - s * .39, y - s * .39, s * .78, s * .78, 2, '#FFF'); c.save(); c.translate(x, y); sketchIn(c, art, s * .7, s * .7); c.restore(); }); const z = Math.min(k, Math.max(.45, (fy - r.y - rows * s - 6) / 335)); c.save(); c.translate(r.w / 2, fy + 14); c.scale(z, z); caught(c, G.boss || (G.boss = { o: CHIEF }), t, '115-016'); c.restore(); return; }
+  const fy = r.y + r.h - 24, k = Math.min((fy - r.y - 8) / 350, 1.7, r.w / 330); wall(c, W, H, fy);
+  if (ph === 'rank') { c.save(); c.translate(r.w / 2, fy); c.scale(k, k); caught(c, party.who, t, '嫌犯本人'.slice(2)); c.restore(); return; }
+  c.save(); c.translate(r.w / 2, fy - 128 * k); if (fy - r.y > 60) { rr(c, -128 * k, -205 * k, 256 * k, 333 * k, 0); c.fillStyle = '#C6D6DA'; c.fill(); c.scale(k, k); c.save(); c.beginPath(); c.rect(-128, -205, 256, 333); c.clip(); c.translate(0, 26); paint(c, SHADE); c.restore(); tx(c, '？', 0, 10, 110, PAPER); } c.restore();
+}
+const SHADE = human({ f: 'round', h: 'none', e: 'dot', m: 'smile' }).list.filter(s => 'body ear face'.includes(s.k)).map(s => ({ ...s, f: '#6E8790', s: '#6E8790' })), wob = (q, a = 4) => q.map(([x, y], i) => [x + Math.sin(i * .9) * a, y + Math.cos(i * .7) * a]);
+const HOMEART = [wob(ell(0, 14, 88, 92, .3, TAU + .1)), wob([[-60, -62], [-84, -110], [-52, -84], [-40, -126], [-14, -88], [6, -132], [26, -86], [58, -118], [58, -66]], 3), wob(ell(-34, -4, 22, 19)), wob(ell(36, -10, 14, 16)), [[-30, -2], [-28, 0]], [[36, -8], [38, -7]], wob([[-4, 10], [-14, 34], [6, 36]], 2), wob(ell(0, 52, 40, 20, .1, 2.9)), [[-58, -40], [-20, -30]], [[60, -44], [22, -32]]];
+function frame(now) {
+  requestAnimationFrame(frame); perf(now); const dt = Math.min(.05, Math.max(0, (now - prev) / 1000)), t = now / 1000; prev = now; if (!document.querySelector('dialog[open]') || G.sheet) G.t += dt; px(ctx); const c = ctx;
+  if (G.phase === 'look' || G.phase === 'draw') { const left = G.len - G.t, n = Math.ceil(left); if (n !== G.n) { G.n = n; $('sec').textContent = `${Math.max(0, n)} 秒`; $('bar').classList.toggle('hot', G.phase === 'draw' && n <= 5); if (n <= (G.phase === 'draw' ? 5 : 3) && n > 0) Snd.tick(n <= 2); } $('fill').style.transform = `scaleX(${cl(left / G.len)})`; if (G.phase === 'draw') { Snd.pen(pen ? pen.v || 0 : 0); if (pen) pen.v *= .8; } }
+  if (G.phase === 'look' && G.t >= G.len) begin(); else if (G.phase === 'draw' && G.t >= G.len) submit();
+  if (G.phase === 'look') sceneLook(c, t); else if (G.phase === 'draw') sceneDraw(c); else if (G.phase === 'post') scenePost(c, t); else if (G.phase === 'show') sceneShow(c, t, dt); else sceneIdle(c, t);
+}
+
+/* ---- 順暢度紀錄：只存在自己的手機；一直不順就自動降低畫質 ---- */
+const LOG = []; let P0 = {}, tune = 0;
+function perf(now) { const gap = now - P0.last; P0.last = now; if (P0.g !== G || P0.ph !== G.phase) { endPerf(); P0 = { g: G, ph: G.phase, last: now, a: [] }; return; } if (gap < 1000) P0.a.push(gap); }
+function endPerf() {
+  const { ph, a, g } = P0; if (!['look', 'draw', 'show'].includes(ph) || a.length < 60) return; const b = [...a].sort((x, y) => x - y), mid = b[b.length >> 1], bad = a.filter(x => x > Math.max(25, mid * 1.6)).length;
+  LOG.push(`${party ? '輪流玩' : g.C.name}（${{ look: '看', draw: '畫', show: '揭曉' }[ph]}）：每秒 ${Math.round(1000 / mid)} 格，卡 ${bad}/${a.length} 次，最久 ${Math.round(b[b.length - 1])} 毫秒`); if (LOG.length > 12) LOG.shift();
+  if ((bad / a.length > .08 || mid > 22) && ++tune >= 2 && DPR > 1.25) { DPR = Math.max(1.25, DPR - .4); tune = 0; layers = {}; resize(); }
+}
+$('perf').textContent = `${VER}　會卡？看順暢度紀錄`;
+$('perf').onclick = () => { const ua = navigator.userAgent, os = (ua.match(/OS (\d+[_.]\d+)/) || ua.match(/Android [\d.]+/) || [''])[0].replace('_', '.'); $('rep').textContent = LOG.length ? LOG.join('\n') : '還沒有紀錄，先畫幾張再回來看。'; $('dev').textContent = `${VER}｜${os || navigator.platform}｜螢幕 ${screen.width}×${screen.height}｜畫質 ${DPR.toFixed(2)}`; $('dperf').showModal(); };
+
+/* ---- 名冊與分享 ---- */
+function book() {
+  const g = $('grid'); g.replaceChildren(); const cell = (ok, name, d, f) => { const b = make('button'), c = make('canvas'), x = c.getContext('2d'); c.width = c.height = 144; el(x, 72, 72, 72, 72, ok ? '#DCE8EA' : '#EDE7DC'); x.save(); x.beginPath(); x.arc(72, 72, 72, 0, TAU); x.clip(); if (ok) d(x); else tx(x, '？', 72, 74, 56, '#B7A998'); x.restore(); b.append(c, make('b', ok ? name : '還沒抓到')); b.disabled = !ok; b.onclick = f; g.append(b); };
+  const note = (b, s) => { $('bookn').replaceChildren(make('b', b), document.createTextNode(s)); $('dbook').scrollTop = 0; };
+  g.append(make('h3', '抓對的嫌犯')); for (const p of PEOPLE) cell(save.seen[p.n], p.n, x => { x.translate(72, 80); x.scale(.42, .42); paint(x, human(p.o).list); }, () => save.art[p.n] ? zoom(`你畫的${p.n}`, save.art[p.n], `他說：「${p.say}」`) : note(p.n, `他說：「${p.say}」`));
+  g.append(make('h3', '抓錯的無辜者')); for (const id in WRONG) { const w = WRONG[id]; cell(save.seen[id], w[0], x => { x.translate(72, 74); const k = id === 'sesame' ? 2 : id === 'passer' ? .42 : .43; x.scale(k, k); if (id === 'sesame') x.translate(0, -60); if (id === 'air') { x.setLineDash([12, 12]); x.lineWidth = 5; x.strokeStyle = '#6E8790'; rr(x, -60, -90, 120, 180, 60); x.stroke(); } paint(x, thing(id).list); }, () => note(w[0], `${w[1]}。它說：「${w[2]}」${w[3]}`)); }
+  $('bookn').textContent = `已經登記 ${got()} 筆，全部共 ${TOTAL} 筆。點圖可以看後續。`; $('dbook').showModal();
+}
+function sum() {
+  if (G.phase === 'end') return [`抓錯 ${G.n} 次`, `稱號：${G.r[1]}`, `${G.r[2]}。主謀是局長本人，布丁是他自己吃的。`]; if (G.phase === 'rank') { const l = party.ord[party.ord.length - 1], a = party.ord[0]; return [`${party.n} 個人畫同一個嫌犯`, `第 ${l + 1} 位接受處分`, `最像的是第 ${a + 1} 位，${party.got[a].J.pct}%。處分：${party.f}`]; }
+  const { J, P } = G, w = !J.ok && WRONG[J.who.id]; return [`相似度 ${J.pct}%`, J.ok ? P.chief ? '抓到了，主謀就是局長本人' : `抓到了：${P.n}` : `警察照我的畫，抓回${w[0]}`, J.ok ? `他說：「${P.say}」` : `${w[1]}。它說：「${w[2]}」${w[3]}`];
+}
+function shareText() { const u = /github\.io$/.test(location.hostname) ? '\n' + location.href.split(/[?#]/)[0] + '?openExternalBrowser=1' : '', [a, b, c] = sum(); return `【靈魂畫師抓通緝犯】\n${b}\n${c}\n${a}${u}`; }
+function wrap(c, s, x, y, w, lh) { let l = ''; for (const ch of s) { if (c.measureText(l + ch).width > w && l && !'，。、！？」）'.includes(ch)) { c.fillText(l, x, y); l = ch; y += lh; } else l += ch; } c.fillText(l, x, y); return y; }
+/* 分享圖：單人是「畫＋抓回來的」；輪流玩是全部人的畫排在一起 */
+function card() {
+  const c = mk(1080, 1350), x = c.getContext('2d'), [a, b, d] = sum(), keep = DPR; DPR = 1; layers = {}; wall(x, 1080, 900, 800); DPR = keep; layers = {};
+  if (G.phase === 'rank') { const L = party.ord.map(i => ({ art: party.got[i].art, s: `第 ${i + 1} 位 ${party.got[i].J.pct}%` })), n = L.length + 1, col = n <= 4 ? 2 : n <= 9 ? 3 : n <= 16 ? 4 : 5, row = Math.ceil(n / col), s = Math.min(1040 / col, 880 / row); for (let i = 0; i < n; i++) { const X = 540 + (i % col - (col - 1) / 2) * s, Y = 450 + ((i / col | 0) - (row - 1) / 2) * s, m = s * .47; rr(x, X - m, Y - m, m * 2, m * 2, 8, i ? '#FFF' : YEL); x.save(); x.translate(X, Y - s * .06); if (i) sketchIn(x, L[i - 1].art, s * .74, s * .72); else { const z = s / 430; x.scale(z, z); paint(x, human(party.who.o).list.filter(q => !q.body)); } x.restore(); tx(x, i ? L[i - 1].s : '嫌犯本人', X, Y + s * .39, Math.max(17, s * .085), INK); } }
+  else if (G.phase === 'end') { PEOPLE.map(p => save.art[p.n]).forEach((art, i) => { const X = 135 + i % 4 * 270, Y = 118 + (i / 4 | 0) * 222; rr(x, X - 104, Y - 104, 208, 208, 6, '#A9743F'); rr(x, X - 92, Y - 92, 184, 184, 3, '#FFF'); if (art) { x.save(); x.translate(X, Y); sketchIn(x, art, 168, 168); x.restore(); } }); }
+  else { x.save(); x.translate(290, 400); x.rotate(-.035); x.scale(1.95, 1.95); poster(x, G.art); x.translate(34, 116); x.scale(.86, .86); sealOf(x, G.J.ok ? '抓到了' : '抓錯了', G.J.ok ? '#487444' : RED, 1); x.restore(); x.save(); x.translate(800, 812); x.scale(2.05, 2.05); caught(x, G.J.who, 0, G.no); x.restore(); }
+  x.fillStyle = PAPER; x.fillRect(0, 900, 1080, 450); x.textAlign = 'left'; x.textBaseline = 'middle'; x.font = `400 60px ${FONT}`; x.fillStyle = '#2B5876'; const y = wrap(x, b, 70, 990, 940, 70); x.font = `400 38px ${FONT}`; x.fillStyle = INK; wrap(x, d, 70, y + 76, 940, 52); tx(x, a, 70, 1290, 34, '#6E5E58', 'left'); tx(x, '靈魂畫師抓通緝犯', 1010, 1290, 38, '#2B5876', 'right'); return c;
+}
+let blob = null;
+function share() { const c = card(); $('pic').src = c.toDataURL('image/jpeg', .9); c.toBlob(b => { blob = b; let ok = false; try { ok = self === top && navigator.canShare && navigator.canShare({ files: [new File([b], 'sketch.jpg', { type: 'image/jpeg' })] }); } catch (e) { } $('send').hidden = !ok; }, 'image/jpeg', .9); $('copy').textContent = '複製戰績文字'; $('dshare').showModal(); }
+$('send').onclick = () => navigator.share({ files: [new File([blob], 'sketch.jpg', { type: 'image/jpeg' })], text: shareText() }).catch(() => { });
+$('copy').onclick = async () => { let ok = false; try { await navigator.clipboard.writeText(shareText()); ok = true; } catch (e) { const a = document.createElement('textarea'); a.value = shareText(); a.style.cssText = 'position:fixed;top:0;opacity:0'; $('dshare').append(a); a.select(); try { ok = document.execCommand('copy'); } catch (_) { } a.remove(); } $('copy').textContent = ok ? '已複製' : '無法複製，請長按圖片'; };
+$('start').onclick = () => { Snd.init(); save.stage >= LAST ? ending() : brief(); };
+$('again').onclick = () => { Snd.init(); Object.assign(save, FRESH); store(); brief(); };
+$('stops').onclick = e => { const p = e.target.dataset.p; if (p !== undefined) { Snd.init(); practice = +p; pItem = 0; party = null; brief(); } };
+$('party').onclick = () => { Snd.init(); $('pn').textContent = save.n; $('dparty').showModal(); };
+const pn = d => { save.n = cl(save.n + d, 2, 20); $('pn').textContent = save.n; }; $('less').onclick = () => pn(-1); $('more').onclick = () => pn(1);
+$('pgo').onclick = () => { $('dparty').close(); newParty(save.n); };
+$('next').onclick = next; $('share').onclick = share; $('book').onclick = book; $('homeb').onclick = goHome;
+$('snd').onclick = () => { Snd.on = !Snd.on; $('snd').textContent = Snd.on ? '聲音開' : '聲音關'; $('snd').setAttribute('aria-pressed', Snd.on); if (Snd.on) Snd.init(); else Snd.pen(0); };
+document.querySelectorAll('dialog').forEach(d => { d.onclick = e => { if (e.target === d || e.target.dataset.x !== undefined) d.close(); }; });
+/* 先把會用到的字全部載好，避免玩到一半才下載字型而卡頓 */
+try { document.fonts.load('20px "Huninn"', [...new Set(JSON.stringify([CASES, WRONG, PASSBY, HINT, RANKS, FORFEIT, FACEN, HAIRN, EYEN, BROWN, NOSEN, MOUTHN, EXTRAN]) + '記住這張臉憑記憶畫出來通緝看到請報警賞金元抓到了抓錯了造型一二最後的監視器訊號不良偵查不公開用手指畫在這裡臉型頭髮五官特徵都要有嫌犯本人名冊新增一筆第位抓回相似度秒？0123456789%' + document.documentElement.textContent)].join('')).then(() => { layers = {}; }); } catch (e) { }
+resize(); goHome(); requestAnimationFrame(frame);
+
+}
+</script>
+</body>
+</html>
